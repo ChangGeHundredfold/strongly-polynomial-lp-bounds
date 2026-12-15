@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite this research note if you use these calculations."
+title: "A conditional arithmetic bound for general LP"
+type: software
+authors:
+  - given-names: Zhongshan
+    family-names: Wang
+date-released: 2026-12-15
+url: "https://github.com/ChangGeHundredfold/strongly-polynomial-lp-bounds"

@@ -1,0 +1,18 @@
+inherited 28.7025739000 unit 24.7025739000 last width 19.7025737000
+prefix service per axis < 10.4385739000 using 10
+root exponent threshold for <27 2.2974261000
+p 2.0000000000 total 26.7025739000 next 26.7025737000
+  long tree 26.7025739000
+  setup 26.0000000000
+  raw archive remap 26.7025737000
+  archive merge 25.7025737000
+  source transfer once 22.2650000000
+  source reevaluation 18.2650000000
+  dyadic static trees 18.2650000000
+  pilot and quantiles 26.2640000000
+  campaign closure 20.2640000000
+  LP kernel overhead 9.0000000000
+p 2.2900000000 total 26.9925739000 next 26.9925737000
+p 3.0000000000 total 27.7025739000 next 27.7025737000
+p 4.0000000000 total 28.7025739000 next 28.7025737000
+PASS: arithmetic only; the uncovered-bit bound is a separate assumption

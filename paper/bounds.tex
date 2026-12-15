@@ -1,0 +1,109 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\usepackage[colorlinks,urlcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{134960}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\newcommand{\head}[1]{\par\medskip{\large\bfseries\color{ink}#1}\par}
+\newcommand{\soft}{\widetilde O}
+\begin{document}
+{\small\color{ink} RESEARCH NOTE \hfill 15 DECEMBER 2026}\par
+{\LARGE\bfseries A conditional arithmetic bound for general LP}\par
+Zhongshan Wang \hfill \href{https://github.com/ChangGeHundredfold/strongly-polynomial-lp-bounds}{Source and certificates}
+\head{Scope of the bound}
+Consider $\max\{c^\top x:Ax\le b\}$ with $m\ge1$ explicit real inequalities
+and $n\ge1$ free variables. Write $M=m+1$. The current project estimate for
+a deterministic algorithm, conditional on the reductions and correctness
+arguments below, is
+\[
+ \boxed{\soft\!\left(nM^{1.373}+M^{28.70257390}\right).}
+\]
+The first term accounts for reducing a wide input to size parameter $N=O(M)$.
+Ordinary elimination gives the alternative front-end cost $O(nM^2)$.
+The model charges exact scalar operations, comparisons, data movement and
+control, with short-address access in the reduced problem. The estimate
+concerns operation counts. Polynomial intermediate heights for rational
+inputs depend on the inherited encoding and recovery arguments.
+
+\head{How the exponent is obtained}
+The fallback schedule allocates $\soft(N^4)$ root trials. Index its stages
+by $i=1,\ldots,s$, with pricing exponents $P_i$ and certified growth rates
+$V_i$. Put $\nu=10^{-7}$, $X_0=0$ and $X_i=t-4-P_i-2\nu$.
+For increasing widths, the required growth test is
+\[
+ G(t)=\sum_{i=1}^{s}(X_i-X_{i-1})V_i
+ =(t-4-P_1-2\nu)V_1+\sum_{i=2}^{s}(P_{i-1}-P_i)V_i>1.
+\]
+Solving $G(t)=1$ gives $t_*\simeq28.702573892557626$. Rounding
+$t_*+10^{-18}$ upward to eight decimals gives $t=28.70257390$.
+The resulting margin $G(t)-1$ is about $3.88\cdot10^{-10}$.
+The checker uses rational comparisons for the sign of this margin.
+
+The rate calculation uses two positive $79\times79$ integer matrices.
+For each memory length it evaluates both transfer orders on the matrix
+and its transpose, takes the entrywise smaller result in each orientation,
+then bounds the largest normalized ratio. Rounding upward to twelve
+decimal places gives the following inputs to the rate calculation.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Memory length & 20 & 21\\ \midrule
+Transfer bound & 0.050738052515 & 0.050762163655\\
+\bottomrule
+\end{tabular}
+\end{center}
+These checks establish finite inequalities. Applying them to every LP
+requires the pricing, reference and negative-moment arguments that connect
+the schedule to the algorithm.
+\newpage
+{\small\color{ink} GENERAL LINEAR PROGRAMMING \hfill EXECUTION AND CORRECTNESS}
+\head{What changes with fewer trials?}
+Fix the same schedule and write $C=t-4=24.70257390$. If the number of
+root trials is $\widetilde\Theta(N^p)$, the tree costs $\soft(N^{C+p})$.
+To see which other terms compete, put $X=C-5-2\nu$, $d=12.264$ and
+$\mu=8.265$. The table gives upper exponents in the short-address model.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Operation & Exponent & At $p=2$\\ \midrule
+Tree execution & $C+p$ & 26.70257390\\
+Setup & $26$ & 26\\
+Archive remapping & $X+p+5$ & 26.70257370\\
+Archive merging & $X+p+4$ & 25.70257370\\
+Initial transfer & $p+\mu+12$ & 22.265\\
+Source reevaluation & $p+\mu+8$ & 18.265\\
+Static dyadic trees & $2p+\mu+6$ & 18.265\\
+Prediction and quantiles & $p+d+12$ & 26.264\\
+Batch completion & $p+d+6$ & 20.264\\
+LP overhead & $9$ & 9\\ \bottomrule
+\end{tabular}
+\end{center}
+Each difference from the tree exponent is affine in $p$. Checking $p=2$
+and $p=4$ therefore suffices on $[2,4]$. The remapping term is closest,
+with slack $2\nu$. A cost below degree 27 requires $p<2.29742610$.
+
+\head{Why the fallback still matters}
+For a short run, check an optimal primal--dual pair, a Farkas certificate,
+or a feasible point and improving ray against the original data. Restart
+the fallback from scratch if verification fails. With $p=2$ the combined
+estimate, writing $I$ for the restart indicator, is
+\[
+ \soft\!\left(nM^{1.373}+N^{26.70257390}+I N^{28.70257390}\right).
+\]
+A separate short-tree design costs $\soft(N^{24}+N^2T(N^{10}T+N^6))
+=\soft(N^{26})$ for $T=N^7$. Neither design guarantees acceptance on
+every input. For the reduced trial schedule the unresolved step is to
+bound the cumulative prediction loss on uncovered bits tightly enough
+to preserve a correct majority for every output position.
+
+\head{Dependencies and comparison}
+The starting point is Hajiaghayi and Mittal,
+\href{https://github.com/TlatoaniHJ/linear-programming-bounds/tree/73884e7a15c983e6c65dac9df0dd232d86292212}{\emph{Explicit Polynomial Bounds for Linear Programming and Maximum-Norm Fixed Points}}
+(v2). They report $O(M^{33.15}+(m+n+2)^9)$.
+The present analysis assumes the LP reduction, label recovery, calibration,
+pricing, history transfer and fallback majority arguments. The new archive
+lookups use indexed access. A simulation on the original fixed-tape model
+is still open. This note records a conditional calculation and supplies
+no independent proof of those assumptions.
+\end{document}
