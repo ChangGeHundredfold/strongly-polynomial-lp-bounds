@@ -39,7 +39,3 @@ Rebuild the note with `pdflatex paper/bounds.tex` from the repository root.
 ## Prior work and attribution
 
 The analysis builds on Mohammad Hajiaghayi and Danny Mittal, [Explicit Polynomial Bounds for Linear Programming and Maximum-Norm Fixed Points](https://github.com/TlatoaniHJ/linear-programming-bounds/tree/73884e7a15c983e6c65dac9df0dd232d86292212). Their v2 manuscript reports $O((m+1)^{33.15}+(m+n+2)^9)$. The new archive operations rely on indexed access, so a comparison in their fixed-tape model requires a separate simulation. Adapted checker code retains the [upstream MIT notice](THIRD_PARTY_LICENSE.txt).
-
-## 中文摘要
-
-本项目目前对一般线性规划给出的条件性复杂度指数为 **28.70257390**。该结果依赖上游归约、定价、历史传递、多数表决与证书恢复等论证。短树指数 26 和二次根试验指数 26.70257390 只描述执行费用，尚未证明最坏情形下可以跳过后备算法。仓库中的程序复核数值证书及费用计算，未验证完整求解算法。
