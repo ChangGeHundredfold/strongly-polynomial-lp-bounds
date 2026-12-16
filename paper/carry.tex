@@ -1,0 +1,151 @@
+\clearpage
+\section{Changing the encoding at a rejected request}\label{app:carry}
+We apply the proof of Carrying progress to the next stage of
+\cite{hm}, \texttt{lp\_search.tex}, to a sequence of multi-event
+probes. Here an epoch is a stage in that lemma. A change of depth
+range inside a trial never changes the encoding.
+
+\subsection{What has to persist}
+Use the full Cartesian expert set in Definitions
+\texttt{ex:descriptor} and \texttt{ex:true} of \cite{hm}.
+For actual arity $q\in\{4,5,6\}$ there are $\binom{q+1}2\le21$
+independently guessed integer axes in $I=[-4R,4R]\cap\mathbb Z$.
+The larger tuples of the auxiliary search are temporary. A true
+expert has $z_{il}=z_i-z_l$, with $z_0=0$ and $z_i=A_{s_i}$
+or $A_{s_i}-A_{\hat s}$ according as the threshold is zero or
+has pivot $\hat s$. In particular, a nonground axis cancels the
+pivot and every axis is one of the projections in
+Theorem~\ref{th:labels}, including the identically zero difference.
+The historical price is part of an event, never part of an axis
+guess. Root descriptors retain their names and any fixed copy
+indices. A pivot born at a deeper level is identified by its
+level and slot, independently of the prices at that level.
+
+For each recorded comparison pull its threshold back to the integer
+axis, including the historical price and any offset used by a mark.
+Store the cuts immediately after $\lceil x\rceil-1$ and $\lfloor
+x\rfloor$ for every finite endpoint $x$, omitting cuts outside the
+interior of $I$. These two cuts distinguish less, equal and greater,
+also for integral endpoints. Hence flags for open and closed ends,
+ties, mark tests and the set of possible orders are constant on each
+gap. For an ambiguous widened event allow the public minimum factor,
+using the original factor if all required signs are determined.
+Assume every realized event is a function of these comparisons and
+fixed transcript data. This includes a list of corrections followed
+by a posting, provided each correction has its own recorded tests.
+Once the transcript is fixed, products, constant discounts and
+nonnegative affine exits preserve constancy on products of final gaps.
+This is a pointwise statement about the return multiplier. The
+starting prior need not be constant there.
+
+For each direction take initial centers $Z=\{-4R,4R\}$, and set
+\[
+ r_Z(y)=1+\min_{u\in Z}|y-u|,\quad
+ w_Z(y)=2^{-\lfloor\log_2 r_Z(y)\rfloor},\qquad
+ \pi_Z(y)=w_Z(y)/\sum_{x\in I}w_Z(x).
+\]
+Use the product of these priors per descriptor at epoch entry.
+The static prior cuts affect pricing only. A nearest center has
+at most $2^{k+1}$ integers at distances $2^k\le r_Z<2^{k+1}$.
+Consequently, writing $B_R=1+\lfloor\log_2(8R+1)\rfloor$,
+\[
+ (2|Z|B_R r_Z(y))^{-1}\le\pi_Z(y)\le2/r_Z(y).
+\]
+At epoch exit use the final recorded cuts $K$ of completed trials,
+including any incomplete group. Set
+$Z'=\{-4R,4R\}\cup\Psi_j(Z\cup K)$, where $\Psi_j$ is the map
+of Moving an integer comparison in \cite{hm}. Only one image per
+old center or cut is needed. The number of centers per direction
+is at most $2J+\sum_j|K_j|$ through $J$ epochs. The static prior
+can be formed by sorting the nearest-center midpoints and dyadic
+distances and summing lengths times dyadic values. This uses
+$O(|Z|B_R)$ cuts. Its normalization has polynomial bit length for
+polynomially many centers.
+
+\begin{lemma}\label{lem:carry}
+Suppose the total number of recorded cuts is polynomial, the expert
+set is as above, returns are positive and constant on products of
+final gaps, and the total exit weight in each class is polynomial.
+For each fixed supported circuit $S$ there is one choice of demands
+per epoch consistent with every completed trial there such that on
+every supported retained descriptor
+\[
+ \log W^{\rm out}_j-\log W^{\rm in}_{j+1}\le O(D_*).
+\]
+The statement includes epochs with no votes.
+\end{lemma}
+\begin{proof}
+For an axis projection $p$ let $\Delta_p$ be the width of
+$p(\mathcal Q_j)$. For each of the polynomially many pairs $(p,u)$
+of positive width and a center or recorded cut in its direction,
+avoid the strip $|p(x)-u|<\Delta_p/(4h_0 M)$, where $M$ is the
+number of pairs and $h_0$ is the affine dimension. A uniform point
+in $\mathcal Q_j$ has projected density at most $h_0/\Delta_p$.
+Indeed cones from a maximal section to both extremes give a volume
+lower bound of its area times the width divided by $h_0$, in
+orthonormal coordinates along the projection. The coordinate scale
+cancels in the density. Thus all strips together have probability
+at most $1/2$. If $M=0$ take any point. Floor the chosen point to
+$A$, giving consistent demands with
+$\Delta_p\le N^{O(1)}(1+|p(A)-u|)$ for all relevant pairs.
+
+Write $y=p(A)$ and $y'=p(A')$ for the next choice. If the gap
+containing $y$ has $g$ integers, put $s=\min(g,r_Z(y))$.
+A nearest center or the right cut of the gap has
+$1+|y-u|\le s$, using the right wall center for a final gap.
+The cited map gives
+\[
+ r_{Z'}(y')\le 1+|y'-\Psi_j(u)|
+ \le 2^{O(D_*)}(1+|y-u|+\Delta_p)\le 2^{O(D_*)}s .
+\]
+Thus $\pi_{Z'}(y')\ge2^{-O(D_*)}/s$. Take $s$ consecutive
+integers in the old gap including $y$. On them $r_Z$ at most
+doubles and $\pi_Z$ is at least $\pi_Z(y)/4$. Multiply these sets
+over the axes. Their combined exit weight is at least
+$W^{\rm out}_j\prod_i(s_i/4)$, since their return is identical.
+The class bound and the product lower bound on the new prior
+give the assertion. Restricting the expert pool to additive guesses
+would invalidate this product argument.
+\end{proof}
+
+\subsection{Application to the majority test}
+Suppose a measure on supported retained descriptors is fixed by
+$S$ and the schedule alone and has bounded total mass. Assume the
+within-trial integrated score against this measure is at least $c$
+on failure and at least $-a$ always, $c>a\ge0$. A wrong sign vote
+implies failure since $A_s\ge1$ on the true side, with a zero
+coordinate counted as a negative vote. The lower score bound of
+Section~\ref{sec:majority} therefore follows if the trial merges
+cost at most $\delta T$ in aggregate and group discounts use
+Section~\ref{sec:history} with polynomial $\Gamma$. Indeed each
+group costs at most the reference mass times $\log\Gamma$ per class.
+There are $O(1+\mathcal D)$ classes and at most $J+T/L_b$ groups
+per class, giving $H=O(\log^2(2N))$. An interruption restores the
+last committed trial before closing the current group. Its discount
+depends only on the public envelope, so the prefix estimate in
+Section~\ref{sec:history} applies. If widening only decreases returns,
+the same block estimate gives the polynomial class bound by induction
+from the number of descriptors.
+
+For the upper bound integrate Lemma~\ref{lem:carry} against that same
+measure. The initial product prior costs $O(\log R)$ per descriptor
+in negative log weight, and final log weight is at most $O(\log N)$.
+Thus one can take $U=O(\mathfrak b+\log(2N))$ and $V=O(D_*)$ in
+Lemma~\ref{lem:majority}. The demands may change because the measure
+on names does not. In particular no common demand across encodings
+is required. Lemma~\ref{lem:join} constructs the single bounded
+measure for the specified recursion.
+
+\paragraph{Heights of stored products.}
+For a fixed expert expand the recorded return as an expression tree
+with each realized factor used once, counting repeated occurrences
+separately. If the factor heights in bits are $b_e$, then the
+height of the product is at most $\sum_e b_e+O(1)$ by using the
+product denominator. An exit $x\mapsto a+bx$ adds at most the
+heights of its coefficients plus a constant, by putting the two
+summands over a common denominator. Thus a polynomial number of
+polynomial-height recorded factors, discounts and exits gives
+polynomial height, also after replay from the stored events.
+Replaying replaces the old expression. It never multiplies the old
+return by its own replay. Appendix~\ref{app:events} bounds the
+heights of the factors produced by the adaptive learner.

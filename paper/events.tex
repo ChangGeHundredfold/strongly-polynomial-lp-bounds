@@ -1,0 +1,267 @@
+\clearpage
+\section{From Cartesian cells to pricing events}\label{app:events}
+
+\begin{lemma}\label{lem:events}
+On the virtual cells of Theorem~\ref{th:blocks} one can construct
+the fixed true table, the pooled bins and a menu supporting a
+common comparison distribution for each attempt. Use full bins
+for $k\ge6$ and compact deterministic tests only at S5.
+Provided the signed
+and winner routines give the trajectory and exit tests in Section 9,
+the resulting updates have the cut counts, evaluation costs,
+positivity and mean required by Theorem~\ref{th:blocks}.
+\end{lemma}
+\begin{proof}
+\textbf{Descriptors and marks.}
+Allow all ordered tuples of either single sign, including
+repetitions. A pivot, if present, has that sign too. This restriction
+removes no supported descriptor by Theorem~\ref{th:labels}. It
+does not restrict the integer guesses on any retained descriptor.
+For a zero threshold put $h=0$. Otherwise let $h$ be the price
+of the pivot at its birth. Compare the ground axis $z_{i0}+h$
+with the test price of slot $s_i$ and the other axes $z_{ij}$
+with the corresponding price differences. On true guesses this
+compares utilities with threshold and with one another. To mark
+a draw compare $z_{i0}+h$ strictly against the price of $s_i$
+at the preceding ordinary probe on the path. Indeed the
+\emph{current} threshold is precisely the one defining the
+preceding strict high set, even when no new pivot was born.
+Reset marks at each run entry. These same tests define the marks
+of all other experts. Subdivide at the mark cuts before pooling.
+This uses only one unary direction per slot and pivot, including
+its level, or per slot with no pivot.
+
+\textbf{One distribution.}
+Take $G=2k_0$ for the menu of Section 9.4. After translating the
+ground axes as in Appendix L all samples, true differences and
+bin endpoints belong to $G^{-1}\mathbb Z$. Include repeated-name
+comparisons with their actual zero differences on true tuples.
+For each ordered auxiliary tuple of a single sign identify
+identical names. Normalize ground to zero.
+A tuple has only a fixed number of pairs and polylogarithmically
+many requests per pair. Neither a pivot index nor a mark is
+needed in the auxiliary menu. The translated bins are shared
+across pivots. Take all rows and fix a global priority with ground first.
+Use that ordering throughout, breaking repeated copies by position.
+
+Fix one nominal history, threshold and slot law. Give each auxiliary
+tuple its product probability \emph{before} the mark divisor.
+Its true bids are the slot demands minus the same threshold.
+For $k\ge6$ enumerate every feasible bin pattern. Multiply by
+$G$, enforce strict bounds by one integer unit, encode equalities
+in both directions and omit missing bounds. Discard a pattern
+exactly when it has a negative cycle. Otherwise take shortest
+paths from a new zero source and subtract the ground potential.
+There are constantly many vertices and edges per pattern.
+The true vector proves feasibility of its pattern. Assign its
+mass to the chosen representative. This map is fixed even before
+the first round. It preserves every bin and every singleton.
+At S5 enumerate the menu of Section 9.4 instead.
+Apply the insertion proof of Sections 9.4 and 9.15 once to the
+union of all its deterministic uncharged tests during the attempt.
+There are finitely many, and the proof uses only the strongest request of each
+orientation. Identical copies have the same direction and bid.
+Assign the tuple probability to this one menu row, summing at
+collisions. This defines a probability independent of the round.
+For every one- or two-name charge the marginal is the corresponding
+marginal on the actual draws before sorting. Thus the penalties
+used in Sections 9.5 and 9.6 apply to this same distribution on
+the signed rows. At S5 only Section 9.15's deterministic ordinary
+witness is used. In particular the signed searches here never
+use an estimate for bad compressed perturbation keys.
+The current virtual distribution need not have any product
+structure. Neither it nor the menu is changed during the attempt.
+
+\textbf{Evaluation.}
+Freeze a bin index for each occurrence. On a tentative key use
+the upper score on ambiguity, otherwise compare the bins to the
+key, resolve singleton equalities by priority and use zero for
+a cycle. The upper rule includes ambiguous cycles. All comparisons
+are fixed for a fixed query. Hence the score and a selected
+supergradient are functions only of the ordered names, mark bits
+and bin indices. Apply Section 11.4 with $q$ in place of four.
+There are $\soft(N^q)$ keys. Each ascent costs $\soft(N^{q+1})$
+including the initial grouping. Register only the retained test.
+On a signed ordinary witness use $G_e-C\theta_eD_e$ with $D_e$
+counting open bins whose closures contain the key, as in
+Section 9.5. Use the upper gain on the union of those ambiguities.
+At S5 evaluate exact comparisons on the original
+cells refined at its keys, using zero for a cycle. Penalize each
+rounded inner interval as in Section 9.15. Off ambiguity the
+scores agree, and on ambiguity the exact score never exceeds
+the upper score. On posting use the upper rule, which dominates
+the true numerator gain on supported experts. The tests then
+depend only on the frozen bins and the selected index. The
+feedback coordinates are antisymmetric because the two oriented
+lists are negatives and no label ties zero.
+
+For a signed filled exit precompute the total fee of each open bin,
+summing the endpoint probabilities before rounding the charge.
+Charge this fee on the entire bin, including the last-bin
+fee where applicable. There is no cut at a switch time.
+After registering the anchors the tests use only original endpoints,
+rounded endpoints and deterministic keys, each with both equality
+flags. There are $\soft(N^2)$ directions and $\soft(1)$ tests
+per direction per update. In particular a nonground test never
+introduces a pivot index. Each cut can be pulled back by an
+integer subtraction and a bounded carry using Section 11.1.
+The mantissa of Section 9.15 may have more than six bits. With
+$O(\log N)$ bits use binary shifts and reduction modulo the
+short power of two in Section 11.1, retaining the fractional
+part for the final carry. For a rounded offset in units of $1/G$
+choose $k_0$ a power of two and absorb its denominator into the
+exponent. A negative exponent larger in magnitude than the mantissa
+length gives integer part zero in absolute value. Samples used
+as endpoints need no residues until a derived cut is retained.
+For a frozen bin with a sample endpoint used as a stored cut,
+compute its residue once by the long ladder per direction at
+$k\ge6$. This costs $\soft(N^2 N^4)=\soft(N^6)$, including
+S7. The next paragraph gives the cheaper alternative at S5.
+
+At S5 use exact comparisons also on posting, retaining only the
+selected deterministic key. It is bounded above by the ascent
+score, so the same mean proof works. The ordinary witness retains
+only its anchor and rounded intervals. No sample endpoint is then
+stored as a cut. In Section 9.15 the signed integer $G(E_0-X_0)$
+is available exactly from the sample and anchor, and Section 9.16
+obtains the mantissa in polylogarithmic work. For an infinite
+endpoint no cut is needed. This avoids $\soft(N^6)$ work.
+When comparing a temporary sample with a fresh cell boundary,
+or computing the mass of a bin subdivision, only order, integer
+lengths and fractional carries are needed. Sampling was done
+before this subdivision.
+
+\textbf{Ranges.}
+The endpoints have $O(\mathfrak b)$ integer bits by the posting
+bound. The menu uses a fixed number of additions, minima and
+grid offsets per tuple, so the bids have this bound too. For
+signed pricing $h_0=1+\max|b_s|$. Initialization starts at zero,
+takes a bounded number of normalized steps by Section 9.8,
+and each step has maximum norm at most one in those units.
+Subsequent displacements sum to at most $4PLh_0\cdot64/63$
+by Section 9.7. Perturbing a center adds at most $h_0+\vartheta$.
+This verifies the polynomial log width range and gives
+$\soft(N^4)$ integer bits. For S5 pad the dimension by a
+polylogarithmic factor if needed for the number of rows in
+Theorem~\ref{thm:winner}, giving dummy names no occurrences.
+Its $\soft(N^3)$ insertions increase the integer length by at
+most $O(\log N)$ each. Hence all retained coordinates can be
+registered in $\soft(N^5)$ operations. A scan of the original
+refined cells costs $\soft(N^{q+1})$, within every service budget.
+
+With the tests in the statement, the mean conclusion now follows
+from Section 9.5 at each correction and posting. The numerator
+test in Section 9.17 gives a fixed positive lower bound for
+posted factors on every ordering, including spurious ones.
+A correction lies between $1/2$ and three by Section 9.4.
+One common constant $\Lambda>1$ therefore suffices.
+\end{proof}
+
+\subsection{Preventing growth of the learner denominators}
+Here is a finite precision choice that leaves all original witness
+inequalities unchanged. In the auxiliary update only, round
+$\ell$ down to a multiple $a$ of $\beta_{\rm a}/4$. Let $L'$
+be an integer at least $L+1$, of polylogarithmic size, and put
+$\lambda=\beta_{\rm a}/(2L')$. Multiply by $1+\lambda a/L'$.
+The exact score test gives current mean of $a$ at most
+$\beta_{\rm a}$ for either exit. After $R$ rounds the total
+weight is at most $K_{\rm rows}\exp(R\lambda\beta_{\rm a}/L')$.
+Taking the lower log bound of Section 9.4 on each row gives
+\[
+ \frac1R\sum_t\ell_{bt}
+ \le \frac{\beta_{\rm a}}4+\beta_{\rm a}+\lambda L'
+       +\frac{L'\log K_{\rm rows}}{\lambda R}
+ \le \frac94\beta_{\rm a}
+ \quad\text{for }R\ge\max(1,\log K_{\rm rows}/\lambda^2).
+\]
+Use the ceiling of the base-two bound to schedule these rounds.
+This suffices for the original $3\beta_{\rm a}$ comparison.
+The current witness $V$ is never rounded by this operation.
+
+The auxiliary products now have a common denominator of
+polylogarithmic bit length. Normalization sums polynomially
+many such numerators. The recorded ordinary scores use the
+dyadic ascent mesh and the filled fees use the fixed upward
+mesh. A posting uses feedback of denominator dividing the
+fixed list size. Averaging witnesses, forming $R_X$ with the
+public denominator $1-\alpha\tau$ and applying an affine exit
+therefore do not store denominators from the current mass
+normalization. Appendix H bounds the resulting products.
+Each new virtual mass is a product of at most 21 interval masses
+and a replay of polylogarithmically many factors. Summing over
+polynomially many cells adds at most the sum of their bit
+lengths plus a logarithmic term by using a product denominator.
+These sums are temporary. Projected ascent rounds to its fixed
+mesh before using the next iterate. This proves a polynomial
+height bound across attempts and restarts for the learner state,
+separately from the arithmetic inside a single search.
+
+\subsection{Internal heights and scheduling}
+Fix one auxiliary round. The selected game probabilities are
+normalized integer counts with polynomial length by Section 9.13.
+The winners and switch tests use comparisons only. For fixed
+$B,W$ in a signed search all computed gradients have denominators
+dividing a common product of the count denominator, $B^k$ and
+the fixed coefficient denominator. Include the numerators of
+all nonzero diagonal entries of $W$ in a common multiple to allow
+division by them. The ordinary iteration now adds only the
+bit length of this multiple and the dyadic step denominator
+per iteration. Directions start at zero at each ordinary step.
+Widths are $h_0$ times powers of two, with polynomial exponents
+by the log width bound. The step and label budgets can be tested
+by squaring rational inequalities and doubling integers.
+
+Radius weights multiply by rationals of polynomial height
+depending on integer indices. In the alignment subroutine the
+length multipliers are ratios of fixed observation weights plus
+one. Their products over polynomially many iterations, and
+path lengths and volumes computed from them, have polynomial
+height. For the returned shift choose a rational point of the
+common interval, for instance its left endpoint, or the midpoint
+in Section 9.16. All path potentials and interval endpoints are
+sums of input walls, center coordinates and multiples of the
+width. Thus a common denominator for the centers gains at most
+a polynomial number of bits per jump. It is never necessary to
+multiply two successive center denominators. The energy tests use
+quadratics without feeding their values into the centers.
+The packed products and the equal-copy computation are covered
+by Sections 9.14 and 11.5. These estimates bound temporary
+heights uniformly for each call with the specified arithmetic.
+
+For the history procedure choose rational upper bounds for
+$C_w$ and the class caps, enlarging the fixed constants. Products
+of the rational edge factors give the caps before converting to
+exponents. The discard test is a comparison of integer powers
+after clearing the denominator of $12.264$. Clip the covering
+stride to one more than the largest list length and find it by
+binary search. The total number of stored scalars is at most
+the number of writes. Indices thus use $O(\log(2N))$ bits.
+Logging writes as in Section 8 covers interrupted prefixes too.
+Combining these bounds with Appendices F--H and the integer
+gap computations gives polynomial rational heights under the
+stated event implementation.
+
+\paragraph{Order of calls.}
+Start a trial with threshold zero in the analysis. Physically,
+start a probe with the current virtual law, prior to the choice
+of any rank. Form a fresh menu after each correction. On a post
+recurse once and compute feedback from the oriented child list
+before selecting the index of the post. The correction events
+precede the child and the posting event follows it. Only the
+quoted vector, its depth and the ancestor path are needed by the
+child. On exhaustion use a constant list of zero prices oriented
+by a label query, with no child, and use the exhaustion credit.
+At leaves query the price in Appendix E and repeat it. Apply
+the list operations of Appendix J and query the labels of the
+resulting vectors anew. A vector assembled from several children
+need not inherit their labels. The number of extra queries per
+call is bounded by a fixed constant. Vote positive at coordinate
+$i$ precisely when the scalar price of the root middle member
+is positive there. A wrong vote has $x_s\le0$ on the true slot,
+so $A_s-x_s\ge1$ proves failure at threshold zero.
+Labels orient the comparisons inside the tree. A wrong label at
+a nonmaximizing slot by itself would imply no such failure.
+All decisions use only physical
+data and fixed tie breaking. Rank selection and the choice of
+consistent demands can therefore be deferred until after the
+transcript is fixed.

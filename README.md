@@ -4,21 +4,21 @@
 
 [Paper (PDF)](bounds.pdf) | [LaTeX source](paper/bounds.tex) | [BibTeX](citation.bib) | [Arithmetic checker](certificates/round87_pricing/ledger87.py) | [Expected output](expected.txt)
 
-The paper proves a product inequality for complementary binary records and derives **28.70257390** for the full trial schedule. This calculation allows fallback on every input. It requires no conjecture about shorter runs.
+The paper derives **28.70257390** for the full trial schedule. Theorem 3 presents a proposed proof for general linear programming. The argument allows fallback on every input and uses no conjecture about shorter runs. This AI-assisted working draft has not been independently verified.
 
 ## Application to linear programming
 
-For $m$ explicit inequalities and $n$ free variables, consider $\max c^\top x$ subject to $Ax\le b$ over the reals. Write $M=m+1$. Under the algorithmic hypotheses of Section 5, the general-case bound is
+For $m$ explicit inequalities and $n$ free variables, consider $\max c^\top x$ subject to $Ax\le b$ over the reals. Write $M=m+1$. The proposed worst-case bound is
 
 $$\widetilde O\left(nM^{1.373}+M^{28.70257390}\right).$$
 
-The exponent counts exact scalar operations with short-address access. Sections 6-8 prove the reduction to signature searches, the local mass update and a deterministic majority criterion. Applying the criterion to the complete search still requires the pricing, history and implementation bounds specified in Sections 5 and 12. The numerical checks alone cannot establish a strongly polynomial LP theorem.
+The model counts exact scalar operations, comparisons and indexed access with short addresses. Sections 6–8 give the signature reduction, local mass update and majority criterion. Appendices F–N develop the label service, history estimates, composition across stages and simultaneous pricing tests. The scripts check finite inequalities. The application to all adaptive transcripts rests on the mathematical proofs in the paper.
 
-[Proof status and remaining obligations](paper/audit.md)
+[Dependency map and proof audit](paper/audit.md)
 
-Sections 9.10-9.15 derive an accelerated signed pricing algorithm for correlated tables under explicit input conditions. For each signed arity $7\le k\le24$ the search, including selection and filling, costs $\widetilde O(N^k)$ indexed scalar operations. The seven-position case uses compressed comparison endpoints. Section 9.16 handles the signed six-position auxiliary score of S7 and the scaled winner of S5.
+For each signed arity $6\le k\le24$ the proposed implementation keeps full comparison bins. Its registration cost of $\widetilde O(N^6)$ fits even at S7. S5 uses compact deterministic witnesses and a five-position winner. Appendix N accounts for the three ways a signed round can produce a witness.
 
-**Theorem 9.11** derives the calibrated rank integral for all twenty rows under the nominal local reference assumptions. The exact checks reconstruct six gain profiles and test 591,558 scheduled cells. The general LP claim remains conditional on consistent label decoding, the history transport and expense bounds, and end-to-end implementation costs.
+**Theorem 9.11** gives the calibrated rank integral for all twenty rows. The exact checks reconstruct six gain profiles, test 591,558 scheduled cells, rebuild 11,613 early history entries and 105 later expenses, and certify the seven final moment rates directly at order 8000.
 
 ## Which exponent applies?
 
@@ -26,7 +26,7 @@ After the wide-input reduction, $N=O(M)$. The table excludes the common input co
 
 | Schedule | Exponent in $N$ | Guarantee |
 |---|---:|---|
-| Fallback with root trial exponent 4 | **28.70257390** | Conditional general-case bound |
+| Fallback with root trial exponent 4 | **28.70257390** | Proposed general-case bound in Theorem 3 |
 | Root trial exponent 3 | 27.70257390 | Execution cost only |
 | Root trial exponent 2.29 | 26.99257390 | Execution cost only |
 | Root trial exponent 2 | 26.70257390 | Execution cost only |
@@ -56,7 +56,12 @@ python -I -B -X utf8 paper/check_signed.py
 python -I -B -X utf8 paper/check_progress.py
 python -I -B -X utf8 paper/check_terminal_progress.py
 python -I -B -X utf8 certificates/round65_sign/test_auction.py
+python -I -B -X utf8 paper/rebuild_marked.py
+python -I -B -X utf8 paper/rebuild_suffix.py
+python -I -B -X utf8 paper/check_suffix_rates.py
 ```
+
+The [early history reconstruction](paper/rebuild_marked.py) accepts individual cases `marked`, `base9` and `base12` and may take several minutes per case. The [later expense reconstruction](paper/rebuild_suffix.py) includes the entry margins. The [order-8000 check](paper/check_suffix_rates.py) reads the bands and tests all four state transitions for each successor pair.
 
 Rebuild the paper with `pdflatex paper/bounds.tex` three times from the repository root to resolve the contents and references.
 

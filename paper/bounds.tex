@@ -28,11 +28,14 @@ $28.70257390$ by solving a scalar growth inequality. The calculation
 allows the full fallback cost on every input. For each scheduled
 row we derive an integrated gain bound from its ordered sign
 law and verify its local inequalities with rational arithmetic.
-We state the algorithmic
-assumptions needed to interpret the schedule as an LP solution bound
-and identify the additional correctness question for shorter runs.
+We derive adaptive label and history bounds and transport the
+terminal errors through all twenty stages. We propose a proof
+of the resulting general LP bound in the indexed arithmetic
+model. The manuscript is a working draft under review.
 \end{abstract}
-{\small\setlength{\parskip}{0pt}\tableofcontents}
+{\small\setlength{\parskip}{0pt}
+\makeatletter\renewcommand*\l@section{\@dottedtocline{1}{0pt}{2.1em}}\makeatother
+\tableofcontents}
 \clearpage
 \section{Introduction}
 Consider $\max\{c^\top x:Ax\le b\}$ with $m\ge1$ explicit real inequalities
@@ -46,19 +49,19 @@ records can achieve their largest values in different states.
 We retain both state indices in a positive matrix. Section 2 proves
 a bound for all record lengths from finite tests. Section 3 converts
 the resulting rate data into a schedule. Section 4 accounts for the
-cost of shorter runs. Section 5 separates the LP assumptions from the
-finite certificate checks.
+cost of shorter runs. Section 5 assembles the LP argument, using
+the simultaneous pricing tests in Appendix~\ref{app:rounds}.
 
-Under the hypotheses in Section 5, the resulting operation bound is
+The proposed operation bound for general linear programming is
 \[
  \boxed{\soft\!\left(nM^{1.373}+M^{28.70257390}\right).}
 \]
 The first term accounts for reducing a wide input to size parameter $N=O(M)$.
-Direct outer products gives the alternative front-end cost $O(nM^2)$.
+Direct outer products give the alternative front-end cost $O(nM^2)$.
 The model charges exact scalar operations, comparisons, data movement and
 control, with short-address access in the reduced problem. The estimate
-concerns operation counts. Polynomial intermediate heights for rational
-inputs depend on the inherited encoding and recovery arguments.
+concerns operation counts. Sections 6 and 11 and Appendices A, B,
+F--H and L--M discuss intermediate heights for rational inputs.
 
 
 \subsection{Relation to earlier work}
@@ -234,32 +237,44 @@ Appendix B replaces the repeated slack optimizations in \cite{hm}
 by a single rounded ellipsoid run per stage. This bounds the original
 preparation work independently of the new pricing operations.
 
-\textbf{Assumptions for the application.} We specify the claims about
-the underlying algorithm that the numerical calculation leaves open.
-\begin{enumerate}
-\item For each lifted space in Section~\ref{sec:recover}, label decoding
-provides consistent demands for every completed trial in an epoch.
-The algorithm fixes the physical quotes independently of analysis ranks.
-\item The transition arrays dominate the relevant conditional moments
-on every admissible history. Calibration, pricing and the transfer of
-history between stages preserve the rates in Section 3.
-\item The local scores satisfy the pre-substitution inequalities of
-Section~\ref{sec:majority}, with the composed bound there including
-the later stages. The ideal gap is positive and the history satisfies
-the floor, block loss and transport bounds of that section.
-The operation counts in Section 4 cover retries, data access and
-verification, and rational intermediates have polynomial height.
-\end{enumerate}
-\textbf{Corollary 3.} Under these assumptions the fallback gives the
-bound in Section 1 for every input, including infeasible and unbounded LPs.
+\textbf{Algorithm.} Use Theorem~\ref{th:labels} and the
+grid posting rule of Section~\ref{sec:calibration}. Implement
+the ordinary and boundary calls in Appendix~\ref{app:joins}
+with the updates in Section 7 and Appendix~\ref{app:last}.
+Use the order in Appendix~\ref{app:events}, full bins for $k\ge6$
+and deterministic compact witnesses for S5. Restart interrupted
+trials and take the coordinatewise majority of the scalar sign
+votes from completed trials.
 
-\textit{Proof.} Proposition 2 makes the integrated error vanish.
-Lemma~\ref{lem:majority} therefore applies with a fixed positive gap.
+\textbf{Theorem 3 (proposed general LP bound).}
+For $m,n\ge1$ and $M=m+1$, the algorithm obtains an exact LP
+certificate, including infeasibility or unboundedness, in
+$\soft(nM^{1.373}+M^{28.70257390})$ deterministic indexed scalar
+operations. Rational intermediates have polynomial bit length on
+rational inputs.
+
+\textit{Proof.} Theorem~\ref{th:labels} supplies consistent integer
+demands. Start each block from its product of old gap measures.
+Lemma~\ref{lem:events} constructs the tables from past cuts.
+Lemma~\ref{lem:round} gives the tests for Theorem~\ref{thm:attempt}
+on those tables. Thus each new event has the asserted mean and
+registered cuts, inductively by the replay rule of Appendix L.
+Theorem~\ref{thm:calibrated}
+then supplies the ordinary local integral on the nominal draws.
+Theorem~\ref{th:blocks} bounds the record losses and
+Lemma~\ref{lem:carry} permits changing demands between epochs.
+Appendix~\ref{app:joins} supplies the ideal root gap.
+Theorem~\ref{th:composition} and Proposition 2 make the integrated
+error vanish. Apply Lemma~\ref{lem:majority} with the remaining
+fixed gap and the trial count of Section 8. For the finitely many
+smaller reduced dimensions one may enumerate independent column
+supports in the standard-form feasibility tests of Section 6.
 Theorem~\ref{thm:lift} and the three decisions in Section~\ref{sec:recover}
-recover an exact certificate. Section 4 with $p=4$ bounds its cost by
-$\soft(N^{28.70257390})$. Lift the output as above and add the front-end
-cost. An initial shorter run followed by verification contributes at most
-another term of the same order, even if every such run fails. \hfill$\square$
+recover an exact certificate. Including retries, each row costs
+$\soft(N^{4+X_i+k})$ by Appendix N. The setup and history
+costs of Appendices F--H and L are smaller. Appendix M bounds
+heights across calls. Lift the output and add the front-end
+cost. No success estimate for shorter runs enters. \hfill$\square$
 
 \textbf{Reproduction.} Run \texttt{certificates/round87\_pricing/ledger87.py}
 with Python 3.12 and assertions enabled. The included output records
@@ -295,6 +310,17 @@ analysis for a fixed-tape simulation.
 \appendix
 \input{paper/proofs.tex}
 \input{paper/price.tex}
+\input{paper/labels.tex}
+\input{paper/lattice.tex}
+\input{paper/carry.tex}
+\input{paper/expenses.tex}
+\input{paper/suffix.tex}
+\input{paper/joins.tex}
+\input{paper/ordinary.tex}
+\input{paper/suffix_rates.tex}
+\input{paper/blocks.tex}
+\input{paper/events.tex}
+\input{paper/rounds.tex}
 \section*{Disclosure of AI assistance}
 The authors' project notes and numerical scripts were used to
 prepare this draft with AI assistance. The mathematical arguments

@@ -1,0 +1,136 @@
+\clearpage
+\section{Simultaneous tests for the executed round}\label{app:rounds}
+
+\begin{lemma}\label{lem:round}
+Use the cells, menus and order of Appendix M, with full bins on
+all signed rows. In every attempt the ordinary and filled witness
+tests in Theorem~\ref{thm:attempt} hold with one comparison
+distribution for each fixed nominal history. The work per round
+on row $k$ is $\soft(N^k)$.
+\end{lemma}
+\begin{proof}
+Fix the entrance law $p$ of the attempt. Its cell construction
+in Appendix L uses only data already recorded. In particular the
+new comparison endpoints do not depend on the subsequent auxiliary
+laws. Choose the bin precision of Section 9.15 with $J_q=q(q+1)/2$,
+using the maximum requirements of the twenty rows and rounding
+$k_0$ up to a power of two. Use the sum of absolute coefficients
+plus the fee for the unmarked bound $S$. For every signed round
+fix the complete current law $P_t$ before selection. Put
+$\ell_b(v)=-g_b(y+\vartheta v)^\top v$ for its ordinary test,
+using the rank gradient and tie rule on the \emph{full} menu.
+Ground contributes zero. The following choices give a deterministic
+implementation, with a fixed first index whenever choices tie.
+
+\textbf{Signed trajectory.}
+Use Section 9.14 to choose the protection points and search law
+$\widehat P$ from $P_t$. Both remain fixed for this trajectory.
+The shortest-path representatives have identical bids for repeated
+names. They have one sign per tuple and all their comparisons
+respect their original bins. Their count, grid width and bit
+bounds are those of Appendix M. The prefix and derivative
+conditions are checked in Sections 9.16 and 12. Use the grid
+large enough for both descent and filling. The termination,
+movement and jump estimates of Sections 9.7--9.12 therefore
+apply with observation weights from $\widehat P$. In particular
+a deleted comparison of a selected row stays strict, and a
+selected row cannot be exceptional. Selection is used only for
+the trajectory. The comparison law from Appendix M is a
+distribution on the full menu even when all its rows are absent
+from $\widehat P$.
+
+\textbf{Energy crossing.}
+Use only completed ordinary segments, including when a jump
+caused the crossing. The upper bound on the selected mean of
+$H$ is $-\theta/2$. Section 9.14 controls the truncated switch
+sum on the full law, charges exceptions and rounds upwards.
+In units of $\theta$ the resulting upper bound is
+\[
+ -1/2+2/64+2/128+1/64+2/128=-27/64<-1/4 .
+\]
+This proves the first inequality of \eqref{eq:fill} for
+$b_0=\theta/8$. On a true tuple and its representative, a
+difference in a last bin pays $2C$ from that bin. Outside all
+last bins no inactive comparison can reverse. An active inversion
+between the two orders costs at most the corresponding endpoint
+fee by Section 9.6. This comparison is pointwise in the tuple
+after averaging labels. Integrate over the fixed product of true
+draws. The expected retained exchange sum is nonnegative by
+Section 9.6, since the active sets and perturbation laws have
+already been fixed. Each of the $J_k$ expected pair payments
+is bounded by the expected sum on the $J_q$ true pairs.
+Thus with $Q_e$ equal to $J_k$ times the true sum, rounded
+up per scaled pair, the third inequality of \eqref{eq:fill}
+holds. For the second inequality, the actual current cell law
+gives
+\[
+ \chi\mathbb E_p Q_e\le
+ \chi(B_{\rm fee} A_{\rm bins}+J_q h_{\rm fee})\le b_0/4
+\]
+by the pooled occurrence bound. All three estimates use the
+same trajectory, although the expectations use different laws.
+
+\textbf{Terminal width.}
+If there was no crossing, the smoothed gradient on the full
+menu has one-norm at most
+$(1/\sqrt{32}+1/16)\beta_{\rm a}<\beta_{\rm a}/4$ by the
+single-winner estimate. Run projected ascent on the actual
+binned law $p$ at this center. If it finds no witness, post
+the common grid price. Otherwise, for its returned $v$, scan
+the full menu once. Accept the ordinary witness exactly when
+$\mathbb E_{P_t}\ell(v)\le\beta_{\rm a}$. On rejection take
+the terminal segment of Section 9.6. Compute the smoothed
+gradient in each row by the label count of Section 9.12 and
+the other endpoint directly. Adding $2Uh/\vartheta$ and rounding
+up by at most $\beta_{\rm a}/16$ gives full mean at most
+\[
+ (-1+1/4+1/32+1/16)\beta_{\rm a}<-\beta_{\rm a}/2
+ \le -2b_0 .
+\]
+All axes are active, $|\Delta v|\le2$ and there is no last-bin
+charge. The two other estimates above apply with the same bins
+and the same representative. In particular rejection of an
+ordinary witness does not require another ascent.
+
+\textbf{Ordinary exit and S5.}
+For an accepted signed witness the comparison uses the very
+same full-menu score that was tested. At S5 use the winner
+oracle on $P_t$ before ascent, with tolerance
+$\beta_{\rm a}/1.00238$. Its conclusion is uniform in the
+direction, so the returned witness passes after scaling.
+No filled exit can occur at S5. For every ordinary exit the
+true gain on independent draws is bounded in mean by the
+auxiliary gain on the true bids by Section 9.1. On signed rows
+the representative can disagree only on a charged open bin.
+At S5 use the one choice for all deterministic keys in the
+attempt from Appendix M. Each discrepancy loses at most $2U$,
+with the S5 multiplier incorporated in $U$. Counting true pairs
+as above, the penalty of Section 9.5 pays this loss and the
+possible ambiguity increase. The current mean test follows
+from the same $A_{\rm bins}$. This proves both ordinary tests.
+
+\textbf{Work and iteration.}
+For $k\ge7$ apply Theorem~\ref{thm:fast}. For S7 the two-center
+split is $2+2$ and the one-center split $2+3$, leaving at least
+two positions on each side. The proof of Lemma~\ref{lem:switch}
+uses only this restriction on $k$. The batch exponents are
+$2+\max(3,3,4)=6$ and $1+\max(3,4,5)=6$. Section 9.16
+bounds alignment, and the $\soft(N^4)$ selected rows cost
+$\soft(N^6)$ for all field evaluations. At S5 apply
+Theorem~\ref{thm:winner}. In each case grouping, registration
+and the final scan fit by Appendix M. Auxiliary normalization
+is a linear scan of the full menu.
+
+All estimates hold for arbitrary $P_t$ at a fixed entrance law.
+Thus the rounded updates of Appendix M may generate $P_{t+1}$
+adaptively. They preserve positive weights. Their regret estimate
+holds for every row and therefore also for the S5 distribution
+chosen at the end. At a correction restart with the new law
+$p$ and recompute the bins. The same nominal product before
+division by the mark multiplier is used throughout the probe.
+The published index is selected after feedback, which is
+antisymmetric by orientation. Its current law is unchanged by
+the deeper calls by the replay identity in Appendix L. Hence
+each correction and each posting has current mean at most one,
+closing the induction on the chronological event sequence.
+\end{proof}

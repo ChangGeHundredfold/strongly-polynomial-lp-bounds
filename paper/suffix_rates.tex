@@ -1,0 +1,114 @@
+\clearpage
+\section{A direct moment test for the last seven stages}\label{app:last}
+We can remove the dependence on previously recorded lower-order
+moment rates in the schedule. Use the same $z=8000$ as at the
+first thirteen stages. On each remaining row the high multiplier
+is $b$ and the low multiplier is $(1-ba)/(1-a)$ for high mass
+$a\le w$. On a band $(l,h]$ put $s=1-h$ and
+$C=(1-l)/((B-1)s)$. The low multiplier is at least
+\[
+ \frac bB\left(1+\frac{(B-1)(h-w)}{1-w}\right)
+\]
+by the band equation $b(1+(B-1)h)=B$. Change variables to
+$t=(B-1)(h-w)/(1-w)$. The absolute Jacobian is
+\[
+ \frac{s}{B-1}\left(1+\frac{h-w}{s}\right)^2
+ \le \frac{s}{B-1}(1+Ct)^2 .
+\]
+With density cap $f$, the integral of the inverse $z$th power of
+the parenthesized gain is therefore bounded by $D_{ij}/(z-1)$
+where
+\[
+ D_{ij}=\frac{fs}{B-1}
+ \left(1+\frac{2C}{z-2}+\frac{2C^2}{(z-2)(z-3)}\right).
+\]
+Indeed extend the integral to infinity and integrate each monomial
+against $(1+t)^{-z}$ by parts. A public low may be an actual high.
+In that case the gain relative to $b/B$ is $B$, at least the
+displayed parenthesized gain since $0\le w\le h<1$. Thus the same
+bound holds without identifying the two records.
+
+Let $P$ be the greedy high operator of Section 2 with all discounts
+one and caps $f(h-l)$, and $F$ multiplication by $D$. Round both
+tables up to multiples of $10^{-20}$. The file
+\texttt{check\_suffix\_rates.py} constructs four positive vectors
+$v_{jk}$ for $j,k\in\{0,1\}$ and verifies all inequalities
+\[
+ P v_{jk}\le v_{0j},\qquad Fv_{jk}\le L v_{1j},
+ \qquad 0<L<z-1.
+\]
+Here the vector index zero denotes the high operator. To reproduce
+the witnesses the program makes a fixed number of rational updates
+and rounds proposed coordinates upward. Only the final inequalities
+are used. Starting with a constant multiple of any witness dominating
+$\mathbf1$, induction on the bits bounds the weighted conditional
+moment for a word with $n_0$ public lows by
+$K_0(L/(z-1))^{n_0}$. The constant $K_0$ can be taken as the largest
+witness entry divided by the smallest. This estimate is uniform in
+the entering state and the previous history.
+
+For length $d$ use score
+$P_i(w)=B^{z(d-n_0)}((z-1)/L)^{n_0}$. It is nondecreasing in
+the high bits provided $B^z L\ge z-1$, and the complementary
+product is $[B^z(z-1)/L]^d$. These are rational scores.
+The telescoping factor for a $q$-draw row contributes
+$(r\rho/\beta^{q+1})^d$ in the error sum. Substitution in Appendix E
+therefore gives the rate
+\[
+ \frac{\frac12\log(B/Z^2)+
+  [\frac12\log((z-1)/L)-\log(r\rho/\beta^{q+1})]/z}
+      {\log r}.
+\]
+The checker bounds it below using the positive series for
+$2\operatorname{arctanh}((x-1)/(x+1))$ after reducing to
+$1\le x\le2$, with the omitted terms bounded by a geometric tail.
+The lower bound exceeds each corresponding entry of Appendix D.
+We retain the original rates in Proposition 2.
+
+\begin{theorem}\label{th:composition}
+For the rank selection of Appendix~\ref{app:joins}, the updates of
+Section~\ref{sec:transition} and this appendix, and the common
+price of Appendix E, the sum of transported scalar leaf violations
+with any bounded terminal cost is $O(N^{-8000(G(t)-1)})$ at
+$t=28.70257390$. This holds for every fixed physical tree with
+the indicated branching, the fixed boundary repetitions and
+ordinary path lengths of Section~\ref{sec:majority}, with quotes
+and physical children independent of the analysis ranks.
+\end{theorem}
+\begin{proof}
+Fix an output circuit and consistent demands from Appendix F.
+At every leaf orient the common price by its labels. Oriented lists
+of \cite{hm} makes failure equivalent to a strict scalar violation.
+Fix its first maximum-surplus slot as in Section~\ref{sec:majority}.
+The root mass is $1/|S|\ge1/(2N)$. Child thresholds are
+nondecreasing by construction, and the strict high sets include
+the slot on every public high of a violating path. At boundary
+frames the threshold and slot law pass through unchanged.
+
+At the early stages the conditional rank density proved in
+Appendix~\ref{app:joins} gives Appendix C with
+$c=(B-1)/(1-l)$ and $a=m_e$ there. The high payment is $u_e/u$
+before taking the inverse power. The edge tests in
+\texttt{priced.py} bound it with the stated discount and check
+$M'_{ij}\le\gamma D_{ij}$ with $\gamma\le1.001^z$.
+Section~\ref{sec:transition} then gives the early scores of
+Appendix E. At later stages use the scores above. For either
+sign the public words are fixed before integration and the score
+product is bounded below by Lemma E.1. Apply the single-slot
+inverse power argument of Section~\ref{sec:majority} backwards.
+The state scale ratios telescope within each stage, and the
+initial factor $(2N)^z$ occurs once. Each ordinary row contributes
+at most $r^d$ physical branches and return coefficients bounded
+by a fixed factor times $(\rho/\beta^{q+1})^d$. Errors at the
+boundary frames cost only fixed multipliers by
+Lemma~\ref{lem:join}. Summing and using the downward rates gives
+the asserted bound by Section~\ref{sec:majority}. All constants
+are independent of the physical transcript.
+\end{proof}
+
+Computing the scores needs only rational comparisons. Per coordinate
+there are $O(\log N)$ candidates and the operator dimensions are
+fixed. Each application uses the same fixed table denominators,
+so common denominators along a word have bit length $O(1+\log N)$
+with schedule-dependent constants. A price selected coordinatewise
+from the posted quotes inherits their range and height.

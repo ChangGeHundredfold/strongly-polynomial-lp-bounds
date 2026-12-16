@@ -1,0 +1,137 @@
+\clearpage
+\section{Boundary repetitions with integrated errors}\label{app:joins}
+We specialize Boundary frames and Joining runs in \cite{hm},
+\texttt{progress.tex}, to executed child measures and additive
+deficits. We state the exact local hypotheses so that a proof for
+a different row or for error-free leaves is not silently imported.
+
+Take the odd list length $J=1000000001$ used in the charge tests.
+Use Oriented lists of \cite{hm} with the row's $\alpha$, taking
+the coordinate ranks
+$\lceil rJ[\alpha+(1-2\alpha)(m-1/2)/J]\rceil$,
+$1\le m\le J$, in the pool of child lists.
+The middle member of a failing scalar output witnesses failure
+fraction exceeding $1/2$. For state $i$ and incoming mark bound $p$
+use the positive-failure target
+\[
+ T_i(t;p)=\Gamma_i(p)[\alpha+(1-2\alpha)t]-P_i+M_i H_i(p),
+ \qquad \Gamma_i(p)=c_i+rM_i[L(\bar p_i)-L(p)] .
+\]
+Here $H_i$ is the rebate of Section 9.19, $H_i(0)=0$.
+At $t=0$ use only the floor and the zero-selection convention.
+At entry the mark bound is zero, and a failed middle member has
+target at least $B_0=\Gamma_0(0)/2-P_0$. The entry test is
+\[
+                    B_0-2\mathcal M\bar L>0 ,
+\]
+where $\mathcal M$ bounds nominal mass of the run and $\bar L$
+is its largest single-exit log loss bound. The thirteen early tests
+in \texttt{audit.py} use the finite-memory mass of Appendix I,
+before substituting the fees into the local sweep. For the other
+rows the following lower bounds are obtained by rounding down
+in \texttt{rebuild\_suffix.py} with the actual targets.
+\begin{center}\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+&\texttt{t10\_11}&\texttt{t10}&\texttt{c9}&\texttt{c7\_8}&\texttt{c7}&S7&S5\\
+\midrule
+Gap above &1226&1192&1063&1015&488&1.031&.633\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}\label{lem:join}
+Suppose the ordinary score implication holds for each selected row
+under the kernels and Cartesian references of Appendices H and I,
+with positive uniform slack for modifications and additional
+expenses. More precisely, assume that on a positive failure fraction
+the executed score is at least the target less a deficit obtained by
+summing the transported child shortfalls as in
+Section~\ref{sec:majority}. On every outcome require the stated
+single-exit floors. Suppose the deficit from record modifications
+at each call, including frames, can be made smaller than any fixed
+positive constant on its nominal reference. Then the rows admit
+fixed repetition counts, a bounded root measure depending only on
+$S$ and the schedule, and a strictly positive root gap before
+charging the transported leaf errors. The extra coefficients
+on the errors change the composed estimate by only a constant.
+\end{lemma}
+\begin{proof}
+Proceed upwards from the last run. At a boundary insert an upper
+market with $r$ probes and no boost, pivot birth or local reference.
+In each probe run $m$ successive lower entries with the same
+incoming law and threshold, resetting the lower state, streaks
+and marks to zero and keeping the expert weights. Return the
+coordinatewise median of their middle members. Take the median
+over probes, orient it by its labels and repeat it $J$ times.
+Neither frame contributes to the ordinary price record. The
+lower-class return in the repetition frame is $(1+P)/2$, with
+$P$ the product of the lower entries' returns. Use the upper far
+exit on the product over probes.
+
+Let $V$ be the lower nominal entry measure including previously
+chosen reserves. Its mass is bounded by $U$, and write $L'$ for
+the lower single-exit bound. By induction the lower gap
+$\Delta'=B'_0-2UL'$ is positive. The same $V$ works for every
+probe and repetition since the entry coefficients and caps use
+only the common incoming data. Passing from a dominated executed
+measure to $V$ adds log score at least $-UL'$ by the floor.
+A failing middle member thus earns at least $B'_0-UL'$ less its
+error, and every member earns at least $-UL'$.
+
+Use reference $\zeta V$ at the boundary with rational
+$0<\zeta\le1$. Transport these extra components up the ordinary
+edges by the product bounds of Section~\ref{sec:history}, with
+one possible birth, maximizing over compatible state sequences.
+At a lower entry the incoming law occurs only in product factors
+of at most $q_c+1$ slots, with any cap applied afterwards.
+An upper arity $v\ge q_c$ therefore gives the same relative
+and absolute bounds there. At distance $n$ above the boundary
+the added mass is bounded by $C\zeta(1+n)\rho^n$, with $C$
+depending only on the lower rows and finitely many boundary
+choices already made. Indeed the lower offsets have summable
+coefficients by geometric decay, and a pivot can be born at
+only one of the $n$ upper levels or below. The state ratios
+telescope on both sides of a birth. Use the uncapped product
+majorants for this estimate and propagate the absolute caps
+separately. The maximum in $n$ is finite. Thus the extra expense,
+at most this mass times $r\bar L+\log(1/s_\infty)$, can be made
+less than half the upper slack. Choose $\zeta$ also small enough
+to leave the upper entry gap positive after adding this mass.
+This choice is independent of $m$.
+
+If the boundary median fails in a slot, at least half the probe
+medians fail there, each with at least half its middle members
+failing there. This holds for either sign since signed negation
+commutes with odd medians. For each such probe the integrated
+$\log P$ is at least $m\Delta'/2$ less the sum of entry errors.
+Always $\log((1+P)/2)\ge-\log 2$, and also it is at least
+$\log P-\log 2$. Consequently the boundary score on failure
+is at least
+\[
+ \zeta\left(\frac{rm\Delta'}4-U(r\log 2+\log(1/s_\infty))\right)
+ -(r+1)\delta_0-\zeta\sum_{p,a}E_{pa},
+\]
+where $E_{pa}$ are the entry errors and $\delta_0$ bounds the
+modification deficit of each frame. Choose odd $m$ large enough
+that the part preceding the errors exceeds the largest upper
+target. The integrated errors may be subtracted even when they
+exceed the ideal gains because the unconditional floor still holds.
+There are finitely many boundaries, so one positive $\delta_0$
+suffices. All added factors and multiplicities are constants.
+
+At the root the construction starts with the uniform law on $S$.
+Neither the incoming law nor the nominal coefficients, birth
+indices or caps use the demands, analysis ranks or realized
+probe maxima. Set the measure to zero on classes discarded at the
+root whose recorded return is one, charging the omission in the
+assumed deficit. This is a public choice. Passing to this nominal
+measure on a failure uses the same floor argument as at a lower
+entry. Writing $U_*,L_*$ for the full root mass bound and floor,
+one gets $c_0=B_0-U_*L_*$ and $a=U_*L_*$, with $c_0>a$.
+This proves the lemma.
+\end{proof}
+
+This argument uses the ordinary score implication on the actual
+child returns. In particular it does not infer a bound on changed
+learner weights merely from the sign tests on nominal draws.

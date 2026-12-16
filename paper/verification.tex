@@ -10,6 +10,9 @@ python -I -B -X utf8 certificates/round65_sign/test_auction.py
 python -I -B -X utf8 paper/check_signed.py
 python -I -B -X utf8 paper/check_progress.py
 python -I -B -X utf8 paper/check_terminal_progress.py
+python -I -B -X utf8 paper/rebuild_marked.py
+python -I -B -X utf8 paper/rebuild_suffix.py
+python -I -B -X utf8 paper/check_suffix_rates.py
 \end{verbatim}
 The first command checks the witnesses and the operation table.
 The second checks the edge ranges, regenerates all twenty rows
@@ -39,7 +42,7 @@ also compare the field formula with enumeration and check small
 alignment certificates. They do not simulate the asymptotic step
 budget or generate the LP histories.
 
-The last two programs reconstruct the numerator and mark loss
+Programs seven and eight reconstruct the numerator and mark loss
 controls of Theorem~\ref{thm:calibrated}. The last seven stages
 are checked against the supplied history charges by a rational
 ramp minimization and a dyadic success test. Together with the
@@ -58,8 +61,13 @@ S5&4&12&96&13824\\
 \end{center}
 Each scaled failure margin $\alpha(r\,\mathrm{value}-c_i)$
 exceeds $10^{-4}$. This tests the local inequalities at fixed
-inputs. The marked masses, deep expenses and state data still
-require the history argument.
+inputs. Programs nine and ten rebuild the within-run history
+tables as derived in Appendix~\ref{app:expenses}. The first rebuild
+uses three grids with $49\cdot79$ entries each and can take several
+minutes. The second recomputes the three 27-state and two 12-state
+expense vectors, including two uses of a larger probe cap.
+The last program checks the seven remaining rates at order 8000
+directly from the bands without using the older logged rates.
 
 \begin{table}[htbp]
 \centering
@@ -105,7 +113,7 @@ the corresponding witness entry tests Theorem 1. The decimal upper
 bound on the maximum quotient is rounded upwards. No numerical
 eigenvector routine is needed to check the proposed matrices.
 
-\subsection{What the remaining hypotheses require}
+\subsection{Why density control matters}
 The rate table alone cannot prove a claim about an adaptive execution.
 For example, a total mass cap of one on a rank interval permits a
 point mass at its upper endpoint. There $q=1$, so the low inverse
@@ -114,9 +122,7 @@ same total mass has strictly smaller inverse moment whenever $m_e>0$.
 This is why the proof needs conditional density control even after
 the history is fixed.
 
-\subsection{What a full proof of Corollary 3 still needs}
-The following tests of applicability are distinct from verifying
-the constants. Each concerns a specific implication in the algorithm.
+\subsection{Dependency check for Theorem 3}
 
 \paragraph{Adaptive pricing.}
 Theorem~\ref{thm:attempt} reduces the correction to two exits.
@@ -124,10 +130,10 @@ The exchange proof verifies the reference comparison under the
 axis movement and bin conditions. Section 9.7 proves the negative
 learner mean at the energy threshold. Section~\ref{sec:slow}
 proves termination by full scans. Theorem~\ref{thm:fast} and
-Section 9.15 prove the accelerated version for the specified
-input tables and the two endpoint representations. Verify that
-each LP call supplies the same-sign tables, grid bounds, pooled
-marginal accuracy and publication map used there.
+Section 9.15 treat the two endpoint representations.
+Appendix~\ref{app:events} uses full bins for the signed rows,
+including S7. This avoids using the perturbed compact-menu
+argument in the application. Only S5 uses compact witnesses.
 Section~\ref{sec:small} covers the signed six-position search
 for S7 and the winner comparison for S5.
 Theorem~\ref{thm:calibrated} supplies the integral, including
@@ -149,23 +155,35 @@ The first inequality follows by applying positivity to both
 pointwise upper bounds. This argument requires domination after
 coincident descriptors are merged. Separate bounds on each copy
 can fail to control the sum. Section 10 supplies the caps for one
-birth with persistent names. It remains to verify its splitting
-and envelope conditions for the marked tables and to
-check that their reference survives a change of encoding with the
-loss used in Section~\ref{sec:majority}.
+birth with persistent names. Appendix~\ref{app:expenses} derives
+the within-run bounds for the specified rank kernels.
+Appendix~\ref{app:carry} proves the change of encoding estimate
+for Cartesian experts. Appendix~\ref{app:joins} derives the
+common root gap from local event hypotheses, the specified
+recursion and a sufficiently small uniform modification deficit.
+Theorem~\ref{th:blocks} gives that budget and the replay identity
+under its event assumptions.
 
 \paragraph{Implementation.}
 Section~\ref{sec:index} shows how to defer registration in a
 fixed-bin ascent. Theorem~\ref{thm:winner} handles the correlated
 winner subproblem. For the signed stages, selection, field
 evaluation, alignment and filling fit the stage exponents once
-the original rows and comparison data are available. The cost
-of producing and reusing these data must include retries.
-The height of the learner weights and the number of
-regenerated records must also remain polynomial across changes
-of encoding. A sixth power at the final stage would exceed the
-current budget by nearly a full exponent.
+the original rows and comparison data are available.
+Appendix~\ref{app:events} constructs the tables and bounds
+denominator growth across attempts. Section 8 charges retries.
 
-These are the remaining hypotheses of the application. The finite
-threshold in Proposition 2 and the correctness question for shorter
-runs are logically separate from these hypotheses.
+\paragraph{Simultaneous execution check.}
+For every adaptive auxiliary law $P_t$, the actual selected
+table, the full menu and the true cells must give the following
+tests in the same round. An ordinary witness must pass
+$\mathbb E_{P_t}\ell\le\beta_{\rm a}$ on the full menu.
+At a crossing or terminal rejection, the one-sided fill and
+the registered fees must satisfy all three inequalities
+of \eqref{eq:fill} with the same comparison distribution
+throughout the attempt. At S5 there is only the ordinary test.
+The required work per round is $\soft(N^k)$, including at
+$k=6$ with the faster alignment and at $k=5$ with only the
+selected test registered. Lemma~\ref{lem:round} gives the joint
+argument. This step and the induction over the record algorithm
+are mathematical arguments outside the finite sweeps.

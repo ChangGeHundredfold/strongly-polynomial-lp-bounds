@@ -6,8 +6,7 @@ negative gain. Throughout, $q$ counts true draws and $k$ counts
 auxiliary positions. The signed stages through \texttt{c7} have
 $q=6$, S7 has $q=5$, and S5 has $q=4$.
 Here calibration refers to the posting and gain parameters.
-The conversion of LP label queries into consistent demands is
-an input to the argument, as specified in Section 5.
+Theorem~\ref{th:labels} supplies consistent demands for these quotes.
 
 \paragraph{Keeping comparisons when posting.}
 For completeness we give the grid argument of \cite{hm}
@@ -34,6 +33,19 @@ $Y_a=(\pi(a)-\pi(-a))/2$. Averaging the two reflected inequalities
 proves feasibility, including the self-reflected arcs.
 This grid quote is determined before feedback and works for all
 subsequent choices of test index.
+
+The bound $4R$ applies to the integer comparison, whereas historical
+offsets enter the posted price too. If the largest absolute offset
+on the ancestor path is $H$, every arc has length at most
+$2(4R+H)$ in absolute value. The distances lie between
+$-2(2N-1)(4R+H)$ and zero by simple paths, so
+$|Y_i|\le (2N-1)(4R+H)$. Start with $H=0$ and use only ancestor
+postings as offsets. There are $O(\log(2N))$ levels and $k_0$
+is common to the tree. Thus the integer parts have
+$O(\log R+\log^2(2N))=O(\mathfrak b)$ bits and all coordinates
+lie on the same grid. Selecting coordinates, orienting signs and
+taking odd medians preserve both bounds. Interrupted prefixes
+obey the same argument.
 
 For the indexed cost suppose the quote and offset integer parts
 have $\soft(N^4)$ bits, and there are $\soft(N)$ historical
@@ -64,7 +76,9 @@ mark, ordering the copies by test utility with ground winning
 zero ties. Split atoms by independent uniform ranks within each
 slot. Let $u$ be the marginal mark probability and $J$ the count.
 The reference has density $M_i/T_J$ relative to this draw law,
-with $1=T_0\le\cdots\le T_q=\chi$. The unmarked score is
+with $1=T_0\le\cdots\le T_q=\chi_i\le\chi=16$. Use the
+row maximum $\chi_i$ for the logarithmic estimates and the
+common upper bound $\chi$ for the learner. The unmarked score is
 \[
  G=\sum_{j=1}^{m}w_j s_j-\psi'{\bf1}_{m>0},
  \qquad W_j=\sum_{a=1}^j w_a,\quad W_0=0,\quad W_q=1 ,
@@ -74,7 +88,7 @@ without adding a further perturbation. Write $\psi\ge\psi'>0$
 for the original fee and $S_*=\sum|w_j|+\psi$.
 The reference log numerator divided by $M_i$ is
 $\mathbb E[T_J^{-1}\log(1+\eta T_JG)]$.
-We check $\eta\chi S_*<1$ in each row.
+We check $\eta\chi_i S_*<1$ in each row.
 
 On failure fill the inactive zeros with independent fair signs,
 even for repeated occurrences in the same slot. Charge $\psi'$
@@ -117,7 +131,7 @@ draws. It makes no product assumption on a capped deep measure.
 \paragraph{Success.}
 The prefix sums satisfy $W_j>\psi$ for $j\ge1$. Put
 $W_*=\max_jW_j$ and take
-$c_+\le\log(1+\eta\chi W_*)/(\chi W_*)$ rounded down.
+$c_+\le\log(1+\eta\chi_i W_*)/(\chi_i W_*)$ rounded down.
 The chord from zero gives normalized gain at least
 $c_+(W_m-\psi)$ for $m>0$, and zero for $m=0$.
 For $a$ the actual test-active mass, $m$ is binomial with

@@ -1,48 +1,48 @@
-# Proof status for the quartic schedule
+# Proof audit for the quartic schedule
 
-The numerical threshold belongs to Proposition 2. Corollary 3 applies it to general LP under the assumptions in Section 5. The following checks distinguish statements about a fixed record or table from statements about the execution producing it.
+Theorem 3 on page 6 of the [working paper](../bounds.pdf) states the proposed indexed arithmetic bound for general LP. The draft now gives an argument for each former execution hypothesis. The result is under review. The numerical assertions check finite data and have a narrower scope than the theorem.
 
-| Question | Established in this draft | Remaining implication |
+## Reading backwards from Theorem 3
+
+| Required conclusion | Argument in this repository | What the argument uses |
 |---|---|---|
-| Which reference is protected by adaptive pricing? | Sections 9.5-9.19 give the feedback alternatives, the accelerated search, and the calibrated integral for the nominal local law of each stage. | Prove that LP label queries and reconstructed histories supply the consistent demands, independent nominal draws and grid conditions on every probe. |
-| Can the score be carried through history changes? | Section 10.7 derives relative and absolute caps with persistent names, a single pivot birth and additive projection of collisions. | Check the splitting and multiplier assumptions for the supplied marked tables. Verify that the reference survives re-encoding with the stated loss. |
-| Does pricing fit the service exponents? | Sections 9.14-9.15 bound the signed search at arities 7 through 24. Section 9.16 gives the faster alignment needed by S7, and Section 11.5 handles the S5 winner table. | Include the work to produce and retain the original rows and bound record counts and heights after retries and changes of encoding. |
+| Exact optimum, infeasibility certificate or ray | [Section 6](recovery.tex), [Appendix A](proofs.tex) | Eventual signatures of the skew lift, linear elimination and LP duality |
+| Correct signature at every position | [Lemma 8.1](majority.tex), [Appendix H](carry.tex) | A fixed measure on names, a positive gap, an upper bound across epochs and the signs of the root middle prices |
+| Uniformly small leaf deficit | [Section 8](leaf.tex), [Appendix E](price.tex), [Theorem K.1](suffix_rates.tex) | The first maximizing slot is fixed before conditioning. The public words use no analysis ranks. Proposition 2 gives strict growth. |
+| Positive gap before the leaf deficit | [Lemma J.1](joins.tex), [ordinary calls](ordinary.tex) | The same rank selection pays the failure and success terms. Frames repeat lower runs with fixed entrance data. |
+| Charges on executed child measures | [Section 10](caps.tex), [early expenses](expenses.tex), [last seven rows](suffix.tex) | Persistent names, one pivot birth, pointwise maxima before projection, marked positive parts and affine exit floors |
+| Calibrated local gain | [Section 9.17](calibration.tex), [9.18](signbound.tex), [Theorem 9.11](markloss.tex) | Independent nominal draws at a fixed history, deterministic marks, coupled signs and the row-specific maximum mark multiplier |
+| Price or correction with the required mean | [Theorem 9.4](feedback.tex), [Lemma M.1](events.tex), [Lemma N.1](rounds.tex) | Full bins for all signed rows, one comparison distribution per attempt, rounded auxiliary updates and a deterministic witness at S5 |
+| Access to the actual law and affordable replay | [Section 11](implementation.tex), [Theorem L.1](blocks.tex) | Old gaps, current block cuts, deferred registration, prefix rollback and a single widening at epoch end |
+| Consistent demands at every completed price | [Theorem F.1](labels.tex), [Appendix G](lattice.tex) | A common comparison encoding, adaptive cofactor lists, exclusion on rejection and the short list of ratio proxies |
+| Cost of the complete schedule | [Sections 3–5](bounds.tex), [data](rows.tex) | The quartic trial count, indexed access, setup, event service and remapping. Every shorter run may fail. |
 
-## Accelerated signed pricing audit
+## Prior results used
 
-The results below apply in the indexed exact-scalar model. All tolerances other than the fixed row constants can be chosen with inverse polylogarithmic precision for the table selection and the outer fee estimates. The inner search uses finer grids.
+The reference is Hajiaghayi and Mittal, [Version 2](https://hexagonmath.org/2612.00833v2), at the source revision cited in the paper. The named results identify exactly which parts are imported.
 
-| ID | Location | Severity | Type | Issue | Needed closure |
+* [Calibration for every compatible scaling](https://github.com/TlatoaniHJ/linear-programming-bounds/blob/73884e7a15c983e6c65dac9df0dd232d86292212/paper/main.tex#L1520) gives the dyadic basis once the list inequalities hold. Appendices F–G supply the lists and the new service bound.
+* [Leading data, Compressed logarithms and Moving an integer comparison](https://github.com/TlatoaniHJ/linear-programming-bounds/blob/73884e7a15c983e6c65dac9df0dd232d86292212/paper/lp_search.tex#L283) supply symbolic minor bounds, sign preservation and endpoint transport. Appendix B changes the center computation.
+* [Oriented lists and Coupled signs](https://github.com/TlatoaniHJ/linear-programming-bounds/blob/73884e7a15c983e6c65dac9df0dd232d86292212/paper/progress.tex#L57) apply after checking label consistency. Appendix J repeats the boundary accounting with integrated errors.
+* [Cartesian descriptors and grid posting](https://github.com/TlatoaniHJ/linear-programming-bounds/blob/73884e7a15c983e6c65dac9df0dd232d86292212/paper/experts.tex#L67) are specialized to single-sign supported tuples and the indexed implementation.
+* [Simultaneous selection](https://github.com/TlatoaniHJ/linear-programming-bounds/blob/73884e7a15c983e6c65dac9df0dd232d86292212/paper/pricing.tex) is used for the winner oracle. The [two-winner proof](selection.tex) handles signed ranks.
+
+## Checks and corrections
+
+| ID | Location | Severity | Type | Issue | Resolution in this draft |
 |---|---|---|---|---|---|
-| A1 | Sections 9.10-9.12 | major | Time | Separate per-box costs lose a power. | Resolved for the fixed search law by the translated potential and the deletion bound. |
-| A2 | Sections 9.13-9.14 | major | Adaptivity | One-winner accuracy does not control the score of a switch. | Resolved by a uniform two-winner estimate grouped by center names, followed by a one-sided fill. |
-| A3 | Section 9.15 | major | Representation | The compressed menu can leave the original bins. | Resolved for one event using good comparisons, inward rounding and an explicit allowance for bad keys. Verify the grid and accuracy on reconstructed inputs. |
-| A4 | Sections 9.17-9.19 | major | Local progress | A per-tuple fee improvement fails on the all-inactive tuple. | Theorem 9.11 proves the integral after completing inactive signs and averaging the joint mark law. |
-| A6 | Section 9.16 | major | S7 | The six-position auxiliary score includes a negative rank weight. A single-winner estimate is insufficient. | The signed proof applies using the faster alignment test, with the five-to-six comparison checked directly. |
-| A5 | Sections 10-12 | blocker | History | Event-level storage does not bound the cost or reference loss of all history changes. | Prove the aggregate transport, height and regeneration bounds across stages. |
+| F1 | §9.17, F | major | Range | Historical offsets can make a posting larger than 4R. | The ancestor recurrence bounds the integer length by a constant times the encoding length. |
+| H1 | H, L | major | Transport | Re-encoding additive tuples only would lose the product-gap mass estimate. | Keep independent integer axes for all guesses and transfer the supported points. |
+| I1 | I, second offset | major | Inequality | The low multiplier can exceed the left-endpoint value when the high mass is smaller than the band minimum. | Split independently with the same conditional mean and use Jensen before the binomial estimate. |
+| J1 | J, M | major | Voting | A label at an arbitrary nonmaximizing slot need not certify failure. | Vote using the scalar sign, with zero negative. A wrong vote forces strict failure. |
+| L1 | L | major | Replay | Discounting a completed return can break the affine floor. | Put the discount inside the outer affine exit. Replay the active stack and widen after the last read. |
+| M1 | M | major | Height | Exact recursive normalization can feed growing denominators into later weights. | Round only auxiliary scores. The row regret bound after rounding is at most 9/4 times the tolerance. |
+| N1 | N | major | Joint guarantee | A moving comparator or a test only on selected rows would not prove the correction. | Use common feasible-bin representatives for signed rows, test the full law and bound each of the three filled inequalities separately. |
 
-## Calibrated integral audit
+## Scope of verification
 
-The pointwise claim fixes the coupled signs and averages over the independently drawn local reference. The marks may depend on the slots. The result gives no lower bound for each ordered tuple separately.
+Run the eleven commands in Section 12.1. The three early cases each contain 49 × 79 entries. The five later vectors contain 3 × 27 + 2 × 12 entries and cover seven rows through two smaller probe counts. The 591,558 gain cells exclude the comparison row of arity 25. The final seven rate tests use order 8000 directly. The growth margin at the stated exponent is exactly 776144037 / 2000000000000000000. The adjacent lower grid point has negative margin.
 
-| Scheduled rows | True draws | Input to the progress check | Cells |
-|---|---:|---|---:|
-| 24 through 12 | 6 | p0 with the selected fee and mark cap | 486,798 |
-| t10_11, t10, c9, c7_8, c7 | 6 | s104, r090 and r070 with the applicable fee | 87,480 |
-| S7 | 5 | Signed six-position auxiliary score | 3,456 |
-| S5 | 4 | Scaled five-position winner | 13,824 |
+The local research sources for the adapted arguments include rounds 10, 12, 20, 21 and 73 on labels, rounds 53–56, 65–66 and 71–72 on expenses and moments, and the cascade, clockwork and soft-jump analyses on transfer and history. The public reproduction commands use only the files included here.
 
-The [typeset fees and credits](calibrated_rows.tex) are checked against the row data. The 591,558 scheduled cells exclude the comparison row of arity 25. The scaled failure margins exceed 0.0001. The success test also checks the available rank capacity where negative intercepts are possible. The posting denominator is charged once in the expense, separately from the numerator estimates.
-
-## Boundary cases used in the audit
-
-* On zero child failure the selection assigns no mass. The pointwise external credit then equals the cell cap. A positive child target cannot be used there.
-* A distribution selected after all witness rounds is valid only if the same distribution works for the entire attempt. Per-round regret with a moving comparator does not follow from the row-wise calculation.
-* With two descriptors contributing unit mass to the same atom, separate unit bounds allow total mass two. A unit cap on that atom must be proved after aggregation.
-* If exact registration were required at each of a linear number of tentative prices, the naive terminal bill would be a sixth power. The fixed-bin argument applies to the ascent only.
-
-## Verification scope
-
-Run the eight commands in Section 12.1 from the repository root. The sign checks reconstruct all six gain profiles from their row weights, knot data and, where needed, conditional squares. The cell tests take the history expenses and marked-mass data as inputs. They do not generate a transcript of a general LP execution. The additional arity-25 row is a comparison case outside the twenty-stage schedule.
-
-**Residual risk remains open for general LP.** The pricing theorem assumes its input interface.
+The proof review is internal. In particular, the adaptive lattice service, the continuous measure bounds in Appendix I and the nested execution in Appendices L–N have no independent proof certificate. The finite checks do not run a general LP solver. Fixed-tape simulation and universal success of the shorter schedules remain open.

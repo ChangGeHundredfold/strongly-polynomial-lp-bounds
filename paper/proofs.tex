@@ -136,7 +136,7 @@ Back-substitution uses the original common denominator. The signs
 and later-stage restrictions are inherited from $K$. With the other
 preparation costs of \cite{hm}, \texttt{lp\_search.tex}, lines
 1490--1518, the maximum per stage is now $\soft(D^{11})$.
-At most $D$ stages cost $\soft(D^{12})=\soft(N^{24})$ for $D=O(N^2)$.
+At most $D$ stages cost $\soft(D^{12})=\soft(N^{24})$ for $D=\soft(N^2)$.
 
 \newpage
 \section{A sufficient local bound for the transfer arrays}
@@ -182,9 +182,9 @@ vector is $\mathbf1$, and at each step the bounds hold uniformly
 for every history reaching its parent state. Theorem 1 now applies
 to the pair of records without an independence requirement.
 
-The density and payment hypotheses must be established for the
-actual history-dependent pricing rule. Checking the matrix
-inequalities alone does not establish them.
+Appendix~\ref{app:joins} gives the conditional density for the
+specified rank selection. Theorem~\ref{th:composition} applies the
+payment estimate on the resulting paths.
 \newpage
 \section{Exact stage data for Proposition 2}
 The labels in the first column are the parameter identifiers used by

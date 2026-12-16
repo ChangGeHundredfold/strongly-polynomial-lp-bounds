@@ -1,0 +1,85 @@
+\subsection{The seven remaining rows}\label{sec:suffixexpenses}
+Use the same construction with $q=6,5,4$ actual draws and
+$q+1$ before a future birth. The ordinary updates here have
+multipliers $b$ and $(1-ba)/(1-a)$, with high mass $a\le w$.
+Set $\lambda=x/b^q$, use $q$ in the exponents defining $o,o'$,
+and put all $D_k=1$ in the first-pullback comparison. No streak
+discount is used. The preceding support proof uses only the number
+of independent factors and hence applies with these substitutions.
+In the last bucket the two geometric series are summed directly.
+The nominal entry bound is
+$M_0+ox(1+U/(1-\rho))/(1-x)$ for $g_0=1$.
+
+There is a second bound on each of the first two offsets.
+For weighted heights $(h_j,m_j)$ put
+\[
+ E=\min_{v\ge0}\{v+r\sum_j m_j(h_j-v)_+\}.
+\]
+This bounds the mean of a maximum over probes whenever each probe's
+expected positive part is bounded by the sum. The piecewise linear
+objective attains its minimum at zero or at the first height in
+decreasing order where cumulative mass reaches $1/r$.
+This is \texttt{envelope} in \texttt{frontier/check.py}.
+
+\paragraph{First offset.}
+Couple high counts at all probabilities by $q$ independent uniforms,
+writing $K(a)$ for the count at $a$. For rank $w$ in a band $(u,H]$
+the provisional height of the first pullback divided by $x$ is
+\[
+ h_{K(a)}(a)=\frac{M_j}{T_{K(a)}}
+       \left(\frac{1/b-a}{1-a}\right)^{q-K(a)}.
+\]
+Each $h_k$ is nonincreasing and $K(a)\le K(w)$. Condition the
+integration on $K(w)=l$. If $K(a)<l$, use
+$\max_{k<l}h_k(0)$, taking an empty maximum as zero. Otherwise
+$a$ is at least the $l$th smallest uniform $U_l$, with $U_0=0$.
+For any grid value $z$, the integrated mass on which $K(w)=l$
+and $U_l\le z$ is at most
+\[
+ \min\left\{\int_u^H\Pr(K(w)=l)\,dw,\
+        \int_u^H\Pr(K(\min(w,z))\ge l)\,dw\right\}.
+\]
+This follows from event inclusion and covers $a<u$ as well.
+Use the increments of this cumulative upper bound at
+$z=jH/6$, $1\le j\le6$, starting from zero mass before the first
+bin. Assign each increment the larger of the constant bound for
+$k<l$ and $h_l$ at the preceding grid value. This nonincreasing
+sequence bounds the positive-part integral by summation by parts,
+since the last cumulative value is the full mass.
+The binomial integrals use
+$\int_0^z\Pr(K(w)=l)\,dw=\Pr(\mathrm{Bin}(q+1,z)>l)/(q+1)$,
+obtained by differentiation. Multiply masses by $f_{ij}$ for
+inheritance and heights by $f_{ij}$ for birth. These give
+$E_4,E_5$ and the upper bound $x(E_4+E_5)$ in
+\texttt{rebuild\_suffix.py}.
+
+\paragraph{Second offset.}
+Let $O_j,D_j$ denote the maxima defining $o,o'$ with parent state
+fixed at $j$. For a band out of state $i$ into $j$ take
+$t=(1/b-u)/(1-u)$ and for $a'=q,q+1$ use the binomial atoms
+of mass $p_k=\int_u^H\Pr(\mathrm{Bin}(a',w)=k)\,dw$.
+First bound the child density by its state cap. At fixed $w$,
+each multiplier divided by $b$ has mean $1/b$ and lies in
+$[t_w,1]$, $t_w=(1/b-w)/(1-w)$. Split each independently to
+these endpoints preserving its conditional mean. The upper
+endpoint then has probability $w$. Conditional Jensen for a
+positive part of the product permits the split, since the product
+of the conditional means is the original product. With $k=K(w)$
+the split product is $t_w^{a'-k}\le t^{a'-k}$. This is a bound
+after averaging. A pointwise substitution on the original draws
+can fail when $a<u$. For $q$ draws
+use the two lists of heights and masses
+$(t^{q-k}O_j,f_{ij}p_k)$ and $(f_{ij}t^{q-k}O_j,p_k)$ for
+inheritance and birth. For $q+1$ use
+$(t^{q+1-k}D_j,f_{ij}p_k)$ for the still future pivot.
+The three envelopes give $x^2(E_0+E_1)+xU\rho E_2/g_i$.
+Take the smaller estimate separately at each of the two offsets.
+The estimates are for the same unprojected sums, so no subtraction
+of different upper bounds occurs.
+
+For the variants of \texttt{c7} and \texttt{t10} with fewer probes,
+retain the original exit fractions $s_k$ and use the original
+probe count as an upper bound. Zero transports and unit returns
+pad missing probes in the estimates only. This preserves the
+bounds on maxima, the floors, and the normalization charge.
+The child target test uses the actual branch count.
