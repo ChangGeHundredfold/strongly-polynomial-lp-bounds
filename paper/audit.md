@@ -10,7 +10,7 @@ Each row identifies a proof obligation and the part of the argument to inspect. 
 |---|---|---|
 | 13.1, 13.2 | Recover all three exact LP outputs | [Image reduction](reduction.tex) preserves the objective and constraint image even at deficient rank. [Skew lift](recovery.tex) and the three feasibility tests use a correct signature. |
 | 14.1 | Obtain simultaneous correct votes | [Majority](majority.tex) compares upper and lower bounds for each position using the same completed trials. Interruptions consume proxies and cast no vote. |
-| 12.1, 12.2, A.1 | Maintain consistent labels | [Label service](labels.tex), [lattice comparisons](lattice.tex) and [center](center.tex) require common scaling, exclusion on rejection and bounded heights over adaptive prefixes. Column lookup is indexed. |
+| 12.1, 12.2, A.1 | Maintain consistent labels | [Label service](labels.tex), [lattice comparisons](lattice.tex) and [center](center.tex) require common scaling, exclusion on rejection and bounded heights over adaptive prefixes. The main implementation uses indexed columns. Section E.4 synchronizes requests within one physical price. |
 | 11.4 | Turn local bounds into uniform leaf control | [Composition](suffix_rates.tex) uses a single public price and [a fixed maximizing slot](leaf.tex) before rank integration. The order-8000 checks cover the final seven rows. |
 | 11.1, 11.2, 11.3 | Control arbitrary complementary histories | [Positive operators](product.tex) propagate both orders. [Price selection](price.tex) uses monotonicity. [Schedule](schedule.tex) uses strict growth at the upper grid point. |
 | 7.1, 7.2, 7.3 | Preserve mass and a positive root gap | [Updates](transition.tex) use prefix bounds. [Rank allocation](ranks.tex) pays success and failure with the same selection. [Boundary repetitions](joins.tex) use the [ordinary implication](ordinary.tex) with fixed entrance data. |
@@ -44,14 +44,27 @@ The reference is Hajiaghayi and Mittal, [Version 2](https://hexagonmath.org/2612
 | M1 | 10.17 | major | Height | Exact recursive normalization can feed growing denominators into later weights. | Round only auxiliary scores. The row regret bound after rounding is at most 9/4 times the tolerance. |
 | N1 | 10.18 | major | Joint guarantee | A moving comparator or a test only on selected rows would not prove the correction. | Use common feasible-bin representatives for signed rows, test the full law and bound each of the three filled inequalities separately. |
 
-## Open obligations for fixed tapes
+## Reconstructing the sequential argument
+
+The [round 87 checker](../certificates/round87_pricing/ledger87.py) imports the numerical schedule and checks a separate RAM budget. Its output alone cannot identify the storage model of the earlier mathematical argument. The local derivation in `related_work/cascade/priced.md` explicitly refers to `related_work/paired/cost.md` and the delayed-disclosure proof in `related_work/paired/theory.md`. That derivation assumes the upstream LP reduction, labels, quantiles, pricing and transfer results. The numerical threshold is shared by two different implementation arguments.
+
+The local source names below document provenance. The linked English proofs and verification code are included in this repository.
+
+| ID | Location | Earlier issue | Current argument and scope |
+|---|---|---|---|
+| T1 | [E.5–E.6](disclosure.tex) | Simpler archives exceed three budgets. | Lemma E.5 adapts the paired restart argument. S5 uses the two original levels. For full bins at c7 and S7 the new parameters, frozen counter directory and working list replace the earlier compressed representation. Proposition E.6 is conditional on the event and reference bounds. |
+| T2 | [E.4](sequential.tex) | Pullbacks could duplicate requests. | A ground direction already includes the pivot and birth level. Nonground keys cancel the shift. Descriptor expansion follows the batched lookup. |
+| T3 | [E.4](sequential.tex) | A projector scan per coordinate costs degree six. | The method from `round73_sign/label.md` synchronizes independent tests of one matrix. The online lattice summary can be rescanned per request. |
+| T4 | [E.4](sequential.tex) | Insertion changes later requests. | Lemma E.4 restores the two recursive prefix constructions of `round65_sign/auction.md`. The alignment proof separately counts exact-length joins and ball scans. |
+
+The older paired scheme uses the result of the contiguous packet service on later blocks. It changes the law used for pricing. Its guarantee does not speed up arbitrary online queries to a prescribed full archive. The new c7 and S7 estimates use the total field count even when disclosures are unevenly distributed across directions.
+
+### Remaining fixed-tape review
 
 | ID | Location | Severity | Type | Issue | Needed closure |
 |---|---|---|---|---|---|
-| T1 | E.2–E.3 | Blocks the same-model claim | Archive | The revised upper estimate 7.1325 exceeds 7.0000002, 6.0000002 and 5.0000002. | Give a cheaper construction or a valid amortization. These estimates are not lower bounds. |
-| T2 | 10.16, E.3 | Blocks the same-model claim | Batch size | Pulling bins back through distinct pivot prices may increase requests per direction. | Count all requests after grouping and charge each dependent batch. |
-| T3 | 12, E.4 | Blocks the same-model claim | Online access | A dense projector scan costs degree six per price at S5. | Implement adaptive column reads or a different update within the budget. |
-| T4 | 9, E.4 | Blocks the same-model claim | Search | Heaps and graph traversals depend on earlier answers. | Supply sequential algorithms preserving choices or reprove their guarantees. |
+| T5 | 12, E.4 | Major | Setup | E.6 stages the streams and separates local comparison ladders from workspace scans. | Check the per-drop workspace and instruction counts against each arithmetic branch of Section 12. |
+| T6 | 10, 14, E.5–E.6 | Major | Composition | The history variant changes the prior and the timing of discounts. | E.6 separates tentative and committed streams. Check the full adaptive pricing, height and progress hypotheses together for this modified execution. |
 
 ## Scope of verification
 

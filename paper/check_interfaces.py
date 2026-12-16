@@ -24,6 +24,7 @@ with a.patch.object(book, 'row', a.speed):
 assert tags[:13] == keys and len(tags)==18
 h = min(rows[t][2] for t in tags)
 h7, h5 = rows['S7'][2], rows['S5'][2]
+assert h >= Q('.897') and h7 >= Q('.844') and h5 >= Q('.785')
 assert 0 < h5 < h7 < h < 1 and all(rows[t][2]<1 for t in tags)
 nu = Q('0.0000001')
 depths = [11/h, 1+(10-h7)/h, 2+(9-h7-h5)/h]

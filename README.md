@@ -14,7 +14,7 @@ $$\widetilde O\left(nM^{1.373}+M^{28.70257390}\right).$$
 
 The model counts exact scalar operations, comparisons and indexed access with short addresses. Sections 5–8 develop the feedback and progress bounds. Sections 9–11 give the accelerated pricing, history and transfer arguments. Sections 12–14 construct labels, recover certificates and assemble the proof. Section 15 describes the scope of the calculations.
 
-**Fixed-tape status.** Appendix E gives a sequential selection procedure and two archive estimates for batched queries. The raw estimate fits 14 of 20 service budgets. Under the block and ancestor hypotheses, the shorter archive estimate fits 17. The estimates for c7, S7 and S5 still exceed their budgets. The calculation excludes additional pivot-dependent requests. Adaptive projector and search accesses also require further work. The exponent 28.70257390 has not been established in the fixed-tape model.
+**Fixed-tape status.** [Proposition E.6](paper/disclosure.tex) gives a proposed archive bound for all twenty stages under the event and ancestor hypotheses. Two simpler constructions fit 14 and 17 rows. The last three rows use delayed disclosure, with full bins at c7 and S7 and shared coordinates at S5. The archive exponents including construction are 6.995, 6 and 5 respectively. [Section E.4](paper/sequential.tex) covers pivot pullbacks, online comparison summaries, synchronized projector reads, sequential balancing and alignment. The full fixed-tape LP bound remains under review. Theorem 2.1 is stated for indexed access.
 
 [Dependency map and proof audit](paper/audit.md)
 
@@ -66,7 +66,7 @@ python -I -B -X utf8 paper/check_tapes.py
 
 The [early history reconstruction](paper/rebuild_marked.py) accepts individual cases `marked`, `base9` and `base12` and may take several minutes per case. The [later expense reconstruction](paper/rebuild_suffix.py) includes the entry margins. The [order-8000 check](paper/check_suffix_rates.py) reads the bands and tests all four state transitions for each successor pair.
 
-The [archive check](paper/check_tapes.py) compares the two per-probe estimates with all twenty budgets. It does not execute the tape algorithms.
+The [archive check](paper/check_tapes.py) compares the baseline estimates with all twenty budgets and checks the delayed-disclosure costs and decay inequalities. It does not execute the tape algorithms.
 
 Rebuild the paper with `pdflatex paper/bounds.tex` three times from the repository root to resolve cross-references.
 

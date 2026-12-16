@@ -1,0 +1,366 @@
+\subsection{Delayed disclosure of old cuts}\label{tape:delay}
+
+We now change the virtual entry law. The bounds below concern
+history operations given the events of Section~\ref{app:events}.
+We keep full bins at \texttt{c7} and S7. Only S5 uses shared long
+coordinates. All three classes restart below the trial root.
+An exponent $a$ denotes an ordinary call containing
+$\Theta(N^a)$ scheduled probes, and $b$ denotes a packet of
+$\soft(N^b)$ probes. Round depths up to the first enclosing call,
+absorbing fixed branching and frame factors. Group whole short
+blocks until reaching $N^b$, allowing a shorter final packet.
+Unused probes need no cuts. The time bound charges scheduled
+probes even on a stopped prefix.
+
+\paragraph{A partially visible history.}
+Freeze the old cuts $T$ at entry to a call. Its public set $R$
+starts with the walls. Count new cuts strictly inside each
+consecutive gap of $R$, keeping multiplicities. At packet end
+take the $h=\soft(N^2)$ largest positive counters (or all if
+fewer). In each selected gap disclose a median by multiplicity
+among the strictly interior members of $T$, splitting the gap
+with zero counters. If none exists, mark it clean permanently.
+Unselected counters persist. Skip the last service. All directions
+share one selection. For the single level scheme use as visible
+cuts $V$ at short block entry the current $R$ and all raw cuts
+earlier in this call. Freeze $V$ throughout the block.
+
+Choose $L=\soft(N^b)$ and $h$ so that no counter increases by
+more than $L$ in a packet and all increments sum to at most $hL$.
+Pad with zeros to a polynomial length $P=1+kh$ large enough for
+all possible counters. Let $A_j$ be the average of the largest
+$j$ counts just after service. Then
+\[
+ A'_j\le A_{j+h}+hL/(j+h),\qquad
+ A'_P\le(1-h/P)(A_P+hL/P).
+\]
+The first inequality drops the largest $h$ terms, the second
+drops at least their proportional share. Thus $A_P\le L$ and
+iteration from $j=1$ bounds each pre-service count by
+$L(2+\sum_{i=1}^k h/(1+ih))$, including a final packet.
+On the chain of gaps containing one fixed integer each successful
+split at least halves the number of interior old cuts. Hence
+only $\soft(N^b)$ new cuts occur while that integer lies in a
+gap containing a hidden cut.
+
+\paragraph{Nested calls at S5.}
+An outer call runs its disclosure process continuously across
+inner calls. At inner entry $\tau$ freeze
+\[
+ T_i=R_o(\tau)\cup\{\text{earlier raw cuts in the outer call}\}.
+\]
+Start a fresh inner process. At a block entry use
+\[
+ V=R_i\cup(R_o\setminus R_o(\tau))\cup
+   \{\text{earlier raw cuts in this inner call}\}.
+\]
+Both processes count every new cut against their respective
+public sets. An outer packet may cross an inner boundary.
+No widening takes place below the outer exit.
+
+\begin{lemma}\label{tape:compare}
+For the event bounds of Theorem~\ref{th:blocks}, virtual pricing
+on the visible gaps preserves the outer class bound if each
+designated exit replaces $1-s+sP$ by $1-s+sP/\Delta$ with
+$\log\Delta=\soft(N^b)$ at its own level, in addition to the
+usual short block discount.
+\end{lemma}
+\begin{proof}
+Fix the actual transcript. Use distinct visible cuts and unit
+mass per nonempty gap. Call a visible gap dirty if a cut of the
+full history at block entry lies strictly inside it. In an
+auxiliary calculation replace a factor by $\Lambda^{-1}$ on a
+visible box if one of its dirty axes has an interior deciding cut
+of that event. Use no new exit discounts in this calculation.
+On the box the entering auxiliary weight $w$ depends only on
+dirty coordinates, since it is constant on full history boxes.
+The modified block product $P^-$ depends only on clean coordinates.
+Indeed replacement is constant on the box and every unreplaced
+event is constant in the dirty coordinates. Products and affine
+exits preserve this property. The next full partition refines
+both the visible partition and all event tests, proving the
+entry assertion by induction from the actual outer entry law.
+
+Thus the sum of $wP^-$ on a box equals its entering mass times
+the uniform box average of $P^-$. For total entering mass $W$,
+summing and using the actual virtual product $P$ gives
+\[
+ \sum wP^-\le W\sum\psi_V P^-\le W\sum\psi_V P\le W\Gamma .
+\]
+The final inequality uses the actual prices and updates, without
+running an auxiliary search. The usual block discount and the
+affine exits therefore bound the auxiliary outer mass by its
+entering mass.
+
+Assign each replacement to a triggering axis. If an interior cut
+belongs to $T_i$, its public inner gap is dirty and counts the
+triggering cut. Otherwise the visible gap has no interior cut of
+$R_o(\tau)$ or of any later outer disclosure. Its omitted cut
+must be in $T_o$ and its outer gap counts the trigger. In the
+single level case only the latter argument is needed. The waiting
+bound gives a public integer $J=\soft(N^b)$ replacements per
+expert per designated call, since the number of axes is bounded.
+In particular the outer count is over the whole outer call.
+Choose $\Delta=2^{CJ}$ for integral $C$ with $2^C\ge\Lambda^2$.
+First replace the inner charges and remove their discounts,
+then do the same for the outer charges. Each operation can only
+increase the corresponding exit by Section~\ref{hist:loss}.
+This proves actual mass domination at the outer exit. For an
+unfinished prefix at most one discount per open level and the
+current block discount are missing, costing a factor at most
+$\Gamma\Delta_o\Delta_i$. This adds $o(N^4)$ to the log bound.
+After the outer exit use actual tests for widening.
+\end{proof}
+
+\paragraph{Payment at the designated exits.}
+Use the following parameters. The decay column is a lower bound
+on the exponent of inverse reference mass at the exit.
+\begin{center}
+\begin{tabular}{lrrrl}
+\toprule
+Class & $a$ & $b$ & Decay & Old list exponent $\mu$\\
+\midrule
+\texttt{c7}&7.99&.14&.16703&8.265\\
+S7&5.95&.62&.63360&7.22\\
+S5 outer&4.74&1.01&1.01644&6.22\\
+S5 inner&3.74&.75&.76044&---\\
+\bottomrule
+\end{tabular}
+\end{center}
+For \texttt{c7} use the absolute cap $.897a-7$. For the others
+use the relative cap in Section~\ref{hist:birth}. On an edge
+of arity $v$ its slope for a class of arity $q$ is
+$\log_r(\beta^{v-q}/\rho)$, at least $(v-q)/(v+1)$ times the
+absolute slope. The six-draw stretches therefore give at least
+$.128$ for S7 and $.256$ for S5. The final two stretches have
+width at most one each, with relative slopes for S5 at least
+$.170$ and $.145$ respectively. This gives $.128(a-1)$ and
+$.145+.170+.256(a-2)$, respectively. Each exceeds $b$, so the
+integrated loss at that exit is $o(1/\log N)$ even after summing
+over classes. The close offsets are unchanged.
+
+The old list bounds follow from Section~\ref{cost:agg} with
+$h\ge.897$, $h_7\ge.844$, $h_5\ge.785$, subtracting four and
+adding $\nu$ as in Section~\ref{hist:retention}. Retain raw data
+through the outer call and widen at its exit. Above it widen
+only when the scheduled size has grown by $N^\nu$ since the last
+widening and at the final retained call. Between widenings the
+number of completed children increases storage by at most
+$O(N^\nu)$. There are $O(1/\nu)$ widenings on a path.
+At S5 use Simultaneous widening of \cite{hm},
+\texttt{histories.tex}, in place of the indexed heap in
+Lemma~\ref{lem:cover}. Split each time into copies by endpoint
+role and occurrence, including both sides of each widened test.
+Reassign copies by the maximum directional multiplicity after
+each widening. The lemma increases the copy count by a logarithmic
+factor per widening, still polylogarithmic over this fixed number.
+Each selected endpoint is a key of a selected time. The loss
+uses the $4k$ bound on changed tests, just as in
+Section~\ref{hist:loss}. Use the reset proof of
+Lemma~\ref{tape:trim} at distances $12.264$, $11.219$ and
+$10.219$ respectively. Each strictly exceeds the corresponding
+solution of $J(l)=q+5$. At these slightly larger distances use
+$l-J(l)<l-q-5$ in the retained size estimate.
+
+\subsection{Sequential cost of delayed disclosure}
+
+\paragraph{Full bins at \texttt{c7} and S7.}
+Apply Lemma~\ref{tape:raw} to the old list at packet service.
+Its per-probe exponent is $\max(6,3+\mu/2)-b$. For the visible
+stream keep separate binary batches of raw and disclosed cuts.
+The total number of fields is $\soft(N^{2+a})$, even when many
+disclosures occur in the same direction. Only this total enters
+the packed access bound. Visible reads cost exponent
+$\max(6,3+a/2)$. The same searches identify the public gap of
+each fresh cut, using the public batches alone. Use the left
+endpoint identifier and its creation time as a gap identifier,
+renewing both child identifiers at a split. A left endpoint
+can recur, so keep the latest version by a lookup on its value
+and timestamp. Resolving the latest version in each immutable
+batch uses two binary searches. This includes clean markers.
+All additions cost at most $\soft(N^6)$ amortized per probe.
+
+Scanning the entire public set at each packet end would be too
+expensive. Instead rebuild the counter directory every
+$\Theta(N^3)$ probes, rounding to a packet boundary. Its size
+is $\soft(N^{2+a-b})$. Keep a scalar stream of gap records and
+a packed index of short identifiers and counts. Build the index
+by sorting at the rebuild. Also copy the largest $B+h$ records
+by count, where $B=\soft(N^5)$ bounds all distinct identifiers
+touched, created or deleted before the next rebuild. Retain a
+working list of that prefix and all touched records. For each
+probe look up starting counts for touched identifiers by packed
+access (a) of \cite{hm} on the frozen short index. Supply the
+actual endpoints from the public gap searches. Aggregate changes
+by sorting the working list, preserving accumulated counts over
+frozen copies and handling split children as new identifiers.
+At packet end the largest $h$ live counts are available there:
+any untouched record outside the prefix still has at least $h$
+untouched predecessors, unless the prefix exhausted the list.
+Use the same fixed tie rule in both orders. Merge changed
+records with the frozen stream at the rebuild. The first list
+is empty apart from walls and a short final interval needs no
+extra rebuild. The exponent for this accounting is at most
+\[
+ \max\{5,2+a-b-3,2+(a-b)/2\}.
+\]
+This construction packs only short fields in the counter index.
+It does not repack the entire long public stream at a rebuild.
+Combining the bounds gives $6.995$ at \texttt{c7} and $6$ at S7.
+
+\paragraph{Shared coordinates at S5.}
+Use the deterministic events in Section~\ref{app:events}.
+At a given time the long data consist of the registered price
+and anchor vectors, the relevant earlier price vectors for marks
+and the pivot prices by name and birth level. There are
+$\soft(N)$ long entries. The $\soft(N^2)$ direction records
+contain time and coordinate references, comparison flags, carries,
+residues and signed mantissas with short exponents. An endpoint
+uses a bounded sum of long entries and a dyadic correction.
+Generate a correction by repeated squaring, handling exponents
+below the mantissa range by the sign and carry convention of
+Section~\ref{cost:reg}. To compare or sort a full list, expand
+by sort joins on time and coordinate. No packed long field is
+needed for every direction. Packing the long entries costs
+$\soft(N^5)$ per original time per level. Keep an unpacked copy
+for sequential merges. The short index is packed separately.
+
+At an outer service use packed access (b) on $\soft(N^{1+\mu})$
+long entries and (a) on $\soft(N^{2+\mu})$ short ones. A short
+lookup followed by the indicated long lookups suffices per key.
+There are $\soft(N^2)$ requests per round. Include scans of the
+public list and of the accumulated packet cuts. The exponent is
+\[
+ \max\{6,(5+\mu)/2,2+\mu/2,2+a_o-b_o,2+b_o\}-b_o=4.99 .
+\]
+At inner entry copy the outer public list once. Retain the
+earlier outer raw cuts as immutable binary batches. Buffer new
+batches separately until the inner call ends, then merge by
+size. For an inner service read the short index by (a) and
+scan the unpacked long vectors once per search round, joining
+requests by time and coordinate. Include the frozen public copy
+and the inner counters. This gives
+\[
+ \max\{1+a_o,2+a_o/2,2+a_o-b_o,2+b_i,2+a_i-b_i\}-b_i=4.99 .
+\]
+For visible reads scan the inner public set and only the appended
+outer disclosures since inner entry, including at most one extra
+packet crossing the boundary. Query the inner raw records by
+the same short index and long scan. This costs exponent
+\[
+ \max\{2+a_i-b_i,2+\max(0,a_i-b_o),1+a_i,2+a_i/2\}=4.99 .
+\]
+Both counter streams can be scanned at their own packet ends.
+The exponent including construction is five.
+
+\paragraph{Preparation and recovery.}
+The Gram computation in Section~\ref{reduce} is already organized
+by blocks. Write the fixed number of linear combinations at each
+recursion node by scanning matching subblocks in order. Recombine
+in the same way. For the final systems and the sampled cofactor
+lists one pivot uses a scan for a nonzero entry and a scan with
+repeated copies of its normalized row. This costs $O(N^3)$ per
+elimination. Transposing a stream of evaluation values by sorting
+permits interpolation one polynomial at a time. For the center
+in Appendix~\ref{center} scan constraints twice, first to test
+feasibility and then to sum the gradient, copying the center
+per row. Outer products and grid rounding are entrywise passes.
+For each scale of the comparison map in Section~\ref{app:blocks},
+stream the orthogonal directions in reverse order, updating the
+residual vector after each rounded coefficient. A length-$O(D_*)$
+vector pass and $\soft(D_*^2)$ floor steps per direction still
+give $\soft(D_*^5)$ over the scales. Across epochs the static
+archive is built only once per encoding.
+
+\paragraph{Staging the lattice data.}
+Finish a chain before starting a trial in its encoding. Process
+one rank drop at a time. Keep the current bases, prefix gcd
+vectors, orthogonalization data and a single target workspace
+on separate streams. Each matrix uses $O(D^2)$ scalar records.
+Even keeping $O(D)$ targets with their own matrices uses
+$\soft(D^3)$ records. Write finished lifts, scale coefficients
+and power fields to an output stream tagged by drop, block,
+coordinate and role. Sort once into forward chain order, with
+deleted directions in the descending order of
+Section~\ref{app:lattice}. A completed drop needs only the new
+basis and current seed data for its successor. Precompute
+separate copies for a constant number of different scan orders.
+With $O(D)$ blocks and length-$O(D)$ lifts, even an extra
+$O(D)$ power ladder per lift entry fits $\soft(D^3)$ records.
+Keep ladders for forming static terms separate from the online
+stream of their results.
+
+For the elementary operations outside the cited sequential LLL
+routine, a scan of this workspace per instruction suffices.
+Do not multiply this cost by the cost of a floor. After fetching
+its arguments, perform the entire comparison ladder on local
+registers and a stack of descending powers, then write the result
+once. Its cost including access is $\soft(D^3+D^4)$.
+The $\soft(D^7)$ instruction bound per drop in
+Section~\ref{sec:labelcost} consequently still gives
+$\soft(D^{13})$ over $O(D^2)$ drops including rebuilds.
+The extra linear sign queries cost at most
+$\soft(D^3 D^3 D^3)$ per drop even with a scan per elementary
+operation. A rejection appends its proxy to the permanent seed
+stream. Retain the previous encoding until its final mapping
+pass, then release it. A rejected trial never rebuilds an old
+chain to replay a prefix.
+
+\begin{proposition}[Sequential archive budget]\label{tape:budget}
+Under the event and ancestor hypotheses of
+Theorem~\ref{th:blocks} and Section~\ref{hist:birth}, with the
+S5 records above, the old-cut queries, rebuilding and disclosure
+discounts fit all twenty service budgets on fixed tapes.
+\end{proposition}
+\begin{proof}
+Use the raw bound for surviving classes, Lemma~\ref{tape:trim}
+for other rows through \texttt{c7\_8}, and delayed disclosure
+for the last three. For a class activated inside a stage use its
+actual distance to the root. If this is below the reset distance,
+use the surviving-class estimate there. The last three stages
+start beyond all reset distances. Per class there are only
+polylogarithmically many active levels and batches. Newly built
+lists are read only after completion. Keep uncommitted trials
+separate as in Section~\ref{app:blocks}. No stopped packet
+requires an unpaid service. Sum over the logarithmically many
+classes and apply Lemma~\ref{tape:compare} and the strict decay
+inequalities. The per-stage exponent including trials is at most
+$4+X_i+P_i+2\nu=28.70257390$.
+\end{proof}
+
+\paragraph{Interface with the pricing proof.}
+The domination assertion for the full entry measure in
+Section~\ref{app:blocks} cannot be used for the visible measure.
+Lemma~\ref{tape:compare} replaces precisely that assertion.
+At a short block start, each visible gap still gives a product
+of uniform integer laws. Replaying the actual within-block stack
+therefore multiplies the entry law by a constant on each fresh
+cell. Both clipping and pooling use only this product property.
+The prior statements about the number of fresh cells concern
+new cuts, independently of how many full cuts are hidden.
+At an attempt, hold the visible partition fixed through its last
+read. The auxiliary menu in Section~\ref{app:events} is computed
+from those pooled bins. The comparison distribution there uses
+the nominal draws, whereas the first test of each correction uses
+the current virtual mass. Neither test uses the auxiliary
+replacement factors of Lemma~\ref{tape:compare}. Thus these
+factors never feed back into the next menu or price.
+
+\paragraph{Interrupted trials.}
+Separate permanent seeds, epoch data, committed batches and
+trial streams. Until a trial succeeds its reads of committed
+batches leave those batches unchanged. Keep any unfinished
+trial group as a committed prefix and read it together with
+the tentative suffix. Only a completed trial appends a vote
+or participates in a committed merge. A rejected trial releases
+only its own streams, costing at most its written length, and
+keeps its new proxy. Charge all scheduled probes of this trial,
+including unused packet capacity. Each encoding change maps
+only completed data. Since at most $D_*$ interruptions occur,
+the quartic trial count still covers these charges.
+
+This proposition concerns a modified history algorithm.
+An end-to-end fixed-tape claim also requires the local pricing,
+height and progress proofs to apply together on this execution.
+The arithmetic check does not establish those claims.
+Theorem~\ref{th:main} retains its indexed formulation.

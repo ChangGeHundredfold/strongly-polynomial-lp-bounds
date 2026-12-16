@@ -252,24 +252,6 @@ $3+8.265/2=7.1325$.
 Keeping the original estimate for surviving classes, the revised
 archive estimate fits seventeen rows. The exceptions are
 \texttt{c7}, S7 and S5. Both estimates concern the specified
-polylogarithmic number of requests per direction. Additional
-queries obtained by pulling pooled bins back through different
-pivots require their own count or a separate batching argument.
-
-\subsection{Other access requirements}
-The selected projector column of Section~\ref{app:labels} is
-read after the violated constraint has been chosen. A scan of
-the whole dense projector at each such choice gives
-$N\cdot O(N^3)\cdot O(N^2)=O(N^6)$ per price. That accounting
-also exceeds the S5 budget. In Section~\ref{cost:winner} a
-shortest-path computation changes the heaps used by the next
-insertion. Sorting the eventual list of requests would assume
-that the later choices were known in advance. The alignment
-routine likewise uses data-dependent graph accesses. The
-preceding simulations do not cover these operations.
-
-Thus the tape version would require further bounds for the
-archive, adaptive label computation and search data structures.
-The indexed theorem does not give the same exponent on sequential
-tapes. For a general LP bound in the latter model, the directly
-applicable result here remains Theorem 2.2 of \cite{hm}.
+polylogarithmic number of requests per direction.
+\input{paper/sequential.tex}
+\input{paper/disclosure.tex}
