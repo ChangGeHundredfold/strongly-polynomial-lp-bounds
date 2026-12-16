@@ -1,0 +1,107 @@
+\section{Indexed implementation and the last two stages}
+\label{sec:index}
+We charge each addressed access to a scalar and all operations on
+the $O(\log N)$ address bits. The next construction avoids taking
+the floor of a long rational independently in every direction.
+
+\subsection{Registration}
+Let $k_0$ be the required original quantile count, $k=2k_0$ and
+$S$ the smallest power of two at least $4k$. For each retained
+signed coordinate write
+\[
+ x=S Q+r+f,\qquad Q\in\mathbb Z,\quad 0\le r<S,\quad
+ r\in\mathbb Z,\quad 0\le f<1 .
+\]
+For $|x|<2^b$, a ladder of powers of two and comparisons computes
+$Q$ in $O(b)$ operations, starting at $-2^b$ and accepting successive
+increments in decreasing order whenever the candidate times $S$
+does not exceed $x$. The remaining integer $r$ takes $O(\log S)$
+comparisons. For $b=\soft(N^4)$ and $\soft(N)$ retained coordinates,
+registration costs $\soft(N^5)$. Trial points that are never retained
+are excluded from this count.
+
+A signed sum of a bounded number of coordinates with bounded
+integer coefficients uses only a bounded carry from its fractional
+parts. Each integer residue is obtained by reducing a short sum
+modulo $S$. A correction $\pm m2^a$ with $32\le m<64$ and integer
+$a$ has zero residue for $a\ge\log_2 S$, short integer part for
+$0\le a<\log_2 S$, and magnitude below 64 otherwise. This handles
+both strict and weak integer cuts. It assumes the correction is
+already specified by mantissa and exponent.
+
+\subsection{Clipping before quantization}
+Let $c_0\le\cdots\le c_M$ be sorted integer cuts, including the
+walls. Assign mass one to each gap, uniformly over the integers
+in $(c_{i-1},c_i]$ for a positive gap and as an atom at $c_i$
+otherwise. Let $F$ be cumulative mass. For a fresh cell $(L,R]$
+of mass $m=F(R)-F(L)>0$ use the targets
+$t_a=F(L)+(a+1/2)m/k$, $0\le a<k$. Find $i=\lceil t_a\rceil$
+by binary search on $[1,M]$. Return $c_i$ for an atom.
+Otherwise put $x=\max(L,c_{i-1})$, $y=\min(R,c_i)$ and
+\[
+ u=\frac{(t_a-i+1)(c_i-c_{i-1})-(x-c_{i-1})}{y-x},
+ \quad j=\lceil Su\rceil,\qquad z=x+\lceil j(y-x)/S\rceil .
+\]
+Because $F(L)<t_a<F(R)$ the clipped segment is nonempty and
+$0<u\le1$. With $d=r_y-r_x$, the computation becomes
+\[
+ z=x+j(y-x-d)/S+\lceil jd/S\rceil .
+\]
+The first division is exact and the only ceiling lies in $[-S,S]$.
+The sample is temporary. It never supplies an endpoint for a
+later sample, so its own residue is unnecessary.
+
+\begin{lemma}
+For every integer prefix the empirical frequency differs from its
+conditional probability by at most $1/(2k)+1/S\le1/(2k_0)$.
+\end{lemma}
+\begin{proof}
+On a nonempty gap the returned sample is the exact discrete inverse
+at a target displaced upwards by
+$(j/S-u)(y-x)/(c_i-c_{i-1})$. The last ratio is the mass of the
+intersection, at most $m$. Thus normalized targets move by at most
+$1/S$. Atoms incur no shift. For a prefix of probability $p$ the
+empirical count lies between the numbers of original midpoint
+targets at most $p-1/S$ and at most $p$. The midpoint frequency
+differs from the length of either clipped prefix by at most $1/(2k)$.
+This proves the claim even at repeated cuts.
+\end{proof}
+
+\subsection{Retention and aggregate charges}
+Let $h$ be the minimum decay slope among the first eighteen stages
+and $h_7,h_5$ the final two slopes. The checker verifies
+$0<h_5<h_7<h<1$. For arities at most six in the prefix, five
+in S7 and four in S5, respectively, Section~\ref{sec:history} gives
+the following upper bounds on $L_*$:
+\[
+ \frac{11}{h},\qquad 1+\frac{10-h_7}{h},\qquad
+ 2+\frac{9-h_7-h_5}{h}.
+\]
+Indeed each final stage has width one. Replacing earlier slopes by
+$h$ and extending a partial terminal stage to full width can only
+decrease the accumulated decay for a fixed distance. All three
+bounds are below $12.264$, so an additional exponent $10^{-7}$
+still permits $\mu=8.265$. In particular a class born in either
+terminal stage cannot survive to the root under the stated cap,
+since the preceding width is already greater than 13.
+
+A sorted batch supports a rank count by binary search. For selection
+in a union of a polylogarithmic number of sorted batches, use the
+weighted median of their middle keys, weighted by current lengths.
+Break ties by distinct indices. Counting the keys below the pivot
+determines the surviving side. At least a quarter of all keys are
+discarded unless the pivot is returned, since at least half the
+weight has middle key on the discarded side including the pivot.
+Thus selection costs polylogarithmically many indexed operations.
+A binary merge creates at most one new copy of a record per level,
+so total merge work is linear up to logarithms in the number of
+generated entries. This bounds queries and merges separately from
+the cost of producing the entries.
+
+For stage $i$ with $\soft(N^{X_i})$ probes per trial and service
+cost $\soft(N^{P_i+2\nu})$ per probe, summing over $\soft(N^4)$
+attempts gives $\soft(N^t)$ since $4+X_i+P_i+2\nu=t$.
+The fixed number of stages changes only the constant. The service
+bound must cover true and auxiliary price computation as well as
+the indexed work proved here. Counting $N^5$ possible auxiliary
+tuples does not by itself prove an $N^5$ service bound.

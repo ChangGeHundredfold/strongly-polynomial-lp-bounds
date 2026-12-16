@@ -12,7 +12,7 @@ For $m$ explicit inequalities and $n$ free variables, consider $\max c^\top x$ s
 
 $$\widetilde O\left(nM^{1.373}+M^{28.70257390}\right).$$
 
-The exponent counts exact scalar operations with short-address access. Sections 6-8 prove the reduction to signature searches, the local mass update and a deterministic majority criterion. Applying the criterion to the complete search still requires the pricing, history and implementation bounds specified in Sections 5 and 9. The numerical checks alone cannot establish a strongly polynomial LP theorem.
+The exponent counts exact scalar operations with short-address access. Sections 6-8 prove the reduction to signature searches, the local mass update and a deterministic majority criterion. Applying the criterion to the complete search still requires the pricing, history and implementation bounds specified in Sections 5 and 12. The numerical checks alone cannot establish a strongly polynomial LP theorem.
 
 ## Which exponent applies?
 
@@ -39,6 +39,8 @@ python -I -B -X utf8 certificates/round87_pricing/ledger87.py
 Compare the output with [expected.txt](expected.txt). The final line begins with `PASS: arithmetic only`. The [transfer checker](certificates/related_work/cascade/priced.py) evaluates two 79-by-79 witnesses. The [schedule calculation](certificates/related_work/clockwork/ledger.py) tests the strict growth inequality before the final script compares operation counts. The numbered directories preserve the import paths of the research scripts. Only the fixed-certificate verification path is packaged. This repository does not implement an LP solver.
 
 Run the [twenty-stage check](paper/schedule.py) with `python -I -B -X utf8 paper/schedule.py` to compare the typeset table with the exact rate data and check both adjacent exponents.
+
+Run the [local pricing and history checks](paper/check_interfaces.py) with `python -I -B -X utf8 paper/check_interfaces.py`. Sections 9-11 derive the rank selection, shared record selection, retention and clipped quantile bounds. The checks use supplied profile tables and test finite examples of quantile processing.
 
 Rebuild the paper with `pdflatex paper/bounds.tex` three times from the repository root to resolve the contents and references.
 

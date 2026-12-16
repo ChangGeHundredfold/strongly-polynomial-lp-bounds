@@ -1,0 +1,109 @@
+\section{History transfer and repeated updates}
+\label{sec:history}
+This section works in the indexed model of Section 1. We give
+an alternative deterministic selection procedure for shared records.
+It uses short indices into incidence lists. The cost analysis does
+not extend automatically to sequential tapes.
+
+\subsection{A block of adaptive updates}
+Let $w_e$ be the nonnegative entering weights of a finite family
+of experts, $W=\sum_e w_e>0$. Suppose $w_e\le W\psi_e$ and
+$\sum_e\psi_e\le\Gamma$ for $\Gamma\ge1$. In step $j$ use a
+positive return $r_{ej}$ satisfying
+\[
+ \sum_e \psi_e\Big(\prod_{i<j}r_{ei}\Big)(r_{ej}-1)\le0 .
+\]
+The inequality is relative to the current virtual weights, so the
+choice may depend on the entire preceding transcript. Subtraction
+of consecutive sums gives $\sum_e w_e P_e\le W\Gamma$ for every
+prefix product $P_e$. In particular each intermediate weight is
+at most $W\Gamma$. An exit factor $1-s+sP_e/\Gamma$ with common
+$s\in[0,1]$ keeps total weight at most $W$. The factor is at least
+$(1-s+sP_e)/\Gamma$, so the log loss is at most $\log\Gamma$.
+This includes $s=1$. The proof also holds for a nonnegative mixture
+of expert families with the same bounds, by summation after performing
+the adaptive updates within each family.
+
+\subsection{Shared records by deterministic covering}
+A record identifier can have one endpoint in each of many directions.
+Split repeated occurrences in a direction into distinct copies of
+the identifier. For each original identifier use the maximum required
+multiplicity over directions. Let $L$ denote the total number of
+copies. Keep the multiplicities when computing losses.
+
+\begin{lemma}\label{lem:cover}
+For integer $k\ge1$ there is a deterministic selection of
+$O((L/k)(1+\log(1+G)))$ copies hitting every full group of $k$
+consecutive entries in the disjoint, sorted partition of each direction.
+Here $G$ counts all full groups. If there are $I$ endpoint incidences,
+selection and sorting cost $\soft(I+L)$ for polynomial-size lists.
+\end{lemma}
+\begin{proof}
+If $G=0$ select nothing. Otherwise each group has $k$ distinct copies.
+With $g$ groups still uncovered the sum of remaining degrees is $kg$.
+Choose a copy of largest degree with fixed tie breaking. At most
+$g(1-k/L)$ groups remain. Iteration gives the bound, using
+$(1-k/L)^j\le\exp(-jk/L)$. Maintain a heap of degrees and both
+incidence directions. On covering a group for the first time scan
+its list and decrement the remaining degrees. Every incidence is
+scanned a bounded number of times and each heap update costs
+$O(\log(2+L))$ operations on short indices. Sorting the original
+endpoints costs $O(I\log(2+I))$ comparisons.
+\end{proof}
+
+Between successive selected entries there are fewer than $2k$
+unselected entries, since any longer run contains a full group.
+The same holds at the ends. Move each lower endpoint down to the
+preceding selected value and each upper endpoint up to the next
+selected value, using infinities if necessary. A selected entry
+stays fixed. Changed endpoints become open, and unchanged endpoints
+retain their flags. For a fixed query $z$, a newly included point
+at a lower endpoint requires $a'<z\le a$, so the changed old entries
+are confined to the unselected run at the strict cut below $z$.
+The upper side uses the cut above $z$. If the two types are sorted
+separately the total is less than $4k$ per direction. This reasoning
+uses strict cuts even at repeated values.
+
+\subsection{Loss in the logarithmic score}
+Suppose widening can only decrease a positive elementary return,
+and whenever it changes, its ratio to the old return is at least
+$\Lambda^{-1}$, $\Lambda\ge1$. A product loses at most the sum
+of the log losses of its factors. A nonnegative affine exit preserves
+a lower multiplicative bound since $a+b e^{-v}x\ge e^{-v}(a+bx)$
+for $a,b,x,v\ge0$. Thus if an expert uses at most $d$ directions
+and each changed occurrence affects at most $h$ factors, its loss
+is at most $4k C_w$, $C_w=dh\log\Lambda$. Count reused occurrences
+with multiplicity before applying the lemma.
+
+For reference mass at most $U>0$, depth $\mathcal D$ and target
+$\delta>0$, use
+\[
+ k=\left\lfloor\frac{\delta}{4 C_w(1+\mathcal D)U}\right\rfloor .
+\]
+If $k=0$ keep all records, and if $C_w=0$ any widening is free.
+Otherwise the integrated loss per level is at most
+$\delta/(1+\mathcal D)$. For a batch of $b$ completed trials in
+a binary merge tree, multiply the expression inside the floor by
+$b/(1+\lceil\log_2 T\rceil)$. Charging each trial its equal share
+and summing along its merge path gives the same budget. No unfinished
+trial need change a committed batch.
+
+\subsection{Retention length}
+Suppose a class born in a stage of arity $q$ has ancestor mass cap
+$U\le\soft(N^{q+1-J(l)})$ at a distance of $N^l$ probes, where
+$J(l)$ integrates the piecewise constant decay slopes backwards
+over length $l$. Assume the slopes lie strictly between zero and one,
+bounded away from both, and extend the first slope to the left.
+If a discarded class can lose at most $UV_0$, $V_0=\soft(N^4)$,
+discard it when $UV_0<\delta/(1+\mathcal D)$. For retained classes
+$J(l)\le q+5+O(\log\log N/\log N)$ at fixed $\delta$ and logarithmic
+depth. Write $J(L_*)=q+5$. The lower slope bound yields
+$l\le L_*+O(\log\log N/\log N)$. Since $l-J(l)$ increases,
+\[
+ N^l U\le\soft(N^{q+1+L_*-J(L_*)})=\soft(N^{L_*-4}).
+\]
+If a batch contains $\soft(N^l)$ copies, the covering lemma therefore
+retains $\soft(1+N^{L_*-4})$ distinct identifiers. For $k=0$ or
+$1$ the same conclusion follows from the lower bound on $U$
+implied by the floor. This is a bound on retained identifiers, not
+on the work of initially generating all endpoints.

@@ -1,15 +1,24 @@
 \section{Exact verification and limits of the result}
 \subsection{Reproducing the finite calculations}
-Run both commands at the repository root with Python 3.12.
+Run these commands at the repository root with Python 3.12.
 \begin{verbatim}
 python -I -B -X utf8 certificates/round87_pricing/ledger87.py
 python -I -B -X utf8 paper/schedule.py
+python -I -B -X utf8 paper/check_interfaces.py
 \end{verbatim}
 The first command checks the witnesses and the operation table.
 The second checks the edge ranges, regenerates all twenty rows
 from the supplied rate data and compares them with the typeset table.
 It sums the widths independently at both grid points. Both programs
 use the same underlying data and rate code. Keep assertions enabled.
+
+The third command runs the local pricing tests, including one
+extra candidate of arity 25 outside the schedule. The thirteen
+selected early rows each have $79^2\cdot6=37\,446$ cells.
+It checks the shape of the failure polynomial, verifies the retention
+bounds and runs discrete tests for the quantile routine. The profile
+and marked mass tables are inputs. These tests do not reconstruct
+their underlying reference laws.
 
 \paragraph{Constructing the arrays.}
 On a rank interval $(l,h]$ use the density cap
@@ -49,17 +58,49 @@ same total mass has strictly smaller inverse moment whenever $m_e>0$.
 This is why the proof needs conditional density control even after
 the history is fixed.
 
-For the LP application one must establish that the selected rank
-measures satisfy the stated bounds for every applicable row, that
-the ideal score inequality survives the actual pricing and clipping
-rules, and that all stage transitions use compatible reference
-weights. The table in Section 4 also requires an implementation
-bound for the modified data accesses, including retries and rational
-heights. Appendix B accounts for the comparison center. It does not
-supply the costs of those separate operations.
+\subsection{What a full proof of Corollary 3 still needs}
+The following tests of applicability are distinct from verifying
+the constants. Each concerns a specific implication in the algorithm.
 
-The contribution of the finite calculations is a reproducible
-threshold for a specified schedule. The application in Section 5
-depends on these algorithmic obligations. Resolving a shorter
-trial budget is a further question and is unnecessary for that
-application.
+\paragraph{Adaptive pricing.}
+For the quote chosen by the correlated learner, one must prove that
+every protected product reference receives the required feedback
+after calibration. In particular the child failure profile must be
+monotone on each band, and the pre-transfer credit must bound the
+integral of $M_i S'(w)(1-Q(w))$ used in Section~\ref{sec:adaptive}.
+The greedy measure and polynomial checks apply after this implication.
+They cannot establish it for an unspecified adaptive price rule.
+
+\paragraph{Reference transport.}
+The proof of Section~\ref{sec:history} charges losses against a mass
+cap $U$. At a transition that merges descriptors referring to a
+common atom, let $\mathcal T$ be the positive transport operator,
+$V$ the child measure and $K$ the atom cap. If
+$\mathcal T V\le V'$ and $\mathcal T K\le K'$ then
+\[
+ \mathcal T(V\wedge K)\le(\mathcal T V)\wedge(\mathcal T K)
+                         \le V'\wedge K'.
+\]
+The first inequality follows by applying positivity to both
+pointwise upper bounds. This argument requires domination after
+coincident descriptors are merged. Separate bounds on each copy
+can fail to control the sum. It remains to derive both dominations
+for the marked tables, including newly created pivots, and to
+check that their reference survives a change of encoding with the
+loss used in Section~\ref{sec:majority}.
+
+\paragraph{Implementation.}
+The indexed quantile bound in Section~\ref{sec:index} assumes
+only a polylogarithmic number of price vectors are registered per
+probe. If all $O(N)$ tentative iterates require registration, the
+bound would increase by a factor $N$. A full implementation proof
+must show how to choose the witness without registering those
+iterates, bound the number of updates to the correlated learner
+and account for every newly generated record. It must also show
+polynomial height across changes of encoding. The final stage has
+price exponent five, so charging exponent six there would invalidate
+the stated schedule.
+
+These are the remaining hypotheses of the application. The finite
+threshold in Proposition 2 and the correctness question for shorter
+runs are logically separate from these hypotheses.
