@@ -1,0 +1,77 @@
+\subsection{Total gradient evaluations}\label{sec:totalfield}
+Use the descent of Section~\ref{sec:slow} on the search law.
+In ordinary boxes $R/h^+=64PL$. Take the largest dyadic
+$\alpha\le1$ satisfying its step bound and additionally require
+$2C_B^2/B^2\le\epsilon/32$ on the common label grid.
+For any prefix of $T$ updates in one box let $D=d_T$,
+$t_i=(1-\alpha)^i$, $w_i=v_i-t_iD$ and put
+\[
+ a_D=2U\,\mathbb E_{\widehat P}
+            \sum_{\text{active pairs in the game}}|\Delta D|.
+\]
+Inside the doubled unit box
+$|(G(z)-G(0))^\top D|\le a_D$ by adjacent inversions.
+Indeed a wall deleted on this step is farther than $16R$ from
+the center before perturbation. For earlier deletions the bound
+$8R_{\rm del}\cdot64/63$ still covers the preceding moves and a
+last doubled box, since $2R$ is within the allowed $4R$.
+With the endpoint $D$ of each completed box, the fixed search
+law gives $\sum a_D\le2UJ_kD_*$ by the per-axis movement bound.
+
+Use the analysis potential
+\[
+ E_i=\phi(d_i)+t_iG(0)^\top D+
+                    \tfrac12\|d_i+t_iD\|_W^2 .
+\]
+The shifted argument advances by $\alpha w_i$ and
+$G(d_i)+W(d_i+t_iD)=-Ww_i$. Split the actual step into
+$\alpha w_i$ and $\alpha t_iD$. The intermediate point is
+$d_{i+1}-\alpha t_iD$ in the doubled box. Use (*) on the first
+part and integrate the bound $a_D$ on the second. The linear
+term of the second cancels the change in $t_iG(0)^\top D$
+up to $\alpha t_i a_D$. Thus
+\[
+ E_{i+1}-E_i\le
+ -\tfrac34\alpha\|w_i\|_W^2+
+ \alpha(C_B/B)\|w_i\|_W+\alpha t_i a_D
+ \le-\tfrac\alpha2\|w_i\|_W^2+\alpha\epsilon/32+\alpha t_i a_D .
+\]
+Integrating on $[0,D]$ gives
+$E_0-E_T\le a_D+\Lambda t_T$ since the final squared norm
+is at least the initial one. Therefore
+\[
+ \tfrac\alpha2\sum_{i<T}\|w_i\|_W^2
+ \le 2a_D+\Lambda t_T+\alpha T\epsilon/32 .
+\]
+For $i\ge m=\lceil1/\alpha\rceil\lceil\log_2(8\Lambda/\epsilon)\rceil$
+each update has $\|w_i\|_W^2\ge\|v_i\|_W^2/2-t_i^2\Lambda
+\ge\epsilon/4$. Substitution for $T\ge m$ gives
+$T\le 2m+2/\alpha+32a_D/(\alpha\epsilon)$, also valid for
+shorter prefixes. Since $\alpha^{-1}=\soft(N)$ and
+$\epsilon^{-1}=\soft(N)$, summing and including each final
+test gives $\soft(N^2)$ field evaluations.
+
+\paragraph{Exact evaluation without enumerating the grid.}
+For one game condition on the grid index of a distinct entity.
+The count of indices of any other entity preceding it is a
+clipped affine integer function of the chosen index. Indeed the
+index coefficient is one up to sign, and priority determines
+whether to include equality. Locate the constant number of
+breaks and the first count on each piece by binary searches
+in $[0,B]$. On positive-utility pieces, multiply the factors
+$(B-c)+c z^r$ for the other entities, where $c$ is their count
+and $r$ their multiplicity. The coefficient of $z^j$ counts
+labelings with $j$ positions ahead. Weight it by the sum of
+the next rank weights over all copies of the chosen entity and
+apply the price sign. Ground wins zero ties. Sum over each integer
+piece using fixed-degree power sums, obtainable by telescoping
+successive powers, and divide by $B$ to the number of distinct
+entities. This gives the expected gradient in polylogarithmic
+work per game. The denominator divides $B^k$ times a fixed rank
+denominator. The iteration uses fixed $W$, dyadic steps and a
+fixed search law. After clearing their common denominators each
+update adds at most polynomially many bits. The returned jump
+shifts use only sums of tree labels and box limits, followed by
+clipping and dyadic scaling, so a common denominator can be
+carried through all centers without repeated squaring of the
+previous denominator.

@@ -1,0 +1,144 @@
+\subsection{The seven-position row with compressed history}
+The $k=7$ row needs a version that stores few long coordinates.
+We prove the event representation here. The cost of carrying
+events through the recursion is a separate question.
+
+Use the additive menu of Section 9.4 on the original bins, folding
+identical entities before enumeration. Include all its rows,
+without requiring their differences to belong to the original
+bins of a particular tuple. Apply selection, protection and
+alignment to the actual differences of these rows. None of those
+operations used common-bin membership. We replace its use in the
+reference calculation as follows.
+
+\paragraph{One anchor per trajectory.}
+Use the last center $x_*$ as anchor. For each ordinary endpoint
+$x$ of width $h$, every perturbed comparison key $a$ satisfies
+\[
+ |a-(x_{*,i}-x_{*,j})|\le(1+8PL\cdot64/63)h\le16PLh .
+\]
+Indeed subsequent radii start at most at $PLh$ and decrease by
+a factor of at least 64. For terminal rejection take the smoothed
+center and the deterministic endpoint as two separate anchors.
+For an ordinary witness take its exact price as anchor.
+
+Let $M_b$ bound the number of original finite endpoints per axis.
+Put $\eta_0=\theta/128$. Choose a polylogarithmic integer $H_s$
+large enough that $16UJ_k D_* M_b/H_s\le\eta_0$ and increase
+$B$ to at least $H_s$ before testing the step bound. A perturbed
+key within $h/H_s$ of an endpoint is bad. For distinct entities
+the bad probability is at most $4M_b/H_s$ by conditioning on
+one label. Deterministic keys are always good. Identical entities
+need no stored test. All keys after axis deactivation are good
+and in the same open bin by the strict separation at deletion.
+
+\paragraph{Representing inner intervals.}
+Let $G$ be the original grid denominator. Set
+$X_0=(\lfloor Gx_{*,i}\rfloor-\lfloor Gx_{*,j}\rfloor)/G$
+in the orientation of the comparison. At a finite bin endpoint
+$E_0$ round the signed integer $n=G(E_0-X_0)$ toward the bin
+interior to a multiple of
+$2^{\max(0,\lfloor\log_2|n|\rfloor-b)}$, leaving zero unchanged.
+Take $2^b\ge 256(k+1)(1+16PLH_s)$. Store the signed mantissa
+and exponent. The resulting displacement of the endpoint is at
+most $|E_0-a|/[32(k+1)]$ for every good key $a$ in the bin.
+Indeed it vanishes for small integers. Otherwise
+\[
+ |n|\le G(1+16PLH_s)|E_0-a|+1
+\]
+by the anchor bound and goodness, and the rounding changes $n$
+by at most $2^{-b}|n|$. The same estimate holds for deterministic
+keys with their own anchor. Use the resulting open interval
+inside the bin, keeping infinite ends infinite. An empty interval
+charges nothing. A good key strictly inside the bin remains inside
+the rounded interval.
+
+For all good comparisons in the entire attempt use this rounded
+interval as the charge set. For an uncharged strict lower test
+$z>a$ with $z<u$ in the notation of Section 9.4, one has
+$u-z\le(u-a)/[32(k+1)]$, hence
+$u-z\le(z-a)/(32(k+1)-1)$. Equality and singleton tests are
+unchanged. Thus the shortest path insertion proof of Section 9.4
+still works with a path of at most $k$ edges. It yields one
+representative per true tuple for all good comparisons, including
+all rounds and both exits. This is an existence statement after
+the sequence is known. The menu itself precedes the sequence.
+
+\paragraph{Charging the discrepancy.}
+Charge the last-bin fee only on its rounded interval.
+If unpaid, every inactive comparison agrees at every scored
+endpoint, so the true and representative orders have no inactive
+inversions. If paid, $2C$ suffices. A representative exception
+is covered directly by $C$. For active axes charge the original
+endpoint fees only on their rounded intervals. Good uncharged
+comparisons agree. At a bad key use the full inversion bound
+$2U|\Delta d_j|$. Summing over both endpoints, pairs and steps
+gives at most $16UJ_kD_*M_b/H_s$ for every tuple in expectation.
+Add $\eta_0$ after clipping to every filled score. The displayed
+mean estimate in Section~\ref{sec:fastfill} still lies below
+$-\theta/4$ after this addition. Terminal rejection has the
+same allowance since $\theta/128\le\beta_{\rm a}/128$ and the
+field error and width terms sum to at most
+$\beta_{\rm a}/\sqrt{32}+\beta_{\rm a}/16+\beta_{\rm a}/32$
+before rounding. Use upward rounding at most $\eta_0$ there.
+The ordinary witness uses exact gains after the binned ascent
+and charges only the inner intervals. These are subsets of the
+original bins, so Section 9.5 bounds the current penalty and
+the same comparator bounds the reference mean. Exact comparisons
+for a deterministic price on the true grid require only the
+integer anchor parts and the sign of the fractional difference.
+
+Thus the pricing guarantee of Theorem~\ref{thm:fast} extends to
+this menu with $\soft(N)$ long and $\soft(N^2)$ short fields per
+event, counting a constant number of anchors. Endpoint roles,
+equality flags and the order of the two fractional parts are
+stored per axis. With $\soft(N^4)$ integer bits per grid coordinate
+one can extract the integer parts and rounded endpoints even by
+$\soft(N^4)$ comparisons per axis, within $\soft(N^7)$.
+The charge values use the upward mesh of Section 9.5. The
+movement and fee bounds are polylogarithmic, so these values
+need only polylogarithmic bits. This count excludes reconstructing
+the input history and retaining the output events.
+
+\paragraph{Closing the precision choices.}
+For a trial value of $l$ use an upper bound for $\log_2(2M)$
+of the form $c_k l$. Then $D_*=O_k(c_k l^2)$ and the fee bound
+$B_{\rm fee}=J_k(2C+8UD_*)$ is of the same order, increasing
+$C$ if necessary for the terminal segment. For $q=6$ put
+$J_q=q(q+1)/2$ and let $C_{\rm ord}$ be the ordinary penalty
+coefficient in Section 9.5. It suffices to enforce
+\[
+ A_{\rm bins}=J_q(\xi_{\rm pool}+1/K_{\rm cdf})
+ \le\min\left\{\frac{\tau}{2\chi(2S+C_{\rm ord})},
+        \frac{b_0}{8\chi(1+B_{\rm fee})}\right\},
+ \qquad h_{\rm fee}\le\frac{b_0}{8\chi J_q}.
+\]
+Here $\tau$ is the witness margin, $1/(2K_{\rm cdf})$ includes
+quantization error, and $h_{\rm fee}$ is the final upward mesh
+on each true pair charge. Use half the allowed bin error for
+each summand. Thus $\chi\mathbb E_p Q_e\le b_0/4$ and the
+ordinary loss is at most $\tau$. Separating heavy atoms requires
+only $O(1/\xi_{\rm pool})$ bins per axis. With fixed arity the
+resulting menu size is at most $N^k$ times a fixed polynomial
+in $c_k,l$. All additional protection walls can be taken from
+the full table. Hence a sufficiently large constant $c_k$ works,
+since the logarithm of that polynomial grows only logarithmically
+in $c_k,l$. Check the bound on counts before running the search.
+The grid requirements on $B$ are now polynomial in $d,l$, as
+used in Section~\ref{sec:jumps}.
+
+\paragraph{Contribution to the schedule.}
+For each signed row in the table of Appendix D the service exponent
+is $P_i=k$. The four contributions from selection, field evaluation,
+alignment and filling have exponents
+\[
+ (k-4)+4,\qquad (k-2)+2,\qquad
+ 1+\max(k-2,6),\qquad
+ c+\max(a'+1,b'+1,a'+b').
+\]
+Each is at most $k$. At $k=7$ alignment uses the entire allowance.
+With the input and publication conditions of Section 9.5, the
+correction count is polylogarithmic. Multiplying by the trial
+and probe counts therefore gives exponent $4+X_i+k=28.70257370$
+before the separate $2\nu$ reserve. No polynomial slack is
+available here for an extra scan per time step.

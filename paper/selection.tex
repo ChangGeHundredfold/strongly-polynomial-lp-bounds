@@ -1,0 +1,122 @@
+\subsection{One table for all winner switches}\label{sec:selection}
+Here $\soft$ suppresses polylogarithms in $N$, and $k\ge7$ is
+fixed. There are $\soft(N^k)$ rows with a probability law $P_t$.
+For any nonempty subset $I$ of positions let $w_I$ be its
+winner against ground. Binomial inversion gives
+\[
+ u_j=\sum_{r=1}^k \binom{k-j}{r-1}c_r,\qquad
+ g_b(x)=-s\sum_{I\ne\varnothing} c_{|I|}e_{i_{w_I(x)}},
+ \qquad C_u=1+\sum_I|c_{|I|}|,
+\]
+where $s$ is the row sign and $e_0=0$. Indeed the winner at
+positive rank $j$ can be joined only by lower ranks. Define
+$K=2J_k C_u$. We will use a tolerance $\lambda$ with
+$\lambda^{-1}$ polylogarithmic.
+
+\begin{lemma}\label{lem:switch}
+One can construct a probability law $\widehat P$ on
+$\soft(N^{k-2})$ original rows in $\soft(N^k)$ indexed scalar
+operations with the following property. For each $I$ and ordered
+pair of different winning positions $a,b$ including ground, group
+by sign and the names at these positions. Writing $\nu=P_t-\widehat P$,
+\[
+ \sum_{\eta}\sup_{x,y}
+ |\nu\{\eta,\ w_I(x)=a,\ w_I(y)=b\}|\le\lambda .
+\]
+The analogous single real winner estimate holds as well.
+\end{lemma}
+\begin{proof}
+Fix the event type. There are $c=1,2$ real centers. Split all
+remaining positions into two parts of sizes $a',b'$ differing
+by at most one, each at least two, including unused positions.
+Each required comparison is between a center (possibly ground)
+and an outside name, or between centers or ground. For every
+comparison, within group $\eta$ and conditional on the outside
+name if present, sort the row bid differences and bin them into
+singletons and consecutive intervals. Each nonsingleton has
+conditional mass at most $\zeta=\lambda/(32k)$ by separating
+atoms above $\zeta$ and greedily packing the rest. The number
+of bins is $O(1/\zeta)$ since consecutive light bins in a run
+have combined mass above $\zeta$. Keep priority fixed.
+
+A side label consists of its names and their comparison bin
+indices. Put center-only tests on the left. For fixed prices
+the indicator that all comparisons certainly pass factors over
+the two labels, as does the indicator that each can pass
+separately. These lower and upper indicators sandwich the true
+event. A single comparison is uncertain only in one nonsingleton
+bin. Thus their mean gap in each group is at most
+$2k\zeta P_t(\eta)$, regardless of dependence. For zero-weight
+rows use extra bins in gaps or extend bin boundaries, always
+keeping heavy singletons separate. This preserves the mass bound.
+
+We detail the simultaneous selection to account for decreasing
+tolerance. This uses the trace argument of \cite{hm} with an
+indexed coloring. Round to $L_o=\soft(N^k)$ equal occurrences
+with total absolute error at most $\lambda/16$, by taking
+$L_o\ge16\,\#\mathrm{rows}/\lambda$ and at least $N^k$,
+rounding counts down and distributing the remainder.
+Each occurrence gives an edge in each of a constant number $m$
+of event families. Within a group batch each side in sets of
+$D=N^2$ vertices. Each pair of batches forms a block. There
+are $\soft(N^{k-4})$ blocks since each side has at most
+$\soft(N^{a'})$ or $\soft(N^{b'})$ labels per group.
+Split blocks into chunks of at most $D^2$ edges. Duplicate
+vertices across chunks and split each vertex into copies of
+degree at most $D$ by consecutive incidence lists. This adds at
+most $2D$ copies per chunk. The total vertex count is
+$p=\soft(N^{k-2})$.
+
+Use $H$ colors, the smallest power of two at least $4mD$.
+Process occurrences in order. At the $2m$ endpoints the total
+number of previously used incidences is at most $2mD$.
+Bisect the color range, keeping a half with average combined
+count below one. Sparse binary trees of counts at the endpoints
+support this in $O(m\log H)$ per occurrence. The final color is
+unused at every endpoint. Thus each color is a matching in
+every family.
+
+Let $B_c$ be its symmetric adjacency matrix, in direct sum over
+families and blocks, and $\bar B=H^{-1}\sum B_c$.
+Then $X_c=B_c-\bar B$ has norm at most two and mean zero.
+Let $q=\lceil\log_2(2p)\rceil$. Starting with $P=0$, add a
+color increment minimizing $\operatorname{tr}(P^{2q-1}X_c)$.
+After $T$ additions $\|P\|_2\le 8q\sqrt T$. To see this, for
+$F(z)=\operatorname{tr}(P+zX_c)^{2q}$ we have $F'(0)\le0$.
+In an eigenbasis of $P+zX_c$,
+\[
+ F''=2q\sum_{ij}(X_c)_{ij}^2
+ \sum_{r=0}^{2q-2}\lambda_i^r\lambda_j^{2q-2-r}
+ \le 8q(2q-1)p^{1/q}F^{1-1/q}.
+\]
+The inner sum is nonnegative as a divided difference of the odd
+power. Bound each absolute monomial by weighted arithmetic and
+geometric means, use squared row norms at most four and then
+the power mean inequality. Convexity bounds $F$ on $[0,1]$
+by its larger endpoint. If $F(1)>F(0)$, Taylor's formula gives
+$F(1)-F(0)\le16q^2 F(1)^{1-1/q}$.
+Thus $F(1)^{1/q}-F(0)^{1/q}\le16q^2$ by factoring the powers.
+Summation proves the stated bound.
+
+Give each occurrence of a chosen color weight $H/(TL_o)$
+per selection. For arbitrary left and right functions bounded
+by one, the bilinear error against the rounded law is at most
+$8pqH/(L_o\sqrt T)$ by the spectral bound. Choose
+$T=\lceil(256pqH/(L_o\lambda))^2\rceil$, polylogarithmic.
+Testing constants and normalizing adds at most $\lambda/32$
+more error. Together with initial rounding this gives at most
+$\lambda/8$. There are at most $Tp$ selected occurrences.
+The functions may vary by group. For each group choose prices
+approaching its supremum and use the upper or lower indicator
+according to the sign of the discrepancy, multiplying the left
+function by that sign. The sandwich costs at most $2k\zeta$
+in total under the original law. This proves the claim without
+a union bound over trajectories.
+
+Each trace step forms block powers after clearing the denominator
+$H$. Entries have polylogarithmic bit length since $q=O(\log p)$
+and $T$ is polylogarithmic. The packed product in Section 11
+costs $\soft(D^2)$ per block. Scan all occurrences once to sum
+the corresponding entries by color, omitting the common mean
+term. This costs $\soft(N^k)$ in all.
+\end{proof}

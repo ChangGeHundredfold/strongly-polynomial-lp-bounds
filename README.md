@@ -16,7 +16,7 @@ The exponent counts exact scalar operations with short-address access. Sections 
 
 [Proof status and remaining obligations](paper/audit.md)
 
-Section 9 now gives a terminating full-table signed pricing procedure under explicit grid and comparison conditions. Its repeated scans can exceed the scheduled cost. Section 10 treats transport with one pivot birth, and Section 11 gives a correlated winner oracle for the last two auxiliary arities. The general LP application remains conditional.
+Sections 9.10-9.15 derive an accelerated signed pricing algorithm for correlated tables under explicit input conditions. For each signed arity $7\le k\le24$ the search, including selection and filling, costs $\widetilde O(N^k)$ indexed scalar operations. The seven-position case uses compressed comparison endpoints. Applying this result to general LP still requires the calibrated sign estimates and the history and input guarantees listed in the proof audit.
 
 ## Which exponent applies?
 
@@ -50,6 +50,7 @@ Run the additional exact feedback and assignment checks from the repository root
 
 ```console
 python -I -B -X utf8 paper/check_feedback.py
+python -I -B -X utf8 paper/check_signed.py
 python -I -B -X utf8 certificates/round65_sign/test_auction.py
 ```
 

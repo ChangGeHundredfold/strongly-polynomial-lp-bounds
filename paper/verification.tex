@@ -7,6 +7,7 @@ python -I -B -X utf8 paper/schedule.py
 python -I -B -X utf8 paper/check_interfaces.py
 python -I -B -X utf8 paper/check_feedback.py
 python -I -B -X utf8 certificates/round65_sign/test_auction.py
+python -I -B -X utf8 paper/check_signed.py
 \end{verbatim}
 The first command checks the witnesses and the operation table.
 The second checks the edge ranges, regenerates all twenty rows
@@ -22,7 +23,19 @@ bounds and runs discrete tests for the quantile routine. The profile
 and marked mass tables are inputs. These tests do not reconstruct
 their underlying reference laws.
 The fourth checks finite feedback and packed arithmetic examples.
-The last compares assignment routines with direct small instances.
+The fifth compares assignment routines with direct small instances.
+The last tests the signed search. It uses the five smaller rows
+from \texttt{signed\_rows.json} and the active \texttt{shrink}
+coefficients for $12\le k\le24$, including the replacements at
+12 and 16. It checks prefix positivity, the derivative bounds,
+binomial inversion, positivity of the log arguments for the
+stated weights, and the Bernstein comparison with both the
+original and upward-rounded reduced fees. The smallest gap
+between the original fee and the computed prefix requirement
+exceeds $1.611656\cdot10^{-6}$ at $k=10$. The finite tests
+also compare the field formula with enumeration and check small
+alignment certificates. They do not simulate the asymptotic step
+budget or generate the LP histories.
 
 \paragraph{Constructing the arrays.}
 On a rank interval $(l,h]$ use the density cap
@@ -71,9 +84,11 @@ Theorem~\ref{thm:attempt} reduces the correction to two exits.
 The exchange proof verifies the reference comparison under the
 axis movement and bin conditions. Section 9.7 proves the negative
 learner mean at the energy threshold. Section~\ref{sec:slow}
-proves termination by full scans. For the faster search one must
-bound the number of ordinary steps and jumps and establish the
-approximation errors within the service budget.
+proves termination by full scans. Theorem~\ref{thm:fast} and
+Section 9.15 prove the accelerated version for the specified
+input tables and the two endpoint representations. Verify that
+each LP call supplies the same-sign tables, grid bounds, pooled
+marginal accuracy and publication map used there.
 The coupled signs give the monotone profile and the integral from
 pointwise bounds. Derive those bounds for each calibrated row,
 including its success term, marks and log denominator.
@@ -100,10 +115,11 @@ loss used in Section~\ref{sec:majority}.
 \paragraph{Implementation.}
 Section~\ref{sec:index} shows how to defer registration in a
 fixed-bin ascent. Theorem~\ref{thm:winner} handles the correlated
-winner subproblem. The signed trajectory and the construction of
-all its filled rows still need an end-to-end time bound. This must
-include preprocessing, all reassignment steps and any failed
-attempts. The height of the learner weights and the number of
+winner subproblem. For the signed stages, selection, field
+evaluation, alignment and filling fit the stage exponents once
+the original rows and comparison data are available. The cost
+of producing and reusing these data must include retries.
+The height of the learner weights and the number of
 regenerated records must also remain polynomial across changes
 of encoding. A sixth power at the final stage would exceed the
 current budget by nearly a full exponent.
