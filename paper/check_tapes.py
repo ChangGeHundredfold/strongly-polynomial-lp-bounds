@@ -15,14 +15,25 @@ def check():
     cutoff = Q("12.264")
     cap = Q("8.265")
     assert cutoff-4 < cap and 3+cap/2 == Q("7.1325")
+    start = Q(0)
     for i, row in enumerate((root/'rows.tex').read_text().splitlines()):
         tag, k, _, x = row.rstrip("\\").split(" & ")
         x, k = Q(x), Q(k)
+        assert start < x
         budget = k+Q("0.0000002")
         assert x+budget+4 == Q("28.70257390")
         live = max(Q("14.265"),x+4) if x<=Q("12.264") else x
         cost = max(Q(6),3+live/2)
         revised = cost if x <= cutoff else max(Q(6),3+cap/2)
+        if start <= cutoff:
+            # The retention rule jumps down immediately after the cutoff.
+            near = max(Q('14.265'),4+min(x,cutoff))
+            cost = max(cost,3+near/2)
+            revised = max(revised,3+near/2)
+            assert i < 13 and revised <= budget
+        if i >= 17:
+            assert start > cutoff and start > Q('7.99')
+        start = x
         if revised > budget:
             trimmed.append(tag)
         if cost>budget:

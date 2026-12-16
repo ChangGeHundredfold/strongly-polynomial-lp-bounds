@@ -15,7 +15,7 @@ earned by a correct hypothesis with the total weight available to
 all hypotheses, even if a later query changes the numerical encoding.
 
 We ask how to choose the depth and cost of this recursion when
-the search has indexed access to stored scalars. Two costs compete.
+the search must pay for sequential data access. Two costs compete.
 Larger auxiliary tuples improve the available progress estimates but
 increase the work at one probe. Cheaper probes permit a wider tree
 near its leaves, where even a single additional power of the dimension
@@ -34,11 +34,11 @@ binary decisions are complementary.
 
 \paragraph{Scope.}
 Hajiaghayi and Mittal \cite{hm} obtain an explicit bound in a
-sequential model. Our operation count permits an addressed read or
-write, with the control cost of the address included.
-Appendix~\ref{tapes} gives a quantitative comparison. The numerical
-exponents alone do not give an ordering of the two algorithms on one
-machine model.
+sequential model. We separate the indexed construction of
+Theorem~\ref{th:main} from the fixed-tape construction of
+Theorem~\ref{th:sequential}. Appendix~\ref{tapes} explains why
+the direct archive estimate for the entire history exceeds the
+available budget on some rows.
 
 \paragraph{Organization.}
 We state the result and describe the main arguments in

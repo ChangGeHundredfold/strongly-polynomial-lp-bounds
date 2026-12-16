@@ -1,6 +1,6 @@
 # Proof audit for the quartic schedule
 
-[Theorem 2.1](model.tex) on page 3 of the [paper](../bounds.pdf) proposes an indexed arithmetic bound for general LP. [Section 14](conclusion.tex) assembles the argument. The transfer and cost calculations can be reproduced separately. The full indexed proof remains under author review. The corresponding fixed-tape bound is open.
+[Theorems 2.1 and 2.2](model.tex) on page 3 of the [paper](../bounds.pdf) propose the same exponent for indexed and fixed-tape arithmetic. [Section 14.7](conclusion.tex) treats the indexed implementation. [Section 14.8](execution.tex) specifies a different physical execution for sequential tapes. [Section 14.9](composition.tex) gives the proposed general LP proof for the latter. Neither statement assumes success of a shortened schedule. This is an AI-assisted working proof. No independent verification of the complete theorem is claimed.
 
 ## Reading backwards from the output
 
@@ -10,7 +10,7 @@ Each row identifies a proof obligation and the part of the argument to inspect. 
 |---|---|---|
 | 13.1, 13.2 | Recover all three exact LP outputs | [Image reduction](reduction.tex) preserves the objective and constraint image even at deficient rank. [Skew lift](recovery.tex) and the three feasibility tests use a correct signature. |
 | 14.1 | Obtain simultaneous correct votes | [Majority](majority.tex) compares upper and lower bounds for each position using the same completed trials. Interruptions consume proxies and cast no vote. |
-| 12.1, 12.2, A.1 | Maintain consistent labels | [Label service](labels.tex), [lattice comparisons](lattice.tex) and [center](center.tex) require common scaling, exclusion on rejection and bounded heights over adaptive prefixes. The main implementation uses indexed columns. Section E.4 synchronizes requests within one physical price. |
+| 12.1, 12.2, A.1 | Maintain consistent labels | [Label service](labels.tex), [lattice comparisons](lattice.tex) and [center](center.tex) require common scaling, exclusion on rejection and bounded heights over adaptive prefixes. The first implementation uses indexed columns. Section E.4 synchronizes requests within one physical price. |
 | 11.4 | Turn local bounds into uniform leaf control | [Composition](suffix_rates.tex) uses a single public price and [a fixed maximizing slot](leaf.tex) before rank integration. The order-8000 checks cover the final seven rows. |
 | 11.1, 11.2, 11.3 | Control arbitrary complementary histories | [Positive operators](product.tex) propagate both orders. [Price selection](price.tex) uses monotonicity. [Schedule](schedule.tex) uses strict growth at the upper grid point. |
 | 7.1, 7.2, 7.3 | Preserve mass and a positive root gap | [Updates](transition.tex) use prefix bounds. [Rank allocation](ranks.tex) pays success and failure with the same selection. [Boundary repetitions](joins.tex) use the [ordinary implication](ordinary.tex) with fixed entrance data. |
@@ -59,17 +59,22 @@ The local source names below document provenance. The linked English proofs and 
 
 The older paired scheme uses the result of the contiguous packet service on later blocks. It changes the law used for pricing. Its guarantee does not speed up arbitrary online queries to a prescribed full archive. The new c7 and S7 estimates use the total field count even when disclosures are unevenly distributed across directions.
 
-### Remaining fixed-tape review
+### End-to-end review of the proposed fixed-tape proof
 
-| ID | Location | Severity | Type | Issue | Needed closure |
+| ID | Location | Severity | Type | Issue | Argument supplied |
 |---|---|---|---|---|---|
-| T5 | 12, E.4 | Major | Setup | E.6 stages the streams and separates local comparison ladders from workspace scans. | Check the per-drop workspace and instruction counts against each arithmetic branch of Section 12. |
-| T6 | 10, 14, E.5–E.6 | Major | Composition | The history variant changes the prior and the timing of discounts. | E.6 separates tentative and committed streams. Check the full adaptive pricing, height and progress hypotheses together for this modified execution. |
+| T5 | 12, 14.8, E.6 | major | Setup | Repeated reads of per-seed data could exceed the online charge. | [Lemma 14.3](execution.tex) evaluates each lift once and updates powered prefixes by digits. A full comparison scan uses only the scalar summaries. The floor ladder runs after its arguments are fetched. |
+| T6 | 10, 14.8–14.9, E.5–E.6 | major | Composition | The visible partition changes the pricing trajectory. | [Lemma 14.2](execution.tex) inducts on virtual reads. [Section 14.9](composition.tex) applies mass domination at the outer exit and fixes demands on the resulting transcript before rank integration. |
+| T7 | 9, 14.8 | major | Domain | The weighted alignment lemma requires positive weights but protection walls can have zero observation weight. | Keep these walls for radius and activity tests. Omit them in weighted alignment. With no positive observations the zero shift suffices. |
+| T8 | 14.5, 14.9 | major | Rollback | A reverse write log alone supplies no tape head movement bound. | Preserve committed streams, map only the closed prefix and release uncommitted streams at rejection. New proxies survive rejection. |
+| T9 | E.2, E.6 | major | Range | The cutoff at 12.264 can make the archive larger inside a stage than at its endpoint. | The new range test in [check_tapes.py](check_tapes.py) checks the upper envelope on both sides. The surviving side costs at most exponent 11.132 and occurs only through the thirteenth row. |
+
+The fixed-tape proof uses the setup estimate in the [upstream LP search](https://github.com/TlatoaniHJ/linear-programming-bounds/blob/73884e7a15c983e6c65dac9df0dd232d86292212/paper/lp_search.tex#L1486) for individual reductions, with the one-run center of Appendix A. [Tape simulation and sorting](https://github.com/TlatoaniHJ/linear-programming-bounds/blob/73884e7a15c983e6c65dac9df0dd232d86292212/paper/app_sequential.tex) apply to the polylogarithmic stream count. [Packed access and simultaneous widening](https://github.com/TlatoaniHJ/linear-programming-bounds/blob/73884e7a15c983e6c65dac9df0dd232d86292212/paper/histories.tex#L100) apply only to the batches specified in Appendix E.
 
 ## Scope of verification
 
-Run the twelve commands in Section 15.1. The three early cases each contain 49 × 79 entries. The five later vectors contain 3 × 27 + 2 × 12 entries and cover seven rows through two smaller probe counts. The 591,558 gain cells exclude the comparison row of arity 25. The final seven rate tests use order 8000 directly. The growth margin at the stated exponent is exactly 776144037 / 2000000000000000000. The adjacent lower grid point has negative margin.
+Run the thirteen commands in Section 15.1. The three early cases each contain 49 × 79 entries. The five later vectors contain 3 × 27 + 2 × 12 entries and cover seven rows through two smaller probe counts. The 591,558 gain cells exclude the comparison row of arity 25. The final seven rate tests use order 8000 directly. The growth margin at the stated exponent is exactly 776144037 / 2000000000000000000. The adjacent lower grid point has negative margin.
 
 The local research sources for the adapted arguments include rounds 10, 12, 20, 21 and 73 on labels, rounds 53–56, 65–66 and 71–72 on expenses and moments, and the cascade, clockwork and soft-jump analyses on transfer and history. The public reproduction commands use only the files included here.
 
-The proof review is internal. In particular, the adaptive lattice service, the continuous measure bounds in Section 10.14 and the nested execution in Sections 10.16–10.18 have no independent proof certificate. The finite checks do not run a general LP solver. Fixed-tape simulation and universal success of the shorter schedules remain open.
+The proof review is internal. In particular, the adaptive lattice service, the continuous measure bounds in Section 10.14 and the nested execution in Sections 10.16–10.18 have no independent proof certificate. The finite checks do not run a general LP solver. The disclosure checks cover 512 small partitions, 1,280 counter services and 32,805 affine prefix inequalities. They establish no universal bound on a tape implementation. Universal success of the shorter schedules remains open.

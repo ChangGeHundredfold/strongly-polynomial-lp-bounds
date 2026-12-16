@@ -6,7 +6,8 @@ free variables, put $M=m+1$. We give a proposed deterministic bound of
 \[
        \widetilde O\bigl(nM^{1.373}+M^{28.70257390}\bigr)
 \]
-in an exact scalar model with indexed access. The three possible
+in the exact arithmetic model with a fixed number of sequential
+tapes. The three possible
 outputs are an optimal primal--dual pair, a feasible point with an
 improving ray, and a Farkas witness. The analysis includes the lengths
 of intermediate rationals on rational inputs.
@@ -22,9 +23,10 @@ then evaluate the resulting update on the full table.
 
 We combine the two estimates in a twenty-stage recursion. Exact
 rational calculations locate the threshold for this schedule between
-$28.70257389$ and $28.70257390$. We also analyze which steps can
-be performed on a fixed number of sequential tapes. Disclosing
-selected old cuts at packet boundaries gives a separate archive
-bound for all twenty stages under the local event hypotheses. The stated
-exponent uses indexed access to the history and other working data.
+$28.70257389$ and $28.70257390$. We first analyze an indexed
+implementation. To obtain the tape bound we disclose selected
+old cuts at packet boundaries, charge the change of prior at
+enclosing calls and batch the adaptive label and assignment
+operations. The numerical certificates cover the finite inequalities
+in this proposed proof.
 \end{abstract}

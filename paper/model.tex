@@ -52,3 +52,23 @@ gives $O(M^{33.15}+(m+n+2)^9)$ in that model. We separate costs of
 sorting, batched lookup and adaptive access in Appendix~\ref{tapes}.
 We make no claim about arbitrary unreduced numerator--denominator
 implementations of the indexed algorithm.
+
+\begin{theorem}[Proposed fixed-tape bound]\label{th:sequential}
+For $m,n\ge1$ and $M=m+1$, there is a deterministic algorithm
+on a fixed number of sequential tapes in the LP arithmetic model
+of \cite{hm} that solves every explicit real linear program above
+in
+\[
+             \soft\!\left(nM^{1.373}+M^{28.70257390}\right)
+\]
+operations. It returns one of the three certificates in
+Theorem~\ref{th:main}. On rational input all intermediate
+rationals have polynomial binary length in the input length.
+\end{theorem}
+
+The algorithm is specified in Section~\ref{sec:execution} and
+the proof is in Section~\ref{sec:runproof}. Moving past one scalar
+record costs one operation. The number of physical tapes is
+independent of $m,n$. The algorithm changes the pricing prior
+at designated calls. Its proof does not rely on a general
+simulation of indexed memory or on early termination.

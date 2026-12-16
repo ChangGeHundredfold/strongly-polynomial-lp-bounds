@@ -73,13 +73,16 @@ are additive. Keeping the larger space allows a product of gaps
 around a supported point. The mass of that product controls the
 loss when the LP encoding changes.
 
-Within a block, the algorithm starts a virtual distribution from
+Within a block, the indexed algorithm starts a virtual distribution from
 the gaps of all earlier cuts. Recent tests subdivide only a
 polylogarithmic number of cells per descriptor. At the end of
 an epoch the algorithm coarsens the cuts used to carry weights
 to the next encoding. Coarsening at that point changes no earlier
 price. The price of this choice is a large archive of raw cuts.
-The sequential analysis in Appendix~\ref{tapes} quantifies that cost.
+The sequential algorithm instead reveals selected medians of old
+cuts in batches. The proof bounds the number of still hidden
+comparisons that matter to a fixed expert and pays for them at
+the enclosing exit. Appendix~\ref{tapes} gives the access costs.
 
 \subsection{Sharing work across label queries}
 One query may request many cofactor lists, and the next list can

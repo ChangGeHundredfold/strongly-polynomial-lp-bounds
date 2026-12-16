@@ -1,0 +1,186 @@
+\subsection{One execution on a fixed number of tapes}\label{sec:execution}
+
+We specify the implementation for the sequential model. The
+indexed constructions above serve as intermediate algorithms.
+The tape version uses the same numerical parameters but can make
+different pricing decisions. In particular, none of the arguments
+below require the two algorithms to produce the same votes.
+
+\paragraph{State of a search.}
+Use the scalar tapes of \cite{hm}, including their simulation of
+polylogarithmically many logical streams and sequential sorting.
+A record of fixed arity contains a bounded number of scalar fields
+and short discrete indices. Sort an occurrence list by the index
+of the scalar it needs and merge with its source stream. Repeat
+a source item for all matching requests and sort back by occurrence.
+This costs the sum of the two lengths up to logarithms. We use
+this operation on current tables only. Old histories instead use
+Appendix~\ref{tapes}.
+
+Keep one permanent seed stream, the current encoding and its
+static centers, completed trial streams, and a separate stream for
+each open call. Within a call keep the entrance data of a pending
+post separate from its child's work. There are $O(\log N)$ open
+calls. Each class has logarithmically many merge levels per open
+call and only a fixed number of disclosure levels. Sort workspaces
+are reused. Thus all stream counts, including simultaneous
+recursion stacks of Lemma~\ref{tape:auction}, are polylogarithmic.
+Position a suspended input at its current head until resumption.
+A pass that needs the beginning again pays for rewinding.
+
+\begin{lemma}\label{lem:runprice}
+At an executed probe the sequential algorithm produces the
+alternatives of Theorem~\ref{thm:attempt} within $\soft(N^{P_i})$
+local work, apart from the separately amortized archive work of
+Proposition~\ref{tape:budget}. The assertion includes a prefix
+terminated by a label rejection, for which no completed update
+is required.
+\end{lemma}
+\begin{proof}
+At block entry choose the full old partition for the unmodified
+rows, the widened partition for Lemma~\ref{tape:trim}, or the
+visible partition of Section~\ref{tape:delay}. In every case the
+entry law used for pricing is the product-gap law summed over
+descriptors. Induct on the chronological list of reads, events and
+returns for this class. At a read the only changes since entry
+are the factors of its short block and the affine exits on its
+stack. After subdivision, these are scalar functions of the
+fresh cell, by Section~\ref{app:events}. At a return, combine the
+top factor with its parent by the prescribed affine map. The
+extra disclosure discounts are above the short block and never
+alter a read inside it. A group of short trials retains the
+bottom product until the group ends. Thus the replay in
+Section~\ref{app:blocks} computes the current virtual distribution
+even if earlier prices depended on all preceding reads.
+
+List the signed slot tuples and pivot possibilities in nested
+order. The number of indices, counting the birth level, is
+$\soft(N^{q+1})$. Generate products of index ranges by repeated
+sequential enumeration. Each tuple has a fixed number of axes,
+so the Cartesian refinement over polylogarithmically many new
+tests per axis also has this cost up to logarithms. Use the
+pullback order in Appendix~\ref{tapes}, first for the fresh cells
+and then for their bin subdivisions. Sum sample weights by sorting
+on oriented pair and value. The second round of queries is
+determined after this sort. Apply the menu construction of
+Lemma~\ref{lem:events} by joining endpoints to ordered auxiliary
+tuples. There are $\soft(N^{P_i})$ rows including all patterns.
+Each pattern uses a constant-size system. Keep each row with
+its bid vector and its original identifier throughout the attempt.
+
+Here are the operations within one auxiliary round.
+\begin{enumerate}
+\item At a signed row select by Lemma~\ref{tape:select}. Form the
+protection points of Section~\ref{part:fill} by sorting the full
+law once per pair type. Apply the radius calculation only to this
+protection list, the original endpoints and the selected walls.
+Keep protection walls of zero observation weight in the radius
+calculation. Omit them from the weighted medians and conflict
+tests of Lemma~\ref{lem:align}. Their deletion still constrains
+inactivity. If the positive list is empty return zero shift.
+An identically zero self-comparison is resolved by priority and
+requires no edge. This leaves exactly the positive observations
+used to charge a failed jump.
+\item Aggregate the diagonal weights and each field by sorting
+the selected occurrences by coordinate. Compute the radius
+scores for all dyadic candidates by scans. The comparison with
+the capped integer $z$ in Section~\ref{part:trajectory} uses a
+binary search on a polynomial range. Keep the earliest and latest
+deletion information per axis by a merge after each step. The
+alignment passes in Appendix~\ref{tapes} apply to the current
+test only. The reverse graph in the large-movement proof is
+an analysis device. The algorithm tests the previous direction
+on the present axes by a scan.
+\item At a crossing, write endpoint and activity streams in time
+order. For each center group form the two factors of
+Section~\ref{part:fill} by joining that stream to each side
+label. Each time and label entry uses constantly many comparisons
+and polylogarithmic work for the grid probabilities. Replicating
+the stream costs the sizes of the two rectangular factors.
+Sort the packed product entries back to the full rows. Compute
+hulls and bin fees by ordered axis scans and join the sums once
+to the full table. At a terminal rejection use the single
+full-table pass of Lemma~\ref{lem:round}.
+\item At S5 use the simultaneous selection in
+Section~\ref{cost:winner} followed by Lemma~\ref{tape:auction}
+on $\soft(N^3)$ copies. No signed fill is used. For either kind
+of row group by the key of Section~\ref{cost:defer} only after
+attaching the pivot-specific masses. Each of $O(N)$ ascent
+iterates uses $\soft(N^q)$ work. Keep the iterates and their
+scores for the pending feedback. Register the retained keys
+by Section~\ref{cost:reg}. For the posting graph, $O(N)$
+Bellman--Ford passes over $\soft(N^2)$ arcs suffice, with distance
+joins by vertex on each pass.
+\end{enumerate}
+All these costs fit $P_i$ since $q+1\le P_i$ and the selected
+table and alignment bounds are those of Sections~\ref{part:fill}
+and~\ref{part:smallpricing}. In particular, the full law is never
+scanned once per field evaluation. Multiplicative updates and
+normalization need only full-table scans per auxiliary round.
+The numbers of rounds and corrections are polylogarithmic.
+
+The full-menu test, true charge and comparison in
+Lemma~\ref{lem:round} therefore use the same trajectory. An
+auxiliary round changes only the auxiliary weights. A correction
+changes the virtual law and starts a new menu. A post suspends
+the ascent records until the child returns. At that return this
+activation has undergone no update in the child. Use the same
+grouped table and iterate list to minimize over the actual
+feedback and append the retained event. This proves the mean
+bound at the next step of the induction. At exhaustion there
+is no suspended post. Price labels are handled below. All scans
+on a stopped execution are prefixes of the charged operations.
+\end{proof}
+
+\begin{lemma}\label{lem:runlabel}
+The bounds and conclusions of Theorem~\ref{th:labels} hold for
+the sequential label implementation on this execution.
+\end{lemma}
+\begin{proof}
+At a rejection append exactly the ratio that failed. Before a
+large seed, stop the doubling ladder at the first power beyond
+both orientations of the ratio or at the cutoff. After a large
+seed, that seed witnesses the polynomial height allowance for
+the cleared powers, as in Section~\ref{sec:labelcost}. Recompute
+the chain for the enlarged seed list only after closing the old
+epoch. The LLL reductions use the sequential bound of \cite{hm}.
+The workspace and floor accounting in Appendix~\ref{tapes} costs
+at most $\soft(D^2D^7(D^3+D^4))=\soft(D^{13})$ over the search.
+Here the two outer factors of $D$ count encodings and rank
+drops, respectively. All sign bisections are included.
+
+More explicitly, produce each lift first as a coefficient vector.
+In the small-seed branch evaluate its rational linear form and
+convert the integer part by a descending power ladder, keeping
+the fractional remainder as a scalar. In the large-seed branch
+evaluate the cleared monomial once by signed powering of the seed
+ratios and multiplication. The coefficient bit bound is
+$\soft(D^2)$ per seed. Thus even a separate traversal of the
+$D$ seeds per lift takes $\soft(D^3)$ arithmetic steps, before
+the workspace charge, and there are $O(D)$ lifts per chain.
+Tag the resulting scalar fields by their consuming block. No
+lookup by the value of a digit is used.
+
+At a price, read the blocks in order. For a base-$B$ digit, use
+$O(D)$ doublings or squarings and additions or multiplications
+on the stored scalar fields. Updating a vector by this digit is
+one pass of $O(D)$ scalar operations, using the digit itself as
+a scalar. The total cost for all coordinates is $\soft(ND^2)$
+including extraction by Lemma~\ref{lem:digits}. In particular
+maintain the running powered evaluation of the prefix by the
+same lift updates. Recomputing its full monomial from all seed
+exponents at every entry is unnecessary. Generate the terminal
+powers of the rounded residuals once per coordinate.
+The summary scans of Appendix~\ref{tapes} now answer the
+$\soft(N^2)$ adaptive comparisons in $\soft(N^3D)$ operations.
+The ordering and rejection decisions agree with the finite
+comparison proof for these same prices.
+
+The sampled cofactor elimination, interpolation and synchronized
+projector iterations in Appendix~\ref{tapes} use $\soft(N^5)$
+operations. They leave the independent stopping times and the
+comparison witnesses unchanged. Consequently the dissociation
+and demand arguments of Section~\ref{app:labels} apply to this
+sequence of requests. The setup and online exponents follow
+from $D=\soft(N^2)$.
+\end{proof}

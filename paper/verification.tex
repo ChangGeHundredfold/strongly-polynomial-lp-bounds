@@ -13,6 +13,7 @@ python -I -B -X utf8 paper/rebuild_marked.py
 python -I -B -X utf8 paper/rebuild_suffix.py
 python -I -B -X utf8 paper/check_suffix_rates.py
 python -I -B -X utf8 paper/check_tapes.py
+python -I -B -X utf8 paper/check_disclosure.py
 \end{verbatim}
 The first command checks the witnesses and the operation table.
 The second checks the edge ranges, regenerates all twenty rows
@@ -70,7 +71,11 @@ The eleventh program checks the seven remaining rates at order 8000
 directly from the bands without using the older logged rates.
 The twelfth compares the archive bounds of Appendix~\ref{tapes}
 with each service budget, including the decay margins for delayed
-disclosure. It tests inequalities only.
+disclosure. It tests inequalities only. The thirteenth checks the
+box factorization on 512 small partitions, compares 1,280
+counter services with full sorting and enumerates 32,805 nested
+exit and prefix inequalities. These tests use exact rational
+weights and ordinary lists. They do not measure head movements.
 
 See Appendix~\ref{fees} for the twenty activation fees.
 
@@ -177,3 +182,12 @@ $k=6$ with the faster alignment and at $k=5$ with only the
 selected test registered. Lemma~\ref{lem:round} gives the joint
 argument. This step and the induction over the record algorithm
 are mathematical arguments outside the finite sweeps.
+
+\paragraph{Fixed tapes.}
+For Theorem~\ref{th:sequential} the additional finite tests
+verify the decay bounds and the exponents in
+Proposition~\ref{tape:budget}. Lemma~\ref{lem:runprice} supplies
+the order of reads and updates. Lemma~\ref{lem:runlabel}
+accounts for the comparison streams. Section~\ref{sec:runproof}
+applies the progress inequalities to the resulting transcript.
+These mathematical arguments have not been independently certified.

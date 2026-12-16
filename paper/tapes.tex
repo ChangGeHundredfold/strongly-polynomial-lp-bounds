@@ -147,8 +147,14 @@ The two cases are bounded by $L=\soft(N^{\ell_i})$ with
  X_i,&X_i>12.264 .
  \end{cases}
 \]
-For this test one may retain all classes up to the cutoff and
-use the scheduled widths to decide it. Fixed repetitions and
+Here the displayed formula tests a class at the far end of its
+stage. For a uniform bound on the whole stage maximize the same
+piecewise expression over $0\le l\le X_i$ in place of $X_i$.
+In particular a class on the near side of the cutoff can have
+more old cuts than one on the far side. Its service estimate is
+at most $3+(4+12.264)/2=11.132$. This is covered in the first
+thirteen rows. Every later stage starts beyond the cutoff.
+Fixed repetitions and
 rounding the depths multiply the counts by constants. The
 $\soft(N^2)$ static builds over all epochs cost at most
 $\soft(N^{22.265})$. This accounts for constructing the packed
