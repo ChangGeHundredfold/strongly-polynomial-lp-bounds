@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite the accompanying working paper."
+message: "Please cite the accompanying paper."
 title: "Verification scripts for Arithmetic Bounds for Linear Programming via Complementary Transfer Operators"
 type: software
 authors:
@@ -18,5 +18,4 @@ preferred-citation:
       given-names: Rujun
   year: 2026
   month: 12
-  notes: "Working paper, December 16, 2026"
   url: "https://github.com/ChangGeHundredfold/strongly-polynomial-lp-bounds/blob/main/bounds.pdf"

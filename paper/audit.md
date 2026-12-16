@@ -1,6 +1,6 @@
 # Proof audit for the quartic schedule
 
-[Theorems 2.1 and 2.2](model.tex) on page 3 of the [paper](../bounds.pdf) propose the same exponent for indexed and fixed-tape arithmetic. [Section 14.7](conclusion.tex) treats the indexed implementation. [Section 14.8](execution.tex) specifies a different physical execution for sequential tapes. [Section 14.9](composition.tex) gives the proposed general LP proof for the latter. Neither statement assumes success of a shortened schedule. This is an AI-assisted working proof. No independent verification of the complete theorem is claimed.
+[Theorems 2.1 and 2.2](model.tex) on page 3 of the [paper](../bounds.pdf) state the same exponent for indexed and fixed-tape arithmetic. [Section 14.7](conclusion.tex) treats the indexed implementation. [Section 14.8](execution.tex) specifies a different physical execution for sequential tapes. [Section 14.9](composition.tex) gives the general LP proof for the latter. Neither statement assumes success of a shortened schedule. AI tools assisted with the proof. No independent verification of the complete theorem is claimed.
 
 ## Reading backwards from the output
 
@@ -34,7 +34,7 @@ The reference is Hajiaghayi and Mittal, [Version 2](https://hexagonmath.org/2612
 
 ## Checks and corrections
 
-| ID | Location | Severity | Type | Issue | Resolution in this draft |
+| ID | Location | Severity | Type | Issue | Resolution in the paper |
 |---|---|---|---|---|---|
 | F1 | 8.3, 12 | major | Range | Historical offsets can make a posting larger than 4R. | The ancestor recurrence bounds the integer length by a constant times the encoding length. |
 | H1 | 10.13, 10.16 | major | Transport | Re-encoding additive tuples only would lose the product-gap mass estimate. | Keep independent integer axes for all guesses and transfer the supported points. |
@@ -59,7 +59,7 @@ The local source names below document provenance. The linked English proofs and 
 
 The older paired scheme uses the result of the contiguous packet service on later blocks. It changes the law used for pricing. Its guarantee does not speed up arbitrary online queries to a prescribed full archive. The new c7 and S7 estimates use the total field count even when disclosures are unevenly distributed across directions.
 
-### End-to-end review of the proposed fixed-tape proof
+### End-to-end review of the fixed-tape proof
 
 | ID | Location | Severity | Type | Issue | Argument supplied |
 |---|---|---|---|---|---|

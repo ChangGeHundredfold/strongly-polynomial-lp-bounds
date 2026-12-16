@@ -1,24 +1,24 @@
 # Arithmetic Bounds for Linear Programming via Complementary Transfer Operators
 
-**Shuyan Ge and Rujun Jiang** | Working paper | 16 December 2026
+**Shuyan Ge and Rujun Jiang** | 16 December 2026
 
 [Paper (PDF)](bounds.pdf) | [LaTeX source](paper/bounds.tex) | [BibTeX](citation.bib) | [Arithmetic checker](certificates/round87_pricing/ledger87.py) | [Expected output](expected.txt)
 
-The paper derives **28.70257390** for the full trial schedule. Theorem 2.1 treats indexed access. Theorem 2.2 proposes the same exponent for general linear programming on a fixed number of sequential tapes. The argument allows fallback on every input and uses no conjecture about shorter runs. This AI-assisted working draft has not been independently verified.
+The paper derives **28.70257390** for the full trial schedule. Theorem 2.1 treats indexed access. Theorem 2.2 states the same exponent for general linear programming on a fixed number of sequential tapes. The argument allows fallback on every input and uses no conjecture about shorter runs. AI tools assisted with the research and writing. The complete proof has not been independently verified.
 
 ## Application to linear programming
 
-For $m$ explicit inequalities and $n$ free variables, consider $\max c^\top x$ subject to $Ax\le b$ over the reals. Write $M=m+1$. The proposed worst-case bound is
+For $m$ explicit inequalities and $n$ free variables, consider $\max c^\top x$ subject to $Ax\le b$ over the reals. Write $M=m+1$. The worst-case bound is
 
 $$\widetilde O\left(nM^{1.373}+M^{28.70257390}\right).$$
 
 The sequential model charges exact scalar operations, comparisons, copying, head movements and discrete control. Sections 5–8 develop the feedback and progress bounds. Sections 9–11 give the accelerated pricing, history and transfer arguments. Sections 12–14 construct labels, recover certificates and assemble the proof. Section 15 describes the scope of the calculations.
 
-**Fixed-tape argument.** [Proposition E.6](paper/disclosure.tex) gives a proposed archive bound for all twenty stages under the event and ancestor hypotheses. Two simpler constructions fit 14 and 17 rows. The last three rows use delayed disclosure, with full bins at c7 and S7 and shared coordinates at S5. The archive exponents including construction are 6.995, 6 and 5 respectively. [Section E.4](paper/sequential.tex) covers pivot pullbacks, online comparison summaries, synchronized projector reads, sequential balancing and alignment. The [execution proof](paper/execution.tex) and [composition argument](paper/composition.tex) appear in Sections 14.8 and 14.9. The proposed theorem has no extra success hypothesis. Its mathematical proof remains under review.
+**Fixed-tape argument.** [Proposition E.6](paper/disclosure.tex) gives an archive bound for all twenty stages under the event and ancestor hypotheses. Two simpler constructions fit 14 and 17 rows. The last three rows use delayed disclosure, with full bins at c7 and S7 and shared coordinates at S5. The archive exponents including construction are 6.995, 6 and 5 respectively. [Section E.4](paper/sequential.tex) covers pivot pullbacks, online comparison summaries, synchronized projector reads, sequential balancing and alignment. The [execution proof](paper/execution.tex) and [composition argument](paper/composition.tex) appear in Sections 14.8 and 14.9.
 
 [Dependency map and proof audit](paper/audit.md)
 
-For each signed arity $6\le k\le24$ the proposed implementation keeps full comparison bins. Its registration cost of $\widetilde O(N^6)$ fits even at S7. S5 uses compact deterministic witnesses and a five-position winner. Lemma 10.6 accounts for the three ways a signed round can produce a witness.
+For each signed arity $6\le k\le24$ the implementation keeps full comparison bins. Its registration cost of $\widetilde O(N^6)$ fits even at S7. S5 uses compact deterministic witnesses and a five-position winner. Lemma 10.6 accounts for the three ways a signed round can produce a witness.
 
 **Theorem 8.3** gives the calibrated rank integral for all twenty rows. The exact checks reconstruct six gain profiles, test 591,558 scheduled cells, rebuild 11,613 early history entries and 105 later expenses, and certify the seven final moment rates directly at order 8000.
 
@@ -28,7 +28,7 @@ After the wide-input reduction, $N=O(M)$. The table excludes the common input co
 
 | Schedule | Exponent in $N$ | Guarantee |
 |---|---:|---|
-| Fallback with root trial exponent 4 | **28.70257390** | Proposed general-case bound in Theorems 2.1 and 2.2 |
+| Fallback with root trial exponent 4 | **28.70257390** | General-case bound in Theorems 2.1 and 2.2 |
 | Root trial exponent 3 | 27.70257390 | Execution cost only |
 | Root trial exponent 2.29 | 26.99257390 | Execution cost only |
 | Root trial exponent 2 | 26.70257390 | Execution cost only |
@@ -73,7 +73,7 @@ Rebuild the paper with `pdflatex paper/bounds.tex` three times from the reposito
 
 ## How to cite
 
-Shuyan Ge and Rujun Jiang. *Arithmetic Bounds for Linear Programming via Complementary Transfer Operators*. Working paper, December 2026. [Download BibTeX](citation.bib).
+Shuyan Ge and Rujun Jiang. *Arithmetic Bounds for Linear Programming via Complementary Transfer Operators*. December 2026. [Download BibTeX](citation.bib).
 
 ```bibtex
 @misc{ge2026arithmetic,
@@ -81,11 +81,10 @@ Shuyan Ge and Rujun Jiang. *Arithmetic Bounds for Linear Programming via Complem
   title = {Arithmetic Bounds for Linear Programming via Complementary Transfer Operators},
   year = {2026},
   month = dec,
-  note = {Working paper, December 16, 2026},
   url = {https://github.com/ChangGeHundredfold/strongly-polynomial-lp-bounds/blob/main/bounds.pdf}
 }
 ```
 
 ## Prior work and attribution
 
-The analysis builds on Mohammad Hajiaghayi and Danny Mittal, [Explicit Polynomial Bounds for Linear Programming and Maximum-Norm Fixed Points](https://github.com/TlatoaniHJ/linear-programming-bounds/tree/73884e7a15c983e6c65dac9df0dd232d86292212). [Version 2 on Hexagon](https://hexagonmath.org/2612.00833v2) of their manuscript reports $O((m+1)^{33.15}+(m+n+2)^9)$. Theorem 2.2 of this draft uses their fixed-tape arithmetic conventions and a modified history algorithm. Adapted checker code retains the [upstream MIT notice](THIRD_PARTY_LICENSE.txt).
+The analysis builds on Mohammad Hajiaghayi and Danny Mittal, [Explicit Polynomial Bounds for Linear Programming and Maximum-Norm Fixed Points](https://github.com/TlatoaniHJ/linear-programming-bounds/tree/73884e7a15c983e6c65dac9df0dd232d86292212). [Version 2 on Hexagon](https://hexagonmath.org/2612.00833v2) of their manuscript reports $O((m+1)^{33.15}+(m+n+2)^9)$. Theorem 2.2 of this paper uses their fixed-tape arithmetic conventions and a modified history algorithm. Adapted checker code retains the [upstream MIT notice](THIRD_PARTY_LICENSE.txt).
