@@ -16,7 +16,9 @@ The exponent counts exact scalar operations with short-address access. Sections 
 
 [Proof status and remaining obligations](paper/audit.md)
 
-Sections 9.10-9.15 derive an accelerated signed pricing algorithm for correlated tables under explicit input conditions. For each signed arity $7\le k\le24$ the search, including selection and filling, costs $\widetilde O(N^k)$ indexed scalar operations. The seven-position case uses compressed comparison endpoints. Applying this result to general LP still requires the calibrated sign estimates and the history and input guarantees listed in the proof audit.
+Sections 9.10-9.15 derive an accelerated signed pricing algorithm for correlated tables under explicit input conditions. For each signed arity $7\le k\le24$ the search, including selection and filling, costs $\widetilde O(N^k)$ indexed scalar operations. The seven-position case uses compressed comparison endpoints. Section 9.16 handles the signed six-position auxiliary score of S7 and the scaled winner of S5.
+
+**Theorem 9.11** derives the calibrated rank integral for all twenty rows under the nominal local reference assumptions. The exact checks reconstruct six gain profiles and test 591,558 scheduled cells. The general LP claim remains conditional on consistent label decoding, the history transport and expense bounds, and end-to-end implementation costs.
 
 ## Which exponent applies?
 
@@ -51,6 +53,8 @@ Run the additional exact feedback and assignment checks from the repository root
 ```console
 python -I -B -X utf8 paper/check_feedback.py
 python -I -B -X utf8 paper/check_signed.py
+python -I -B -X utf8 paper/check_progress.py
+python -I -B -X utf8 paper/check_terminal_progress.py
 python -I -B -X utf8 certificates/round65_sign/test_auction.py
 ```
 

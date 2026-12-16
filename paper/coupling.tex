@@ -28,22 +28,23 @@ This proves monotonicity on the full rank interval and identifies
 the child failure fraction even on a plateau. If $p_0=0$ only the
 success event is needed.
 
-Let $R$ be the reference integral of the log factors at this quote.
+Let $R$ be the reference integral of the log numerators at this quote.
 For gains concave on the full slot cube with positive factors there,
 $R(f)\ge\mathbb E R(Z)$ by composition and Jensen's inequality.
 A restriction to antisymmetric feedback alone would not justify
 this step, since opposite slots need not have opposite coupled signs.
 Suppose the deterministic sign estimates are $R(Z)\ge B$ on success
 and $R(Z)\ge M_i[S(\min(\zeta,h))-L(u)]$ otherwise,
-where $h\le0.19$ covers the selected bands. Integrating
+where $h$ is the largest transferred rank and here $S$ includes
+any constant fee and profile shifts. Integrating
 $S'(w){\bf1}_{w\le\zeta}$ gives
 \[
  R(f)\ge(1-p_0)B+p_0M_i\left[S(0)-L(u)
                  +\int_0^h S'(w)(1-Q(w))\,dw\right].
 \]
 Thus Section 9.2 applies even when the quote depends on all previous
-feedback. The pointwise sign estimates must include calibration and
-the posting denominator.
+feedback. Theorem~\ref{thm:calibrated} derives both estimates
+and subtracts the common posting denominator separately.
 
 \paragraph{Interpolation of the mark saving.}
 Write $T,L,H$ in degree six Bernstein form, with $T_0=1$,

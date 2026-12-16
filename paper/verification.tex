@@ -8,6 +8,8 @@ python -I -B -X utf8 paper/check_interfaces.py
 python -I -B -X utf8 paper/check_feedback.py
 python -I -B -X utf8 certificates/round65_sign/test_auction.py
 python -I -B -X utf8 paper/check_signed.py
+python -I -B -X utf8 paper/check_progress.py
+python -I -B -X utf8 paper/check_terminal_progress.py
 \end{verbatim}
 The first command checks the witnesses and the operation table.
 The second checks the edge ranges, regenerates all twenty rows
@@ -24,7 +26,7 @@ and marked mass tables are inputs. These tests do not reconstruct
 their underlying reference laws.
 The fourth checks finite feedback and packed arithmetic examples.
 The fifth compares assignment routines with direct small instances.
-The last tests the signed search. It uses the five smaller rows
+The sixth tests the signed search. It uses the five smaller rows
 from \texttt{signed\_rows.json} and the active \texttt{shrink}
 coefficients for $12\le k\le24$, including the replacements at
 12 and 16. It checks prefix positivity, the derivative bounds,
@@ -36,6 +38,43 @@ exceeds $1.611656\cdot10^{-6}$ at $k=10$. The finite tests
 also compare the field formula with enumeration and check small
 alignment certificates. They do not simulate the asymptotic step
 budget or generate the LP histories.
+
+The last two programs reconstruct the numerator and mark loss
+controls of Theorem~\ref{thm:calibrated}. The last seven stages
+are checked against the supplied history charges by a rational
+ramp minimization and a dyadic success test. Together with the
+third program the checks cover the following cells.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Rows & True draws & States & Parts per band & Total cells\\
+\midrule
+$24$ through $12$ &6&79&6&486798\\
+\texttt{t10\_11} through \texttt{c7}&6&27&24&87480\\
+S7&5&12&24&3456\\
+S5&4&12&96&13824\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each scaled failure margin $\alpha(r\,\mathrm{value}-c_i)$
+exceeds $10^{-4}$. This tests the local inequalities at fixed
+inputs. The marked masses, deep expenses and state data still
+require the history argument.
+
+\begin{table}[htbp]
+\centering
+\caption{Actual activation fees and additive credits in the failure
+profile. The two right columns are exact scaled integers.
+The original fee is retained in the success chord.}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Stage & $q$ & $k$ & $10^{11}\psi'$ & $10^{14}\Delta$\\
+\midrule
+\csname @@input\endcsname paper/calibrated_rows.tex
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Constructing the arrays.}
 On a rank interval $(l,h]$ use the density cap
@@ -89,9 +128,12 @@ Section 9.15 prove the accelerated version for the specified
 input tables and the two endpoint representations. Verify that
 each LP call supplies the same-sign tables, grid bounds, pooled
 marginal accuracy and publication map used there.
-The coupled signs give the monotone profile and the integral from
-pointwise bounds. Derive those bounds for each calibrated row,
-including its success term, marks and log denominator.
+Section~\ref{sec:small} covers the signed six-position search
+for S7 and the winner comparison for S5.
+Theorem~\ref{thm:calibrated} supplies the integral, including
+the success term, marks and log denominator, on the specified
+nominal reference. Its use requires that the local reference
+at each actual probe has this law.
 
 \paragraph{Reference transport.}
 The proof of Section~\ref{sec:history} charges losses against a mass

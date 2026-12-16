@@ -32,6 +32,8 @@ mu = max(depths)-4+nu
 assert mu < Q('8.265')
 assert max(26,16+mu,14+mu,8+mu+max(6,3+(6+mu)/2)) < Q('28.70257390')
 for k in keys:
+    line = (root.parent/"paper/calibrated_rows.tex").read_text().splitlines()[24-k]
+    assert Q(int(line.strip("\\").split(" & ")[-1]),10**14)==a.w.increase(k)
     _,L=a.option(k,True)
     assert L in (20,21)
     print('selected', k, L, a.read(k,L)['r'])

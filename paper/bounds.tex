@@ -25,7 +25,10 @@ Pairing a binary record with its complement gives a uniform product
 bound from two finite matrix inequalities per memory length.
 We prove the product bound and derive the schedule exponent
 $28.70257390$ by solving a scalar growth inequality. The calculation
-allows the full fallback cost on every input. We state the algorithmic
+allows the full fallback cost on every input. For each scheduled
+row we derive an integrated gain bound from its ordered sign
+law and verify its local inequalities with rational arithmetic.
+We state the algorithmic
 assumptions needed to interpret the schedule as an LP solution bound
 and identify the additional correctness question for shorter runs.
 \end{abstract}
@@ -278,6 +281,10 @@ analysis for a fixed-tape simulation.
 \input{paper/selection.tex}
 \input{paper/fill.tex}
 \input{paper/compact.tex}
+\input{paper/smallpricing.tex}
+\input{paper/calibration.tex}
+\input{paper/signbound.tex}
+\input{paper/markloss.tex}
 \clearpage\input{paper/transfer.tex}
 \input{paper/marked.tex}
 \input{paper/caps.tex}

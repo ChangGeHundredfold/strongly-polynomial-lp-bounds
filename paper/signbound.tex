@@ -1,0 +1,112 @@
+\subsection{A quadratic lower bound for each protected sign law}
+\label{sec:quadratic}
+For the completed word define
+\[
+ C\ge\frac{-\log(1-\eta S_*)-\eta S_*}{S_*^2},\quad
+ U(X)=\eta X-CX^2,\qquad
+ L_j(X)=T_j^{-1}\log(1+\eta T_j X).
+\]
+Truncate the numerator series at degree 32. Bound the remainder
+by $(\eta S_*)^{33}/[33(1-\eta S_*)]$ and round the quotient up
+on a $10^{-14}$ mesh. The series bounds $U(X)\le L_0(X)$ on the
+whole range. We first bound $\mathbb E U$ for arbitrary signs
+on the unprotected tail, then pay for $U-L_J$.
+
+\begin{lemma}\label{lem:psd}
+For the weights of every actual row, conditional on $\ell$ draws
+in a protected prefix, the expected off-diagonal quadratic form
+of the remaining ordered weights is negative semidefinite as a
+form on functions of tail rank.
+\end{lemma}
+\begin{proof}
+For $n=q-\ell<2$ there is no cross term. Otherwise distinguish
+two of the $n$ independent uniform tail ranks and condition on
+the other $n-2$. They cut the unit interval into intervals indexed
+by the number $a=0,\ldots,n-2$ of preceding points. For a function
+$f$ let $v_a$ be its integral over interval $a$. In two intervals
+$a\le b$ the ordered weight product is
+$w_{\ell+a+1}w_{\ell+b+2}$, including when $a=b$.
+Thus after dividing by $n(n-1)$ the negative cross form is
+\[
+ \sum_{a,b} r_{\max(a,b)}
+       (w_{\ell+a+1}v_a)(w_{\ell+b+1}v_b)
+ =\sum_{j=0}^{n-2}(r_j-r_{j+1})
+          \left(\sum_{a\le j}w_{\ell+a+1}v_a\right)^2 ,
+\]
+where $r_j=-w_{\ell+j+2}/w_{\ell+j+1}$ and $r_{n-1}=0$.
+The exact weight checks give $r_j\ge r_{j+1}$. Averaging preserves
+the sign. The same argument applies to any reweighted point law
+after splitting its atoms into uniform ranks.
+\end{proof}
+
+\paragraph{Supporting affine functions.}
+Fix $0\le z\le h_*$ with positive signs throughout the first
+$z$ of the rank interval. The checked range is $h_*=0.19$ except
+for S5, where $h_*=0.23$. Conditional on $\ell$ protected draws,
+rescale the remaining interval to $[0,1]$. Let $f(x)$ denote
+the conditional mean of one plus the completed sign at rank $x$.
+Thus $0\le f\le2$ and the second moment of one plus the sign
+is $2f$. Conditional on the ordered ranks the individual signs
+are independent under the fixed coupled vector. With
+$X_\ell=2W_\ell-1-\psi$, $v_j=w_{\ell+j}$, and ordered tail
+ranks $x_j$, the exact conditional expectation is
+\[
+ U(X_\ell)+
+ \mathbb E\sum_{j=1}^n v_j(\eta-2C(X_\ell+v_j))f(x_j)
+ -C K_\ell(f,f),
+\quad
+ K_\ell(f,f)=\mathbb E\sum_{j\ne b}v_jv_b f(x_j)f(x_b).
+\]
+For any anchor $d$, Lemma~\ref{lem:psd} gives
+$-K_\ell(f,f)\ge K_\ell(d,d)-2K_\ell(d,f)$ by polarization.
+The resulting lower bound has constant
+$U(X_\ell)+C K_\ell(d,d)$ and a linear integral with density
+\[
+ g_\ell(x)=n\,\mathbb E\left[
+ v_j\left(\eta-2C\left(X_\ell+v_j+
+            \sum_{b\ne j}v_b d(x_b)\right)\right)\right],
+\]
+where $x$ is a distinguished tail draw, $j$ its random rank
+among the $n$ points, and expectation is over the other $n-1$.
+For $n=0$ use zero density and cross term.
+
+\paragraph{Why a different anchor per control is legitimate.}
+The mixture weights for $\ell$ are $b_{\ell,q}(z)$.
+With $t=z/h_*$,
+\[
+ b_{\ell,q}(h_*t)=\sum_{i=\ell}^q b_{i,q}(t)b_{\ell,i}(h_*)
+\]
+by binomial thinning. For a fixed $z$ keep the same rescaled $f$
+in all terms. Each control $i$ is a positive mixture of the
+conditional functionals with weights $b_{\ell,i}(h_*)$.
+Apply the tangent bound separately to that mixture with the
+anchor for $i$. This argument imposes no common tail function
+across different $z$.
+
+The anchors alternate between zero and two on the consecutive
+intervals in the supplied knot lists. Compute $K_\ell(d,d)$ by
+multinomial counts of the $n$ draws in those intervals.
+For $g_\ell$ condition on the interval counts of $n-1$ draws.
+If $r$ of them are in the interval containing $x$, the number
+of these preceding $x$ is binomial with parameter its relative
+position in the interval. Thus the density on that interval is
+a Bernstein polynomial of degree at most $q-1$, elevated to five.
+Form the mixed density $g^{(i)}$ using the same mixture as for
+the constant. On each of 64 equal subintervals $I$ of each
+anchor interval, let $e_{Ij}$ be its six controls. Then
+\[
+ \int g^{(i)}f\ge-2\int(-g^{(i)})_+
+ \ge-2\sum_I\frac{|I|}{6}\sum_{j=0}^5(-e_{Ij})_+ .
+\]
+Subtract this last penalty from the mixed constant, rounding
+the net loss upward to $10^{-19}$ on the six-draw rows.
+This constructs the lower controls from the weights alone.
+
+Write $S$ for the stored prefix polynomial and $c_0$ for the
+constant convention in the certificate. For six draws $c_0=0$.
+For S7 and S5 the files shift the computed lower controls up by
+$c_0=\eta\,\texttt{DELTA}$ and subtract it in the cell calculation.
+The checker restricts the stored $S$ back to $[0,h_*]$ and
+verifies exact equality of every control after this shift.
+Consequently $\mathbb E U(X)\ge S(z)-c_0$. Subdivision checks
+$S'\ge0$ and $S''\le0$ on this entire interval.

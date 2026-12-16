@@ -1,0 +1,83 @@
+\subsection{The two final auxiliary laws}\label{sec:small}
+The S7 stage has five true positions. Its six-position auxiliary
+score has weights
+\[
+ (1200,-220,30,10,2,1)/1000 .
+\]
+It is a signed score, so selecting a single winner would not
+establish its comparison. The true weights in order are
+$(142811660,-60844623,23305096,-6330874,1058741)/10^8$ and
+$\psi=\psi'=0.03901$. For S5 use the four weights
+$(1228697,-290416,68635,-6916)/10^6$ and
+$\psi=\psi'=0.02455$. Its auxiliary score is $1.00238$ times
+the winner among five draws against ground. The argument of
+Section 9.1 uses $q$ in place of six, including in the activation
+probability. For S7 the sixteen-interval comparison has fee
+requirement at most $9069410323177/314572800000000$.
+For S5 the 4096-interval requirement is below $0.024287$.
+For S7 the four-interval derivative test gives
+$-D'\ge297/12800$ and $D(1)=3/500$.
+
+\paragraph{A faster alignment bound for S7.}
+At $k=6$ the all-source conflict search of Section 9.10 would
+exceed the budget. Instead grow the balls of that proof at
+the beginning of each length iteration. Check only the tree
+paths and fundamental cycles used by rounding. On a ball with
+tree potentials $\pi$ take vertices attaining the maximum left
+and minimum right endpoints of $[-b_i-\pi_i,b_i-\pi_i]$.
+If the first exceeds the second by more than $d\tau$, the tree
+path from the first vertex to the second violates the path
+test, since it contains fewer than $d$ edges. Otherwise their
+midpoint gives clipping error at most $d\tau/2$. Check also
+every internal edge of length at most $1/8$. A median residual
+above $d\tau$ in absolute value gives a conflicting cycle
+consisting of the chord and its tree path in the violating
+orientation. These conflicts have length below $1/4$.
+On any conflict apply the same weight update and restart with
+all vertices and edges. Only the final successful iteration
+discards cut edges or long chords. Every update still costs at
+most $v_*/4$ in weighted length and doubles some edge. Thus
+the packing, failure certificate and final rounding estimates
+of Section 9.10 hold without detecting other conflicts.
+
+For each root settle vertices in distance order, processing
+ties together. Check the volume inequality at the left limit
+of the next distance or $1/32$, whichever comes first.
+Stop immediately on obtaining a qualifying ball. Discard
+tentative distances outside it. A dense scan of vertices and
+edges per settled vertex suffices for the distance updates,
+cut, volume and tests. Each successful ball removes its settled
+vertices, so at most $d$ vertices are settled in the entire
+iteration. Recovering the first conflicting path also fits
+$O(d^3)$ work. This gives $\soft(m+d^5H)$ for alignment.
+
+For $k=6$ both label sides in Section 9.13 still have at least
+two free positions. Field work is $\soft(N^4N^2)$, alignment
+costs $\soft(N^5N)$, and the packed fill costs $\soft(N^6)$.
+Five true positions plus one pivot allow $\soft(N^6)$ initial
+records and $\soft(N^5)$ ascent keys under the same grouping
+hypothesis. The exchange proof conditions on four other draws
+for two real crossings and five for ground. The fee and precision
+arguments use $J_q=15$ and $J_k=21$. For S5 apply
+Theorem~\ref{thm:winner} with tolerance $\beta_{\rm a}/1.00238$
+and this multiplier included in the auxiliary score bound.
+Only the ordinary witness is needed there. In both rows fix
+the compact comparison menu on at most $k+1$ positions as in
+Section 9.15. For S5 the selected witness uses its own anchor.
+The $\soft(N^4)$ extraction cost per coordinate totals
+$\soft(N^5)$, and, given these integer parts, the relative
+offsets have to be rounded on each axis only for the witness
+that is retained. For a deterministic key one may use Section
+9.4 directly with distances between the key and original endpoints.
+The next paragraph makes explicit the required cost per axis.
+
+For an endpoint $E$ and deterministic anchor $X_0$, the integer
+$n=G(E-X_0)$ of Section 9.15 is obtained from the given grid
+values and extracted parts. Find the exponent of $|n|$ by binary
+search among the polynomially many bit positions, using repeated
+squaring to form each test power. With the exponent known,
+the rounded mantissa has $O(\log N)$ bits and is found by
+bounded binary search and a sign test. Handle zero directly.
+Thus Section 9.15 also works in $\soft(1)$ additional work per
+axis for S5. These are costs for pricing and writing a single
+event with its input table available.
