@@ -1,10 +1,10 @@
-\section{Indexed implementation and the last two stages}
+\subsection{Registration and quantiles}
 \label{sec:index}
 We charge each addressed access to a scalar and all operations on
 the $O(\log N)$ address bits. The next construction avoids taking
 the floor of a long rational independently in every direction.
 
-\subsection{Registration}
+\subsection{Registration}\label{cost:reg}
 Let $k_0$ be the required original quantile count, $k=2k_0$ and
 $S$ the smallest power of two at least $4k$. For each retained
 signed coordinate write
@@ -29,7 +29,7 @@ $0\le a<\log_2 S$, and magnitude below 64 otherwise. This handles
 both strict and weak integer cuts. It assumes the correction is
 already specified by mantissa and exponent.
 
-\subsection{Clipping before quantization}
+\subsection{Clipping before quantization}\label{cost:clip}
 Let $c_0\le\cdots\le c_M$ be sorted integer cuts, including the
 walls. Assign mass one to each gap, uniformly over the integers
 in $(c_{i-1},c_i]$ for a positive gap and as an atom at $c_i$
@@ -67,7 +67,7 @@ differs from the length of either clipped prefix by at most $1/(2k)$.
 This proves the claim even at repeated cuts.
 \end{proof}
 
-\subsection{Retention and aggregate charges}
+\subsection{Retention and aggregate charges}\label{cost:agg}
 Let $h$ be the minimum decay slope among the first eighteen stages
 and $h_7,h_5$ the final two slopes. The checker verifies
 $0<h_5<h_7<h<1$. For arities at most six in the prefix, five

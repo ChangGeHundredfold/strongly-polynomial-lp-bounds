@@ -1,9 +1,9 @@
-\subsection{The seven-position row with compressed history}
+\subsection{Compressed comparisons for deterministic witnesses}\label{part:compact}
 We give an alternative representation with few long coordinates.
-Appendix~\ref{app:events} uses only its deterministic case at S5.
+Section~\ref{app:events} uses only its deterministic case at S5.
 In the indexed implementation all signed rows can retain full bins.
 
-Use the additive menu of Section 9.4 on the original bins, folding
+Use the additive menu of Section~\ref{part:witness} on the original bins, folding
 identical entities before enumeration. Include all its rows,
 without requiring their differences to belong to the original
 bins of a particular tuple. Apply selection, protection and
@@ -55,10 +55,10 @@ the rounded interval.
 
 For all good comparisons in the entire attempt use this rounded
 interval as the charge set. For an uncharged strict lower test
-$z>a$ with $z<u$ in the notation of Section 9.4, one has
+$z>a$ with $z<u$ in the notation of Section~\ref{part:witness}, one has
 $u-z\le(u-a)/[32(k+1)]$, hence
 $u-z\le(z-a)/(32(k+1)-1)$. Equality and singleton tests are
-unchanged. Thus the shortest path insertion proof of Section 9.4
+unchanged. Thus the shortest path insertion proof of Section~\ref{part:witness}
 still works with a path of at most $k$ edges. It yields one
 representative per true tuple for all good comparisons, including
 all rounds and both exits. This is an existence statement after
@@ -83,7 +83,7 @@ $\beta_{\rm a}/\sqrt{32}+\beta_{\rm a}/16+\beta_{\rm a}/32$
 before rounding. Use upward rounding at most $\eta_0$ there.
 The ordinary witness uses exact gains after the binned ascent
 and charges only the inner intervals. These are subsets of the
-original bins, so Section 9.5 bounds the current penalty and
+original bins, so Section~\ref{part:feedback} bounds the current penalty and
 the same comparator bounds the reference mean. Exact comparisons
 for a deterministic price on the true grid require only the
 integer anchor parts and the sign of the fractional difference.
@@ -95,7 +95,7 @@ equality flags and the order of the two fractional parts are
 stored per axis. With $\soft(N^4)$ integer bits per grid coordinate
 one can extract the integer parts and rounded endpoints even by
 $\soft(N^4)$ comparisons per axis, within $\soft(N^7)$.
-The charge values use the upward mesh of Section 9.5. The
+The charge values use the upward mesh of Section~\ref{part:feedback}. The
 movement and fee bounds are polylogarithmic, so these values
 need only polylogarithmic bits. This count excludes reconstructing
 the input history and retaining the output events.
@@ -106,7 +106,7 @@ of the form $c_k l$. Then $D_*=O_k(c_k l^2)$ and the fee bound
 $B_{\rm fee}=J_k(2C+8UD_*)$ is of the same order, increasing
 $C$ if necessary for the terminal segment. For $q=6$ put
 $J_q=q(q+1)/2$ and let $C_{\rm ord}$ be the ordinary penalty
-coefficient in Section 9.5. It suffices to enforce
+coefficient in Section~\ref{part:feedback}. It suffices to enforce
 \[
  A_{\rm bins}=J_q(\xi_{\rm pool}+1/K_{\rm cdf})
  \le\min\left\{\frac{\tau}{2\chi(2S+C_{\rm ord})},
@@ -128,7 +128,7 @@ The grid requirements on $B$ are now polynomial in $d,l$, as
 used in Section~\ref{sec:jumps}.
 
 \paragraph{Contribution to the schedule.}
-For each signed row in the table of Appendix D the service exponent
+For each signed row in the table of Appendix~\ref{data} the service exponent
 is $P_i=k$. The four contributions from selection, field evaluation,
 alignment and filling have exponents
 \[
@@ -137,7 +137,7 @@ alignment and filling have exponents
  c+\max(a'+1,b'+1,a'+b').
 \]
 Each is at most $k$. At $k=7$ alignment uses the entire allowance.
-With the input and publication conditions of Section 9.5, the
+With the input and publication conditions of Section~\ref{part:feedback}, the
 correction count is polylogarithmic. Multiplying by the trial
 and probe counts therefore gives exponent $4+X_i+k=28.70257370$
 before the separate $2\nu$ reserve. No polynomial slack is

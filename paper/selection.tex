@@ -1,4 +1,4 @@
-\subsection{One table for all winner switches}\label{sec:selection}
+\subsection{One table for all winner switches}\label{part:selection}\label{sec:selection}
 Here $\soft$ suppresses polylogarithms in $N$, and $k\ge7$ is
 fixed. There are $\soft(N^k)$ rows with a probability law $P_t$.
 For any nonempty subset $I$ of positions let $w_I$ be its
@@ -115,7 +115,7 @@ a union bound over trajectories.
 
 Each trace step forms block powers after clearing the denominator
 $H$. Entries have polylogarithmic bit length since $q=O(\log p)$
-and $T$ is polylogarithmic. The packed product in Section 11
+and $T$ is polylogarithmic. The packed product in Section~\ref{cost:winner}
 costs $\soft(D^2)$ per block. Scan all occurrences once to sum
 the corresponding entries by color, omitting the common mean
 term. This costs $\soft(N^k)$ in all.

@@ -1,0 +1,40 @@
+\paragraph{Linear programming.}
+Khachiyan's ellipsoid analysis \cite{khachiyan} gives a polynomial
+bound in the encoded input size. Tardos \cite{tardos} separated
+the dependence on the constraint matrix from the numerical sizes
+of the objective and right-hand side. For a different structural
+restriction, Dadush, Koh, Natura, Olver and V\'egh \cite{dadush}
+treat matrices with at most two nonzero entries per row or column.
+Our input is an explicit dense matrix. We use the strict
+complementarity theorem of Goldman and Tucker \cite{gt} when
+recovering an optimal primal--dual pair.
+
+\paragraph{The price search.}
+We follow the reduction and learning framework of \cite{openai2026,hm}.
+Our direct comparison is with Version 2 of Hajiaghayi and Mittal
+\cite{hm}. We use their conventions for oriented lists and their
+compatibility result for scaled bases. We give the reduction in
+Section~\ref{s13} to make the output requirements explicit. The
+changes concern the comparison center, the shared computation of
+labels, retention on long runs of equal decisions, the signed
+pricing computation and the joint estimate for complementary words.
+We do not extend the fixed-point results of \cite{hm}.
+
+\paragraph{Numerical compression and learning.}
+The work of Frank and Tardos \cite{ft} concerns preservation of
+signs of bounded integer combinations. Here ratios of minors
+become available as the search proceeds. The comparison box must
+continue to preserve earlier tests when a new ratio is added.
+We use the reduction inequalities of Lenstra, Lenstra and Lov\'asz
+\cite{lll} in controlling the rank drops. The auxiliary learner
+uses multiplicative updates of the type surveyed by Arora, Hazan
+and Kale \cite{mw}. Its comparator may be chosen after a sequence
+of rounds, provided a single distribution serves the whole sequence.
+
+\paragraph{Arithmetic and memory.}
+The exponent for a wide input uses the rational multiplication
+construction in \cite{hm}. For the underlying exponent see
+Williams, Xu, Xu and Zhou \cite{mm}. The ability to multiply large
+integers in one scalar operation does not provide unit-cost access
+to their digits. We use explicit comparisons for extracting fields
+and distinguish sequential batches from addressed lookups.

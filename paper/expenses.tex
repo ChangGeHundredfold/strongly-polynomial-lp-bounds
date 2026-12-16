@@ -1,5 +1,4 @@
-\clearpage
-\section{The six-draw history expenses at 79 states}\label{app:expenses}
+\subsection{The six-draw history expenses at 79 states}\label{app:expenses}
 Here we derive the inputs of the expense calculation for the
 first thirteen rows. The derivation is for a fixed physical tree
 and the following conditional rank laws. At a probe in state $i$
@@ -16,7 +15,7 @@ multiplier. All statements below are uniform in earlier choices
 of the subprobabilities. They also apply to fewer than $r$ probes
 by inserting zero transports.
 
-\subsection{Domination before the cap}
+\subsubsection{Domination before the cap}
 Let $x=\rho/\beta$, $b=\beta g_j/g_i$ and $\lambda=x/b^6$.
 Write
 \[
@@ -82,7 +81,7 @@ of Section~\ref{sec:history} preserves domination. On any projection
 sum the preimage caps as there. Upper bounds on mass can be computed
 before capping.
 
-\subsection{A budget for selections of the largest densities}
+\subsubsection{A budget for selections of the largest densities}
 Divide the executed density by its undamped nominal coefficient.
 The result $Y$ relative to the parent product law is in $[0,1]$.
 Define
@@ -186,7 +185,7 @@ in the subtracted term are rounded down. Positive terms, line
 coefficients, widths and capacities are rounded up. Grid points
 and choices among globally valid lines need no one-sided rounding.
 
-\subsection{Offsets and the two truncation depths}
+\subsubsection{Offsets and the two truncation depths}
 For $l\ge3$ start with the bound one and perform three inheritance
 pullbacks for the inherited component, or two followed by birth
 for the pivot component. This applies to every longer suffix since
@@ -241,7 +240,7 @@ divide the short part by $1-x$. This proves the comparisons and
 minima in \texttt{round72\_pricing/audit.py} for the prescribed
 within-run law.
 
-\subsection{From mass to a charge}
+\subsubsection{From mass to a charge}
 Put $s_k=a_k/r$ for the exit schedule. With no internal group
 discount at offsets through 48 use
 \[
@@ -273,7 +272,7 @@ including the posting normalization and a modification allowance is
 \]
 Use upper rounding as in \texttt{floors.py}. When the local mass
 is smaller than $M_i$, the saving on its log exit cost is available
-as in Section 9.19. The $.002$ allowance must still cover the
+as in Section~\ref{part:markloss}. The $.002$ allowance must still cover the
 claimed perturbations in the assembled implementation. This
 calculation does not charge the additional reserves transported
 from other runs.

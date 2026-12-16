@@ -1,0 +1,275 @@
+\section{A fixed number of sequential tapes}\label{tapes}
+
+We compare with the LP conventions of \cite{hm}, Section 10 and
+Appendix D. A move between adjacent records is charged. Their
+tape simulation lemma interleaves $h$ logical sequential tapes at
+cost $\soft(hT)$ for $T$ logical steps. It applies below with
+$h=\operatorname{polylog}(N)$. It does not provide a simulation of
+$T$ arbitrary addresses in that time. We give separate bounds for
+the two uses of storage that require different treatments.
+
+\subsection{Selection with inverse polylogarithmic error}
+
+\begin{lemma}\label{tape:select}
+The conclusion of Lemma~\ref{lem:switch} holds with the same
+asymptotic table size and work on a fixed number of sequential
+tapes, including the split for $k=6$.
+\end{lemma}
+\begin{proof}
+The partitions, rounding, cloning and incidence lists are obtained
+by sorting on group, name, bin and occurrence indices. Equal
+records have distinct position indices. Each conditional bin
+partition needs two scans, one for total weight and one for cuts.
+Propagate the assigned bin to each occurrence by sorting back.
+Rounding a probability times $L_o$ uses binary search over
+$[0,L_o]$. Vertex copies are assigned by incidence rank within a
+chunk. All these passes have total length $\soft(N^k)$.
+
+Replace the greedy coloring in Section~\ref{sec:selection}.
+Keep its $m$ families, degree $D=N^2$, $p$ vertices and $L_o$
+occurrences. Fix $\epsilon=\lambda/128$, decreasing $\lambda$
+to at most one. Take the smallest power of two $H\ge D$.
+The coloring lemma of \cite{hm}, \texttt{pricing.tex},
+label \texttt{pc:hash}, applied to the incidence groups gives
+\[
+        \sum_{v,c} n_{vc}^2
+        \le\sum_v(d_v+d_v(d_v-1)/H)\le4m L_o.
+\]
+Each incidence group contains each occurrence at most once.
+Delete an occurrence in all families if any endpoint has
+$n_{vc}>D_0=\lceil4m/\epsilon\rceil$ in its color. At most
+$\epsilon L_o$ occurrences are deleted by summing $n_{vc}^2/D_0$.
+The uniform law on survivors differs by at most $2\epsilon$
+in absolute mass sum. Sorting suffices to mark the deletions.
+
+Let $L_s$ be the number of survivors. Normalize each surviving
+color adjacency matrix by $D_0$. Its norm is at most one by
+the row and column sum bounds. Apply the trace argument of
+Section~\ref{sec:selection} to the normalized matrices with
+$j=\lceil\log_2(2p)\rceil$. Take
+\[
+ T=\max\{1,\lceil(8pjHD_0/(\epsilon L_s))^2\rceil\}.
+\]
+This is polylogarithmic since $pD/L_o$ and $1/\epsilon$ are.
+Give each selected occurrence mass $H/(TL_s)$ per selection.
+The bilinear error for unit bounded functions is at most
+$8pjHD_0/(L_s\sqrt T)\le\epsilon$ against the survivor law.
+Testing constant functions bounds the normalization error by
+another $\epsilon$. Thus deletion and selection cost at most
+$4\epsilon$, within the allowance of Lemma~\ref{lem:switch}.
+The support count is at most $TpD_0$. The original probability
+rounding and the final comparison sandwiches are unchanged.
+
+For a trace step clear the common denominator $HD_0$. Compute
+the matrix powers one block at a time by the packed product of
+Section~\ref{cost:winner}. Sorting the two inputs by their shared
+index allows a scan of the packed columns and rows. Extract the
+output digits in descending order and sort by their two indices.
+Join this stream with the incidence list by block and vertex pair,
+then sum by color. Include empty colors with score zero before
+choosing a minimum. A second pass updates the chosen entries.
+There are $\soft(N^{k-4})$ blocks of order $O(N^2)$ and only
+polylogarithmically many products and passes. Each scaled entry
+has polylogarithmic bit length before packing. Packed lengths are
+polynomial. This gives the claimed sequential bound.
+\end{proof}
+
+\paragraph{Field, fill and projected ascent.}
+For each field evaluation sort the selected table by each position
+in turn to attach coordinates and labels. Compute contributions
+row by row and sum by coordinate with another sort. The same
+operation on the grouped table of Section~\ref{cost:defer} computes
+the projected ascent, including its supergradient. There are
+$\soft(N^2)$ field evaluations on $\soft(N^{k-2})$ rows and
+$O(N)$ ascent steps on $\soft(N^q)$ keys. Each term fits
+$\soft(N^k)$. For the batched fill, sort the rectangular factors
+by time within each group, perform the same packed product and
+join to the original rows by label. The work is the sum of the
+three rectangular array sizes up to logarithmic factors, as in
+Section~\ref{part:fill}. These counts assume that the centers,
+active sets and fresh cell table have already been produced.
+
+\subsection{Quantiles from a sequential archive}
+
+\begin{lemma}\label{tape:raw}
+Suppose a class has $\soft(N^2)$ directions, at most $L$ old
+cuts per direction and $\soft(1)$ fresh intervals per direction.
+Include the static prior cuts in $L$. For cuts with
+$b=\soft(N^4)$ integer bits, the old interval masses and the
+samples of Section~\ref{cost:clip} can be obtained on sequential
+tapes in
+\[
+                   \soft(N^6+N^3\sqrt L)
+\]
+operations per probe, with $\soft(N^6)$ amortized packing work
+per dynamic update. Static preprocessing costs $\soft(N^6 L)$.
+\end{lemma}
+\begin{proof}
+Maintain sorted immutable batches, one per occupied binary level,
+with uncommitted levels separate. Store one field per cut including
+multiplicity by repetition, its residue and a tie index. Shift
+signed keys to be nonnegative. Delimit directions by a directory
+of $\soft(N^2)$ short entries, scanned on each pass.
+There are $F=\soft(N^2 L)$ fields in all. At a single search
+depth expose all comparison requests in a batch at once.
+The number of requests $Q$ is $\soft(N^2)$ since the number
+of conditional samples per direction is polylogarithmic.
+Choose the public field width at least $Q$ and at least the
+required encoding length, still $\soft(N^4)$.
+
+Apply Packed access, part (b), of \cite{hm}, \texttt{histories.tex},
+to each occupied batch. Its bound $\soft(\sqrt{Fb}+Qb)$ gives
+the displayed cost. A rank in the union follows by parallel binary
+search in every batch. For selection use the weighted middle keys
+of Section~\ref{cost:agg}, sorting them by direction and value
+to compute all pivots in one pass. In each direction a constant
+fraction of the active range is eliminated per round. Sorting by
+request index restores the association after each lookup. Left
+and right ranks distinguish repeated values. Thus prefixes, the
+two adjacent gap ends and the inverse queries require only
+polylogarithmically many dependent rounds. The clipped formula
+uses the stored residues. A binary merge unpacks, sorts and packs
+each field in $\soft(b)$ work per level. New dynamic entries
+number $\soft(N^2)$ per update, proving the amortized estimate.
+\end{proof}
+
+\paragraph{Where the bound fits.}
+For the implementation in Section~\ref{app:blocks}, a surviving
+class has at most $\soft(N^{4+X_i})$ dynamic cuts per direction.
+Its static family has size $\soft(N^{10.265+4})$ per direction.
+For a class restarted at the root only the current trial is
+needed, giving $\soft(N^{X_i})$ cuts and a uniform prior.
+The two cases are bounded by $L=\soft(N^{\ell_i})$ with
+\[
+ \ell_i=
+ \begin{cases}
+ \max\{14.265,4+X_i\},&X_i\le12.264,\\
+ X_i,&X_i>12.264 .
+ \end{cases}
+\]
+For this test one may retain all classes up to the cutoff and
+use the scheduled widths to decide it. Fixed repetitions and
+rounding the depths multiply the counts by constants. The
+$\soft(N^2)$ static builds over all epochs cost at most
+$\soft(N^{22.265})$. This accounts for constructing the packed
+lists from supplied centers. The final seven rows give
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Row & $X_i$ & Service budget $P_i+2\nu$ & Archive estimate\\
+\midrule
+\csname @@input\endcsname paper/tape_rows.tex
+\bottomrule
+\end{tabular}
+\end{center}
+The estimate is $\max(6,3+\ell_i/2)$. It fits all thirteen earlier
+rows and the first row of this table. At S5 its contribution to
+the total exponent is $4+19.7025737+12.85128685=36.55386055$.
+This is an upper estimate for one construction. It gives no
+lower bound for a different representation. Even a reduction
+of $L$ alone would leave the $Qb$ term at degree six in this
+calculation. S5 would need a different access or sampling argument.
+
+\subsection{Shorter archives for classes restarted at the root}
+
+We give a variant for the old-gap queries alone. It may produce
+different virtual priors and prices. In particular it does not
+simulate a prescribed sequence of indexed answers.
+
+\begin{lemma}\label{tape:trim}
+Under the block hypotheses of Theorem~\ref{th:blocks} and the
+ancestor caps of Section~\ref{hist:retention}, consider a class
+with $X_i>12.264$. At block entry one can use
+$\soft(N^{8.265})$ old cuts per direction with arbitrarily small
+additional integrated deficit. The archive operations of
+Lemma~\ref{tape:raw} then cost $\soft(N^{7.1325})$ amortized per
+scheduled probe.
+\end{lemma}
+\begin{proof}
+Ascend from activation to the first ordinary ancestor whose
+scheduled distance $l$ reaches $12.264$, taking the trial root
+if necessary. The overshoot is $O(1/\log N)$ by bounded branching
+and the fixed frames. Start the class uniformly at each such call
+and replace its completed return by one. Indeed, at this distance
+Section~\ref{cost:agg} gives $U=\soft(N^{-4-\epsilon_0})$ for
+some $\epsilon_0>0$. The class bound inside this call, from the
+block argument, limits the positive log return to
+$O(\log R+\log N)$ by the uniform initial point mass.
+The integrated loss is therefore $o(1)$ even after summing over
+the classes at this exit. Outside the call the multiplier is one,
+so the class bound is preserved. The reset is above a complete
+call block for all sufficiently large $N$.
+
+Inside the call leave every active block untouched. At each
+completed ordinary subtree strictly above the block level,
+before passing its return to the parent, widen its tests as
+follows. Let $U_l$ be the public cap at this node, using the
+edge products of Section~\ref{hist:birth}. Use the spacing
+$k$ of Section~\ref{hist:loss} with $U=U_l$ and
+$C_w=21\log(\Lambda^2)$, omitting constant factors. Divide
+the desired tolerance by the number of classes before choosing
+the spacing. One may use a public integer upper bound on $C_w$
+and binary search up to one more than the list size.
+
+Represent each original test by two endpoints, initially equal.
+Round the lower endpoints down and the upper endpoints up on
+separate sorted lists, retaining every $k$th occurrence and the
+walls. Keep all for $k\le1$. Count repeated occurrences even
+when their representatives coincide. For a fixed axis value,
+fewer than $k$ previously decided lower tests and fewer than $k$
+previously decided upper tests can change, since each change
+lies in the single run crossing that value. An already ambiguous
+test stays ambiguous. Assign the public minimum to an event
+as soon as any of its tests becomes ambiguous. No elementary
+factor increases. The product and affine inequalities of
+Section~\ref{hist:loss} bound the new integrated debit by
+$\delta/(1+\mathcal D)$ for the allocated class tolerance
+$\delta$. This compares the return with the one immediately
+before widening, including all earlier changes. Charge it once
+at this exit. The recursive estimate uses the resulting child
+return, so summing the per-level bounds along a path suffices.
+All exit floors survive. At the next block the actual weight is
+constant on the new product gaps, which is the only requirement
+on the old partition in the domination argument. The block
+discount still occurs before any such widening.
+
+For $l\le12.264$, the function $l-J(l)$ is increasing. At
+$12.264$ we have $J(l)>q+5$, so the retained count per direction
+is $\soft(1+N^l U_l)\le\soft(N^{8.265})$. The rounding of
+distances costs a constant factor. At a read only completed
+siblings on the open path and polylogarithmic block data are
+needed. A bounded number of frame levels multiplies this count
+by a constant. Store distinct representatives for queries,
+keeping occurrence lists separately for rebuilding. Sorting
+and joining by occurrence index takes a constant number of
+passes per level. Each original occurrence is processed at
+most once per level and packing costs $\soft(N^4)$ per field.
+With $\soft(N^2)$ fields per update the amortized rebuilding
+charge is $\soft(N^6)$. Applying Lemma~\ref{tape:raw} gives
+$3+8.265/2=7.1325$.
+\end{proof}
+
+Keeping the original estimate for surviving classes, the revised
+archive estimate fits seventeen rows. The exceptions are
+\texttt{c7}, S7 and S5. Both estimates concern the specified
+polylogarithmic number of requests per direction. Additional
+queries obtained by pulling pooled bins back through different
+pivots require their own count or a separate batching argument.
+
+\subsection{Other access requirements}
+The selected projector column of Section~\ref{app:labels} is
+read after the violated constraint has been chosen. A scan of
+the whole dense projector at each such choice gives
+$N\cdot O(N^3)\cdot O(N^2)=O(N^6)$ per price. That accounting
+also exceeds the S5 budget. In Section~\ref{cost:winner} a
+shortest-path computation changes the heaps used by the next
+insertion. Sorting the eventual list of requests would assume
+that the later choices were known in advance. The alignment
+routine likewise uses data-dependent graph accesses. The
+preceding simulations do not cover these operations.
+
+Thus the tape version would require further bounds for the
+archive, adaptive label computation and search data structures.
+The indexed theorem does not give the same exponent on sequential
+tapes. For a general LP bound in the latter model, the directly
+applicable result here remains Theorem 2.2 of \cite{hm}.

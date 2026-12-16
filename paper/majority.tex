@@ -1,4 +1,4 @@
-\section{From integrated losses to a signature}\label{sec:majority}
+\label{sec:majority}
 There are three different indices in the correctness analysis.
 The schedule index describes a depth range within a trial. An epoch
 is a period during which the encoding of the input remains fixed.
@@ -33,7 +33,7 @@ then the root contribution is at most
 \]
 This follows by applying (1) from the last stage to the first.
 The same conclusion holds if only the composed bound is available.
-This distinction matters because the price in Appendix E compares
+This distinction matters because the price in Section~\ref{price} compares
 a product across stages and need not pass the comparison on each
 individual stage. The constants may depend on the fixed schedule.
 For any fixed power of $\log N$ multiplying this expression, the
@@ -56,10 +56,10 @@ This follows by taking the inverse power of the lower bound on the
 event. Outside the event the right side is nonnegative. For multiple
 stages use the initial mass only once and multiply the remaining
 factors. If the public words are fixed under integration and
-the conditional measures satisfy Appendix C, backwards integration
+the conditional measures satisfy Appendix~\ref{moment}, backwards integration
 replaces the products of edge weights by $S_i(w_i)$, uniformly in
 the incoming state. The same argument works with a fixed continuation
-bound at the end of each stage. With the branch factors in Appendix E
+bound at the end of each stage. With the branch factors in Section~\ref{price}
 this gives the early-stage contribution there.
 
 \input{paper/leaf.tex}
@@ -113,7 +113,7 @@ gives \eqref{eq:lower}. This argument requires a floor for every
 completed trial, including those casting a correct vote.
 
 \subsection{Trial count and interruptions}
-For the ratio proxies of Appendix~\ref{app:labels} use
+For the ratio proxies of Section~\ref{app:labels} use
 $D_*=C_D(N+1)^2\lceil\log_2(N+2)\rceil$ with a sufficiently
 large fixed integer $C_D$.
 Suppose $J\le D_*+1$, $V=O(D_*)$, $U=O(\mathfrak b+\log(2N))$,

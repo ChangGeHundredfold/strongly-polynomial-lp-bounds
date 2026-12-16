@@ -1,11 +1,10 @@
-\section{History transfer and repeated updates}
 \label{sec:history}
-This section works in the indexed model of Section 1. We give
+This section works in the indexed model of Section~\ref{s2}. We give
 an alternative deterministic selection procedure for shared records.
 It uses short indices into incidence lists. The cost analysis does
 not extend automatically to sequential tapes.
 
-\subsection{A block of adaptive updates}
+\subsection{A block of adaptive updates}\label{hist:block}
 Let $w_e$ be the nonnegative entering weights of a finite family
 of experts, $W=\sum_e w_e>0$. Suppose $w_e\le W\psi_e$ and
 $\sum_e\psi_e\le\Gamma$ for $\Gamma\ge1$. In step $j$ use a
@@ -24,7 +23,7 @@ This includes $s=1$. The proof also holds for a nonnegative mixture
 of expert families with the same bounds, by summation after performing
 the adaptive updates within each family.
 
-\subsection{Shared records by deterministic covering}
+\subsection{Shared records by deterministic covering}\label{hist:cover}
 A record identifier can have one endpoint in each of many directions.
 Split repeated occurrences in a direction into distinct copies of
 the identifier. For each original identifier use the maximum required
@@ -64,7 +63,7 @@ The upper side uses the cut above $z$. If the two types are sorted
 separately the total is less than $4k$ per direction. This reasoning
 uses strict cuts even at repeated values.
 
-\subsection{Loss in the logarithmic score}
+\subsection{Loss in the logarithmic score}\label{hist:loss}
 Suppose widening can only decrease a positive elementary return,
 and whenever it changes, its ratio to the old return is at least
 $\Lambda^{-1}$, $\Lambda\ge1$. A product loses at most the sum
@@ -88,7 +87,7 @@ $b/(1+\lceil\log_2 T\rceil)$. Charging each trial its equal share
 and summing along its merge path gives the same budget. No unfinished
 trial need change a committed batch.
 
-\subsection{Retention length}
+\subsection{Retention length}\label{hist:retention}
 Suppose a class born in a stage of arity $q$ has ancestor mass cap
 $U\le\soft(N^{q+1-J(l)})$ at a distance of $N^l$ probes, where
 $J(l)$ integrates the piecewise constant decay slopes backwards

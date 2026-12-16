@@ -1,11 +1,10 @@
-\clearpage
-\section{Changing the encoding at a rejected request}\label{app:carry}
+\subsection{Changing the encoding at a rejected request}\label{app:carry}
 We apply the proof of Carrying progress to the next stage of
 \cite{hm}, \texttt{lp\_search.tex}, to a sequence of multi-event
 probes. Here an epoch is a stage in that lemma. A change of depth
 range inside a trial never changes the encoding.
 
-\subsection{What has to persist}
+\subsubsection{What has to persist}
 Use the full Cartesian expert set in Definitions
 \texttt{ex:descriptor} and \texttt{ex:true} of \cite{hm}.
 For actual arity $q\in\{4,5,6\}$ there are $\binom{q+1}2\le21$
@@ -108,7 +107,7 @@ give the assertion. Restricting the expert pool to additive guesses
 would invalidate this product argument.
 \end{proof}
 
-\subsection{Application to the majority test}
+\subsubsection{Application to the majority test}
 Suppose a measure on supported retained descriptors is fixed by
 $S$ and the schedule alone and has bounded total mass. Assume the
 within-trial integrated score against this measure is at least $c$
@@ -147,5 +146,5 @@ summands over a common denominator. Thus a polynomial number of
 polynomial-height recorded factors, discounts and exits gives
 polynomial height, also after replay from the stored events.
 Replaying replaces the old expression. It never multiplies the old
-return by its own replay. Appendix~\ref{app:events} bounds the
+return by its own replay. Section~\ref{app:events} bounds the
 heights of the factors produced by the adaptive learner.

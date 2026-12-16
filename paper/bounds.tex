@@ -1,295 +1,56 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[margin=25mm]{geometry}
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{microtype,float,xurl}
 \usepackage{amsmath,amssymb,booktabs,xcolor}
-\usepackage[colorlinks,urlcolor=teal]{hyperref}
+\usepackage[hidelinks]{hyperref}
 \definecolor{ink}{HTML}{134960}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{2pt}
 \newcommand{\head}[1]{\par\medskip{\large\bfseries\color{ink}#1}\par}
 \newcommand{\soft}{\widetilde O}
 \usepackage{amsthm}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \hypersetup{pdftitle={Arithmetic Bounds for Linear Programming via Complementary Transfer Operators},pdfauthor={Shuyan Ge and Rujun Jiang},linkcolor=ink,citecolor=ink}
-\setcounter{tocdepth}{1}
+\newtheorem{proposition}[theorem]{Proposition}
 \begin{document}
-{\small\color{ink} WORKING PAPER \hfill 16 DECEMBER 2026}
-\begin{center}
-{\LARGE\bfseries Arithmetic Bounds for Linear Programming\\[5pt] via Complementary Transfer Operators\par}
-\medskip
-{\large Shuyan Ge \qquad Rujun Jiang}
-\end{center}
-\begin{abstract}
-We analyze a deterministic trial schedule for linear programming.
-Pairing a binary record with its complement gives a uniform product
-bound from two finite matrix inequalities per memory length.
-We prove the product bound and derive the schedule exponent
-$28.70257390$ by solving a scalar growth inequality. The calculation
-allows the full fallback cost on every input. For each scheduled
-row we derive an integrated gain bound from its ordered sign
-law and verify its local inequalities with rational arithmetic.
-We derive adaptive label and history bounds and transport the
-terminal errors through all twenty stages. We propose a proof
-of the resulting general LP bound in the indexed arithmetic
-model. The manuscript is a working draft under review.
-\end{abstract}
-{\small\setlength{\parskip}{0pt}
-\makeatletter\renewcommand*\l@section{\@dottedtocline{1}{0pt}{2.1em}}\makeatother
-\tableofcontents}
+\title{Arithmetic Bounds for Linear Programming\\via Complementary Transfer Operators\thanks{Working paper, December 16, 2026. Source and exact verification programs are available at \url{https://github.com/ChangGeHundredfold/strongly-polynomial-lp-bounds}.}}
+\author{Shuyan Ge \and Rujun Jiang}
+\date{}
+\maketitle
+\input{paper/abstract.tex}
 \clearpage
-\section{Introduction}
-Consider $\max\{c^\top x:Ax\le b\}$ with $m\ge1$ explicit real inequalities
-and $n\ge1$ free variables. Write $M=m+1$. We study the cost of exact
-certificates for this problem. Hajiaghayi and Mittal \cite{hm} give
-explicit exponents for a framework based on maximum-norm contractions.
-Our question is how much growth a fixed sequence of stages can guarantee
-within an arithmetic budget. The difficulty is that two complementary
-records can achieve their largest values in different states.
-
-We retain both state indices in a positive matrix. Section 2 proves
-a bound for all record lengths from finite tests. Section 3 converts
-the resulting rate data into a schedule. Section 4 accounts for the
-cost of shorter runs. Section 5 assembles the LP argument, using
-the simultaneous pricing tests in Appendix~\ref{app:rounds}.
-
-The proposed operation bound for general linear programming is
-\[
- \boxed{\soft\!\left(nM^{1.373}+M^{28.70257390}\right).}
-\]
-The first term accounts for reducing a wide input to size parameter $N=O(M)$.
-Direct outer products give the alternative front-end cost $O(nM^2)$.
-The model charges exact scalar operations, comparisons, data movement and
-control, with short-address access in the reduced problem. The estimate
-concerns operation counts. Sections 6 and 11 and Appendices A, B,
-F--H and L--M discuss intermediate heights for rational inputs.
-
-
-\subsection{Relation to earlier work}
-The LP bound reported in Version 2 of \cite{hm} is
-$O(M^{33.15}+(m+n+2)^9)$. We retain the skew construction and
-comparison polytope. We change the choice of comparison center,
-the distribution of mass along long runs of identical decisions
-and the way complementary histories are combined. The resulting
-finite optimization problem has twenty stages. The first thirteen
-use the two memory lengths analyzed here.
-
-A price is a proposed vector of thresholds for comparing signed
-demands. A trial generates such proposals recursively, then uses
-a common comparison rule on each path. For the proof, an auxiliary
-rank law redistributes mass over coordinates of a fixed hypothesis.
-The executed quotes must be independent of these analysis variables.
-Section~\ref{sec:majority} explains why this order of choices matters.
-
-A fixed-tape realization of the modified archive operations would
-require an additional access-cost argument. Throughout,
-$\soft$ suppresses polylogarithmic factors in the dimensions.
-
-\smallskip
-{\small\href{https://github.com/ChangGeHundredfold/strongly-polynomial-lp-bounds}{Reproduction files and source code}
-\hfill AI-assisted draft for author review}
-\newpage
-\section{A certificate for complementary records}
-Fix a memory length $L$ and let $q=79$. The supplied nonnegative
-arrays $D,M',H$ have size $q\times q$. They encode low-transition
-weights, mass caps and high-transition discounts, respectively.
-For $v\ge0$ define
-\[
- (T_0v)_i=\sum_j D_{ij}v_j,\qquad
- (T_1v)_i=\max_{\substack{0\le p_j\le M'_{ij}\\\sum_j p_j\le1}}
-                 \sum_j p_j H_{ij}v_j .
-\]
-Both maps preserve order and are positively homogeneous. To compute a
-row of $T_1$, sort $H_{ij}v_j$ in decreasing order and allocate mass up
-to each cap until the budget is exhausted. Indeed, moving mass from a
-smaller coefficient to a larger unsaturated one cannot decrease the
-objective. This also explains why the discount enters the sorting key.
-
-Let $L_a$ apply $T_a$ to every column and $R_a$ apply it to every
-row, viewing the row as a column for the operation. Define
-\[
- F_a(Y)=\min\{L_a R_{1-a}Y,\ R_{1-a}L_aY\}
-\]
-entrywise. For a word $w=w_1\cdots w_k$ set
-$v(w)=T_{w_1}\cdots T_{w_k}{\bf1}$ and $S(w)=\|v(w)\|_\infty$.
-Write $\bar w$ for its bitwise complement.
-
-\textbf{Theorem 1.} Suppose $X_0=X>0$ entrywise, $X_1=X^\top$
-and $F_0(X_b)\le C X_0$ for $b=0,1$ with $C>0$. Then every word satisfies
-\[
- S(w)S(\bar w)\le \frac{\max_{ij}X_{ij}}{\min_{ij}X_{ij}} C^{|w|}.
-\]
-\textit{Proof.} Transposition gives $F_1(X_b)\le C X_1$ for both
-values of $b$. For nonnegative $x,y$, positive homogeneity shows that
-both orders on $xy^\top$ give $(T_ax)(T_{1-a}y)^\top$.
-Thus $Y(w)=v(w)v(\bar w)^\top$ satisfies $Y(aw)=F_a(Y(w))$.
-For the empty word, the all-ones matrix is bounded by either
-$X_b/\min_{ij}X_{ij}$. Prepending one bit at a time and using
-monotonicity gives $Y(w)\le C^{|w|} X_{w_1}/\min_{ij}X_{ij}$ for
-nonempty words. Taking the largest entry proves the claim. \hfill$\square$
-
-The numerical test uses two positive $79\times79$ integer matrices.
-For each memory length it evaluates both transfer orders on the matrix
-and its transpose, takes the entrywise smaller result in each orientation,
-then bounds the largest normalized ratio. Rounding upward to twelve
-decimal places gives the following inputs to the rate calculation.
-\begin{center}
-\begin{tabular}{lrr}
-\toprule
-Memory length & 20 & 21\\ \midrule
-Transfer bound & 0.050738052515 & 0.050762163655\\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\newpage
-\section{From transfer bounds to a schedule}
-The checker computes the two maxima in Theorem 1 using integer
-arithmetic with a common denominator $10^{42}$ before dividing by
-the witness entries. It also checks $\max X/\min X<10$. Each stage
-selects a memory length and uses its bound $C_L$ in a rate calculation.
-
-For clarity, let $r$ be the scale ratio, $\rho$ the retained fraction,
-$u$ the minimum payment factor and $B,Z,\beta$ the positive normalization
-parameters in the supplied stage data. With $z=8000$, the early-stage
-rate is a downward approximation to
-\[
- \frac{\tfrac12\log(uB/Z^2)+
-  \big(\tfrac12\log(1/C_L)-\log(r\rho/\beta^7)\big)/z}{\log r}.
-\]
-The calculation uses lower bounds for positive log contributions
-and upper bounds for the subtracted term and positive denominator.
-Appendix D lists all twenty rates. We take these rates as
-inputs to the following budget problem. Their validity as estimates
-for LP trajectories is a separate hypothesis.
-
-\textbf{Proposition 2.} For the supplied rates and prices the schedule
-with exponent $28.70257390$ passes the strict growth test, and the
-preceding multiple of $10^{-8}$ fails it.
-
-\textit{Proof.} The fallback schedule allocates $\soft(N^4)$ root trials. Index its stages
-by $i=1,\ldots,s$, with pricing exponents $P_i$ and certified growth rates
-$V_i$. Put $\nu=10^{-7}$, $X_0=0$ and $X_i=t-4-P_i-2\nu$.
-For increasing widths, the required growth test is
-\[
- G(t)=\sum_{i=1}^{s}(X_i-X_{i-1})V_i
- =(t-4-P_1-2\nu)V_1+\sum_{i=2}^{s}(P_{i-1}-P_i)V_i>1.
-\]
-Solving $G(t)=1$ gives $t_*\simeq28.702573892557626$. Rounding
-$t_*+10^{-18}$ upward to eight decimals gives $t=28.70257390$.
-The resulting margin $G(t)-1$ is about $3.88\cdot10^{-10}$.
-The checker uses rational comparisons for the sign of this margin.
-
-
-Since $V_1>0$, every $t\le t_*$ fails the strict test. In particular
-$28.70257389<t_*$. The schedule checker also verifies $X_i>X_{i-1}$
-for every stage. \hfill$\square$
-
-This conclusion concerns the specified rates, reserve and decimal
-grid. It gives no lower bound for other LP algorithms.
-\newpage
-\section{What changes with fewer trials?}
-Fix the same schedule and write $C=t-4=24.70257390$. If the number of
-root trials is $\widetilde\Theta(N^p)$, the tree costs $\soft(N^{C+p})$.
-To see which other terms compete, put $X=C-5-2\nu$, $d=12.264$ and
-$\mu=8.265$. The table gives upper exponents in the short-address model.
-\begin{center}
-\begin{tabular}{lrr}
-\toprule
-Operation & Exponent & At $p=2$\\ \midrule
-Tree execution & $C+p$ & 26.70257390\\
-Setup & $26$ & 26\\
-Archive remapping & $X+p+5$ & 26.70257370\\
-Archive merging & $X+p+4$ & 25.70257370\\
-Initial transfer & $p+\mu+12$ & 22.265\\
-Source reevaluation & $p+\mu+8$ & 18.265\\
-Static dyadic trees & $2p+\mu+6$ & 18.265\\
-Prediction and quantiles & $p+d+12$ & 26.264\\
-Batch completion & $p+d+6$ & 20.264\\
-LP overhead & $9$ & 9\\ \bottomrule
-\end{tabular}
-\end{center}
-Each difference from the tree exponent is affine in $p$. Checking $p=2$
-and $p=4$ therefore suffices on $[2,4]$. The remapping term is closest,
-with slack $2\nu$. A cost below degree 27 requires $p<2.29742610$.
-
-\head{Why the fallback still matters}
-For a short run, check an optimal primal--dual pair, a Farkas certificate,
-or a feasible point and improving ray against the original data. Restart
-the fallback from scratch if verification fails. With $p=2$ the combined
-estimate, writing $I$ for the restart indicator, is
-\[
- \soft\!\left(nM^{1.373}+N^{26.70257390}+I N^{28.70257390}\right).
-\]
-A separate short-tree design costs $\soft(N^{24}+N^2T(N^{10}T+N^6))
-=\soft(N^{26})$ for $T=N^7$. Neither design guarantees acceptance on
-every input. For the reduced trial schedule the unresolved step is to
-bound the cumulative prediction loss on uncovered bits tightly enough
-to preserve a correct majority for every output position.
-
-
-\newpage
-\section{Application to general linear programming}\label{sec:application}
-\textbf{Dimension reduction.} Stack $c^\top$ below $A$ to form $B_0$.
-Compute the Gram matrix $B_0B_0^\top$ and optimize over its image
-as in Appendix A. This preserves all three certificate types with
-at most $m+1$ reduced variables, even at deficient rank.
-Appendix B replaces the repeated slack optimizations in \cite{hm}
-by a single rounded ellipsoid run per stage. This bounds the original
-preparation work independently of the new pricing operations.
-
-\textbf{Algorithm.} Use Theorem~\ref{th:labels} and the
-grid posting rule of Section~\ref{sec:calibration}. Implement
-the ordinary and boundary calls in Appendix~\ref{app:joins}
-with the updates in Section 7 and Appendix~\ref{app:last}.
-Use the order in Appendix~\ref{app:events}, full bins for $k\ge6$
-and deterministic compact witnesses for S5. Restart interrupted
-trials and take the coordinatewise majority of the scalar sign
-votes from completed trials.
-
-\textbf{Theorem 3 (proposed general LP bound).}
-For $m,n\ge1$ and $M=m+1$, the algorithm obtains an exact LP
-certificate, including infeasibility or unboundedness, in
-$\soft(nM^{1.373}+M^{28.70257390})$ deterministic indexed scalar
-operations. Rational intermediates have polynomial bit length on
-rational inputs.
-
-\textit{Proof.} Theorem~\ref{th:labels} supplies consistent integer
-demands. Start each block from its product of old gap measures.
-Lemma~\ref{lem:events} constructs the tables from past cuts.
-Lemma~\ref{lem:round} gives the tests for Theorem~\ref{thm:attempt}
-on those tables. Thus each new event has the asserted mean and
-registered cuts, inductively by the replay rule of Appendix L.
-Theorem~\ref{thm:calibrated}
-then supplies the ordinary local integral on the nominal draws.
-Theorem~\ref{th:blocks} bounds the record losses and
-Lemma~\ref{lem:carry} permits changing demands between epochs.
-Appendix~\ref{app:joins} supplies the ideal root gap.
-Theorem~\ref{th:composition} and Proposition 2 make the integrated
-error vanish. Apply Lemma~\ref{lem:majority} with the remaining
-fixed gap and the trial count of Section 8. For the finitely many
-smaller reduced dimensions one may enumerate independent column
-supports in the standard-form feasibility tests of Section 6.
-Theorem~\ref{thm:lift} and the three decisions in Section~\ref{sec:recover}
-recover an exact certificate. Including retries, each row costs
-$\soft(N^{4+X_i+k})$ by Appendix N. The setup and history
-costs of Appendices F--H and L are smaller. Appendix M bounds
-heights across calls. Lift the output and add the front-end
-cost. No success estimate for shorter runs enters. \hfill$\square$
-
-\textbf{Reproduction.} Run \texttt{certificates/round87\_pricing/ledger87.py}
-with Python 3.12 and assertions enabled. The included output records
-the finite tests. The indexed archive lookups still require a separate
-analysis for a fixed-tape simulation.
-\clearpage\input{paper/recovery.tex}
-\clearpage\input{paper/transition.tex}
-\clearpage\input{paper/majority.tex}
-\clearpage\input{paper/adaptive.tex}
+\section{Introduction}\label{s1}
+\input{paper/intro.tex}
+\section{Main results and computational model}\label{s2}
+\input{paper/model.tex}
+\section{Our approach and techniques}\label{s3}
+\input{paper/techniques.tex}
+\section{Related work}\label{s4}
+\input{paper/literature.tex}
+\section{The common price problem}\label{s5}
+\input{paper/common.tex}
+\section{Experts and adaptive feedback}\label{s6}
+\input{paper/adaptive.tex}
 \input{paper/witness.tex}
 \input{paper/feedback.tex}
+\section{Progress of the recursive search}\label{s7}
+\input{paper/transition.tex}
+\input{paper/ranks.tex}
+\input{paper/joins.tex}
+\input{paper/ordinary.tex}
+\section{Signed rank weights and calibrated gains}\label{s8}
+\input{paper/arities.tex}
+\input{paper/coupling.tex}
+\input{paper/calibration.tex}
+\input{paper/signbound.tex}
+\input{paper/markloss.tex}
+\section{Accelerated pricing}\label{s9}
 \input{paper/exchange.tex}
 \input{paper/trajectory.tex}
 \input{paper/descent.tex}
-\input{paper/coupling.tex}
 \input{paper/alignment.tex}
 \input{paper/jumps.tex}
 \input{paper/amortized.tex}
@@ -297,42 +58,44 @@ analysis for a fixed-tape simulation.
 \input{paper/fill.tex}
 \input{paper/compact.tex}
 \input{paper/smallpricing.tex}
-\input{paper/calibration.tex}
-\input{paper/signbound.tex}
-\input{paper/markloss.tex}
-\clearpage\input{paper/transfer.tex}
+\input{paper/terminal.tex}
+\section{Maintaining price histories}\label{s10}
+\input{paper/transfer.tex}
 \input{paper/marked.tex}
 \input{paper/caps.tex}
-\clearpage\input{paper/implementation.tex}
+\input{paper/implementation.tex}
 \input{paper/registration.tex}
-\input{paper/terminal.tex}
-\clearpage\input{paper/verification.tex}
-\appendix
-\input{paper/proofs.tex}
-\input{paper/price.tex}
-\input{paper/labels.tex}
-\input{paper/lattice.tex}
 \input{paper/carry.tex}
 \input{paper/expenses.tex}
 \input{paper/suffix.tex}
-\input{paper/joins.tex}
-\input{paper/ordinary.tex}
-\input{paper/suffix_rates.tex}
 \input{paper/blocks.tex}
 \input{paper/events.tex}
 \input{paper/rounds.tex}
+\section{Complementary transfer operators}\label{s11}
+\input{paper/product.tex}
+\input{paper/schedule.tex}
+\input{paper/price.tex}
+\input{paper/suffix_rates.tex}
+\section{Efficient label computation}\label{s12}
+\input{paper/labels.tex}
+\input{paper/lattice.tex}
+\section{Signature searches and exact LP recovery}\label{s13}\label{sec:recover}
+\input{paper/reduction.tex}
+\input{paper/recovery.tex}
+\section{Proof of the main theorem}\label{s14}
+\input{paper/majority.tex}
+\input{paper/conclusion.tex}
+\section{Computational verification}\label{s15}
+\input{paper/verification.tex}
 \section*{Disclosure of AI assistance}
-The authors' project notes and numerical scripts were used to
-prepare this draft with AI assistance. The mathematical arguments
-and their implementation remain subject to author review.
-
-\begin{thebibliography}{9}
-\bibitem{gt} A. J. Goldman and A. W. Tucker.
-Theory of linear programming. In H. W. Kuhn and A. W. Tucker, eds.,
-\emph{Linear Inequalities and Related Systems}, Annals of Mathematics
-Studies 38, Princeton University Press, 1956, pp. 53--97.
-\bibitem{hm} M. Hajiaghayi and D. Mittal.
-\href{https://github.com/TlatoaniHJ/linear-programming-bounds/tree/73884e7a15c983e6c65dac9df0dd232d86292212}{Explicit Polynomial Bounds for Linear Programming and Maximum-Norm Fixed Points}.
-Version 2, 2026. \href{https://hexagonmath.org/2612.00833v2}{Hexagon 2612.00833}.
-\end{thebibliography}
+AI tools assisted with writing, proof development and numerical verification.
+The proposed proof remains subject to author review.
+\input{paper/references.tex}
+\appendix
+\input{paper/center.tex}
+\input{paper/moment.tex}
+\input{paper/fees.tex}
+\input{paper/proofs.tex}
+\input{paper/shorter.tex}
+\input{paper/tapes.tex}
 \end{document}

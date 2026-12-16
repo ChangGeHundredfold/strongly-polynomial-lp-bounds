@@ -1,0 +1,50 @@
+A bound on the number of arithmetic operations for linear programming
+must account for two different kinds of dependence on the input.
+The dimensions determine the size of the systems that the algorithm
+solves. The numerical values can affect how long a search continues.
+A strongly polynomial algorithm separates these two effects. Its
+operation count is polynomial in the dimensions, and its intermediate
+rationals have polynomial encoding length on rational inputs.
+
+The price search developed in \cite{openai2026,hm} gives a useful
+way to study this separation. Each query assigns signs to coordinates.
+The signs need only satisfy a consistency condition at maximizing
+coordinates of a hidden demand vector. Many demand vectors can fit
+the same sequence of answers. The analysis must compare the progress
+earned by a correct hypothesis with the total weight available to
+all hypotheses, even if a later query changes the numerical encoding.
+
+We ask how to choose the depth and cost of this recursion when
+the search has indexed access to stored scalars. Two costs compete.
+Larger auxiliary tuples improve the available progress estimates but
+increase the work at one probe. Cheaper probes permit a wider tree
+near its leaves, where even a single additional power of the dimension
+can dominate the running time. Our choice uses auxiliary sizes from
+24 down to 5 and at most six actual draws.
+
+The main difficulty in converting progress into a depth bound is
+that a price favorable to one sign can be unfavorable to the other.
+For example, suppose two states give bounds $(10,1)$ for one sign
+and $(1,10)$ for the other. A calculation that identifies the two
+states sees a largest product of ten. Independently maximizing the
+two factors gives a hundred. A valid calculation must specify which
+pairs of states are allowed and how the two histories are related.
+We retain both indices and exploit the fact that the underlying
+binary decisions are complementary.
+
+\paragraph{Scope.}
+Hajiaghayi and Mittal \cite{hm} obtain an explicit bound in a
+sequential model. Our operation count permits an addressed read or
+write, with the control cost of the address included.
+Appendix~\ref{tapes} gives a quantitative comparison. The numerical
+exponents alone do not give an ordering of the two algorithms on one
+machine model.
+
+\paragraph{Organization.}
+We state the result and describe the main arguments in
+Sections~\ref{s2}--\ref{s4}. Sections~\ref{s5}--\ref{s8} formulate
+the price problem and the progress inequalities.
+Sections~\ref{s9}--\ref{s10} implement the updates.
+Section~\ref{s11} derives the growth rates. Sections~\ref{s12}--\ref{s14}
+supply the labels, recover the LP outputs and assemble the proof.
+Section~\ref{s15} describes the finite checks.

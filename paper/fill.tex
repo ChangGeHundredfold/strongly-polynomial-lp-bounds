@@ -1,6 +1,6 @@
-\subsection{Computing the filled scores within budget}\label{sec:fastfill}
+\subsection{Computing the filled scores within budget}\label{part:fill}\label{sec:fastfill}
 Set $D_*=2A+8$, $E=A/P$, $C=2UJ_k(D_*+2E)+2UE$ as in
-Section 9.6 and $C_1=KD_*+2UE$. Take $\lambda>0$ with
+Section~\ref{part:exchange} and $C_1=KD_*+2UE$. Take $\lambda>0$ with
 \[
  KD_*\lambda\le\theta/64,\qquad kC_u\lambda\le\beta_{\rm a}/16.
 \]
@@ -56,7 +56,7 @@ Set $H^+=C$ on exceptions and $H^+=H$ elsewhere. At an energy
 crossing its learner mean is at most
 $-\theta/2+KD_*\lambda+J_k\rho(C+C_1)$.
 For true draws with a difference in an original last bin,
-the $2C$ fee of Section 9.6 still covers any loss since
+the $2C$ fee of Section~\ref{part:exchange} still covers any loss since
 $|H^+|\le C$. Otherwise representative and truth are outside
 the hulls by common bin membership. This uses the adjacent
 exchange proof on the true law. No positivity of a truncated
@@ -107,7 +107,7 @@ times the scaled integer coefficient as a matrix indexed by
 left label and time, and the right indicator as a matrix indexed
 by time and right label. Their product gives all sums. For $m$
 left labels, $n$ right labels and $T$ times, use the packed
-formula of Section 11 with exponents $i,mj$ and offset $TU_0^2$
+formula of Section~\ref{cost:winner} with exponents $i,mj$ and offset $TU_0^2$
 for integer entry bound $U_0$. Input packing, multiplication
 and decoding cost $\soft(mT+nT+mn)$ since each digit has
 polylogarithmic length. The packed scalar itself has polynomial
@@ -125,7 +125,7 @@ only one full scan by Section~\ref{sec:totalfield}.
 
 \begin{theorem}\label{thm:fast}
 For fixed $7\le k\le24$, under the same-sign, common-bin,
-grid and weight conditions of Sections 9.6--9.10, the auxiliary
+grid and weight conditions of Section~\ref{part:exchange} through Section~\ref{part:alignment}, the auxiliary
 signed search on any correlated table of $\soft(N^k)$ rows
 implements the feedback alternatives of Section~\ref{sec:slow}
 in $\soft(N^k)$ indexed scalar operations per auxiliary round.
@@ -138,14 +138,14 @@ $\soft(N^{k-2})$ rows is evaluated $\soft(N^2)$ times.
 There are $\soft(N)$ steps, each costing
 $\soft(N^{k-2}+N^6)$ for radii, alignment and jump tests.
 The resulting exponent $\max(k-1,7)$ fits even at $k=7$.
-Section 9.7 applies to the selected law. At a crossing the filled
+Section~\ref{part:trajectory} applies to the selected law. At a crossing the filled
 mean and the true exchange comparison give \eqref{eq:fill}
 with the specified fee precision. Otherwise the terminal gradient
 error gives the rejection test, and acceptance is checked against
 the full table. Rebuilding the selected law leaves the original
-menu and the comparator of Section 9.5 fixed. For six true draws
+menu and the comparator of Section~\ref{part:feedback} fixed. For six true draws
 and one pivot, $\soft(N^7)$ initial records with the grouping
-property of Section 11 give $\soft(N^6)$ keys per ascent step,
+property of Section~\ref{cost:defer} give $\soft(N^6)$ keys per ascent step,
 so the $O(N)$ steps also fit. With the stated polylogarithmic
 precision and fixed row constants the correction and witness
 counts add only polylogarithms.

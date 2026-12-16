@@ -1,7 +1,7 @@
-\subsection{Counting actual steps of the signed search}\label{sec:jumps}
+\subsection{Counting actual steps of the signed search}\label{part:jumps}\label{sec:jumps}
 Fix the search law $\widehat P$ for the entire trajectory.
 Include its comparison walls, the original bin endpoints and
-the additional protection points specified below. In Section 9.7
+the additional protection points specified below. In Section~\ref{part:trajectory}
 use
 \[
  S_0=dl^{12},\quad \gamma=l^{-8},\quad \xi_0=1/(dl^8),
@@ -16,7 +16,7 @@ share the same activity test.
 
 Start with an ordinary step and force one after any jump if still
 running. Otherwise choose the radius and delete walls once as in
-Section 9.7. If the preceding ordinary direction $D$ satisfies
+Section~\ref{part:trajectory}. If the preceding ordinary direction $D$ satisfies
 $|\Delta D|>\gamma$ on a currently active axis, perform an ordinary
 step. Otherwise test a jump using only surviving observations.
 For width $t=h2^{-a}$ start at $a=J+6$ and end at the larger of
@@ -40,13 +40,13 @@ and repeated squaring for the dyadic powers.
 
 \paragraph{Energy at a jump.}
 Couple perturbations by identical grid labels. Deleted comparisons
-stay strict by Section 9.7. On each good observation, conditioning
+stay strict by Section~\ref{part:trajectory}. On each good observation, conditioning
 on the other label leaves at most four grid values per $B$ that
 can reverse the order, including ties. Hence expected inversions
 per game are at most $J_k\xi+4J_k/B\le2\xi_0$.
 Each changes the gradient one-norm by at most $4U$ and its pairing
 with $D$ by at most $2U\gamma$. Since $W\ge I/N$, the jump passes
-the residual test of Section 9.7 provided
+the residual test of Section~\ref{part:trajectory} provided
 \[
  4U\gamma\xi_0+64U^2N\xi_0^2\le\epsilon .
 \]

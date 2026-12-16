@@ -1,5 +1,4 @@
-\clearpage
-\section{Labels for an adaptive transcript}\label{app:labels}
+\label{app:labels}
 We give the label algorithm separately because the per-query bound
 of the Labels lemma in \cite{hm} would exceed the final budget.
 All logarithms in the construction of labels are to base two.
@@ -76,7 +75,7 @@ This precludes reaching $D$.
 
 \paragraph{One common encoding.}
 Use Compressed logarithms of \cite{hm} on the original seeds with
-parameter $D_*$ and Appendix B for the central point. Write
+parameter $D_*$ and Appendix~\ref{center} for the central point. Write
 $V(a)=v^\top a$, $F(a)=\phi^\top a$ for the two evaluations,
 $\mathfrak b=D_*^2\lceil\log_2(2D_*)\rceil^3$,
 $V_*=2^{10\mathfrak b+1}$ and $R=V_*^2$. Interpret $\Theta$
@@ -94,7 +93,7 @@ The choice of $t$ is for a finite transcript and never made by the
 algorithm.
 
 \paragraph{The finite comparison service.}
-Appendix~\ref{app:lattice} treats finite prices
+Section~\ref{app:lattice} treats finite prices
 rounded individually to the nearest $1/h$. For a difference $P$
 of two such finite prices the service either rejects as above or
 certifies a common form with true and encoded values $g,f$.
@@ -187,7 +186,7 @@ magnitude $O(N^3)$. Use $V_*/2$ as the middle unit in Moving an
 integer comparison. The top scale $R$ still dominates every allowed
 multiple of the middle unit. Old paths persist with new evaluations.
 These are precisely the sign, path and distortion requirements of
-that lemma. Its conclusion is used in Appendix~\ref{app:carry}.
+that lemma. Its conclusion is used in Section~\ref{app:carry}.
 
 \paragraph{Cost outside the finite comparisons.}
 The paired minors have degree at most $2N$ by Leading data.
@@ -206,4 +205,4 @@ by index in $O(N)$ scalar accesses. This preserves the original
 trajectory and common denominator. Sampled elimination uses ratios
 of minors, interpolation has polynomial-height coefficients, and
 the bounds include interrupted prefixes. Together with the next
-appendix this proves Theorem~\ref{th:labels}.
+subsection this proves Theorem~\ref{th:labels}.

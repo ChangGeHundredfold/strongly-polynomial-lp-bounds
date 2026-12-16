@@ -1,5 +1,5 @@
-\subsection{Calibration and the protected prefix}\label{sec:calibration}
-We now derive the sign estimates used in Section 9.9. The
+\subsection{Calibration and the protected prefix}\label{part:calibration}\label{sec:calibration}
+We now derive the sign estimates used in Section~\ref{part:coupling}. The
 pointwise statement is for each fixed coupled sign vector, integrated
 over the reference draws. Individual ordered tuples may have
 negative gain. Throughout, $q$ counts true draws and $k$ counts
@@ -51,7 +51,7 @@ For the indexed cost suppose the quote and offset integer parts
 have $\soft(N^4)$ bits, and there are $\soft(N)$ historical
 coordinates used as offsets and $\soft(N^2)$ directions including
 offset choices. Extract integer parts once per coordinate by the
-ladder of Section 11. Computing $\lceil w^\top y-2\vartheta-\kappa\rceil$
+ladder of Section~\ref{cost:reg}. Computing $\lceil w^\top y-2\vartheta-\kappa\rceil$
 then needs only a bounded carry from fractional parts. Clip
 to the allowed range, discarding overflows above it. Shortest
 paths on the resulting graph cost $\soft(N^3)$, so the posting
@@ -63,7 +63,7 @@ other and threshold $t$. If $d_s(Y)>t$, ground cannot weakly beat
 $s$ at the chosen test price, or it would also do so at $Y$.
 Likewise a strict posted ordering of two slots holds at the test
 price. A test-active slot has posted surplus at least $t$.
-Consequently on the failure event of Section 9.9 the protected
+Consequently on the failure event of Section~\ref{part:coupling} the protected
 whole classes occupy an active initial interval in test order.
 On success all test-active slots have positive sign and their
 mass is at least $z_t=\mu\{d_s(Y)>t\}$. Neither inference requires
@@ -117,7 +117,7 @@ The improvement is relative to the completed old-fee lower bound.
 On an all-inactive actual tuple the two actual gains are both zero.
 
 For a transition of rank $w$ let the incoming high set have
-mass $a\le w$. Its multiplier in Section 7 is at most $b$,
+mass $a\le w$. Its multiplier in Section~\ref{s7} is at most $b$,
 including the discount on a long high run. With the mark
 indicating membership in this set, the next mark probability is
 at most $ba\le bw\le bW_j^{\rm band}\le\bar p_j$, where

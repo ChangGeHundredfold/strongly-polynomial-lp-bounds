@@ -1,0 +1,53 @@
+\subsection{A certificate for complementary records}
+Fix a memory length $L$ and let $q=79$. The supplied nonnegative
+arrays $D,M',H$ have size $q\times q$. They encode low-transition
+weights, mass caps and high-transition discounts, respectively.
+For $v\ge0$ define
+\[
+ (T_0v)_i=\sum_j D_{ij}v_j,\qquad
+ (T_1v)_i=\max_{\substack{0\le p_j\le M'_{ij}\\\sum_j p_j\le1}}
+                 \sum_j p_j H_{ij}v_j .
+\]
+Both maps preserve order and are positively homogeneous. To compute a
+row of $T_1$, sort $H_{ij}v_j$ in decreasing order and allocate mass up
+to each cap until the budget is exhausted. Indeed, moving mass from a
+smaller coefficient to a larger unsaturated one cannot decrease the
+objective. This also explains why the discount enters the sorting key.
+
+Let $L_a$ apply $T_a$ to every column and $R_a$ apply it to every
+row, viewing the row as a column for the operation. Define
+\[
+ F_a(Y)=\min\{L_a R_{1-a}Y,\ R_{1-a}L_aY\}
+\]
+entrywise. For a word $w=w_1\cdots w_k$ set
+$v(w)=T_{w_1}\cdots T_{w_k}{\bf1}$ and $S(w)=\|v(w)\|_\infty$.
+Write $\bar w$ for its bitwise complement.
+
+\begin{theorem}\label{th:product} Suppose $X_0=X>0$ entrywise, $X_1=X^\top$
+and $F_0(X_b)\le C X_0$ for $b=0,1$ with $C>0$. Then every word satisfies
+\[
+ S(w)S(\bar w)\le \frac{\max_{ij}X_{ij}}{\min_{ij}X_{ij}} C^{|w|}.
+\]
+\end{theorem}
+\begin{proof} Transposition gives $F_1(X_b)\le C X_1$ for both
+values of $b$. For nonnegative $x,y$, positive homogeneity shows that
+both orders on $xy^\top$ give $(T_ax)(T_{1-a}y)^\top$.
+Thus $Y(w)=v(w)v(\bar w)^\top$ satisfies $Y(aw)=F_a(Y(w))$.
+For the empty word, the all-ones matrix is bounded by either
+$X_b/\min_{ij}X_{ij}$. Prepending one bit at a time and using
+monotonicity gives $Y(w)\le C^{|w|} X_{w_1}/\min_{ij}X_{ij}$ for
+nonempty words. Taking the largest entry proves the claim. \end{proof}
+
+The numerical test uses two positive $79\times79$ integer matrices.
+For each memory length it evaluates both transfer orders on the matrix
+and its transpose, takes the entrywise smaller result in each orientation,
+then bounds the largest normalized ratio. Rounding upward to twelve
+decimal places gives the following inputs to the rate calculation.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Memory length & 20 & 21\\ \midrule
+Transfer bound & 0.050738052515 & 0.050762163655\\
+\bottomrule
+\end{tabular}
+\end{center}

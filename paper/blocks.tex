@@ -1,5 +1,4 @@
-\clearpage
-\section{An indexed implementation of the history blocks}\label{app:blocks}
+\subsection{An indexed implementation of the history blocks}\label{app:blocks}
 The following variant uses the indexed model throughout. Keep all
 raw cuts of the current epoch. Only at the end of an epoch do we
 need fewer cuts for carrying weights to a new encoding. This
@@ -7,8 +6,8 @@ separates the work of answering old cut queries from the work of
 mapping centers. We give the exact event assumptions.
 
 \begin{theorem}\label{th:blocks}
-Use the Cartesian descriptors in Appendix H and the tree in
-Appendix J. Suppose a probe at actual arity $q$ produces
+Use the Cartesian descriptors in Section~\ref{app:carry} and the tree in
+Section~\ref{app:joins}. Suppose a probe at actual arity $q$ produces
 polylogarithmically many updates. For a fixed transcript suppose
 each event is determined on each descriptor by polylogarithmically
 many integer cuts per axis and direction, including all mark keys.
@@ -17,12 +16,12 @@ with $\soft(1)$ cuts per event per direction. Assume a factor lies
 in $[\Lambda^{-1},\Lambda]$ for a common $\Lambda$ with
 $\log\Lambda=\operatorname{polylog}(N)$, and that each update
 has mean at most one on the current virtual weights. Suppose all
-cuts, including the residues used in Section 11, can be generated
+cuts, including the residues used in Section~\ref{cost:reg}, can be generated
 within the stage budget, with a factor on a specified cell
 evaluated in polylogarithmic work once the event data are registered.
 Then the additional history work fits the quartic budget,
 the class and gap hypotheses of Lemma~\ref{lem:carry} hold,
-and the history deficits in Appendix J and at the subsequent
+and the history deficits in Section~\ref{app:joins} and at the subsequent
 trial merges can be made arbitrarily small. This assertion concerns
 the number of operations. It does not include the generation of
 the event data themselves.
@@ -40,7 +39,7 @@ occur in a call block and at most $L_b^2$ in a trial group,
 where $r_{\max}$ includes the fixed frame sizes. A block's old cuts
 are the static prior cuts and all its class cuts completed before
 the block. The old weight is constant on every product of old gaps.
-Give each old axis gap one unit as in Section 11, and take products.
+Give each old axis gap one unit as in Section~\ref{cost:clip}, and take products.
 On a nonempty box of cardinality $b$ this gives each point at
 least $1/b$. Thus the virtual entry measure dominates actual
 weight divided by the class total. Repeated cuts can add mass.
@@ -58,7 +57,7 @@ Products over siblings telescope in time order. Hence the block
 product $P$ has integral at most $\Gamma$ over the virtual entry
 measure, also for a stopped prefix. At a call block's outermost
 exit use $1-s+sP/\Gamma$ with $P$ the product before this exit,
-as in Section 10.1. This preserves the floor $1-s$. For a trial
+as in Section~\ref{hist:block}. This preserves the floor $1-s$. For a trial
 group divide its product by $\Gamma$ outside the trials.
 This proves the class bound even when a probe ends in multiple
 corrections. No stored cut is changed inside a block.
@@ -75,7 +74,7 @@ discounts at any one call is at most
 \]
 This tends to zero for a sufficiently large fixed power of
 $\log(2N)$ as $L_b$. Increase its prefactor to exclude all close
-offsets of Appendix I. Trial group discounts instead use Appendix H.
+offsets of Section~\ref{app:expenses}. Trial group discounts instead use Section~\ref{app:carry}.
 
 Write $l$ for the logarithm to base $N$ of the number of potential
 probes of a given class per trial. The ordinary edge count gives
@@ -88,7 +87,7 @@ for the public absolute cap of that class at the root, where
 $J(l)$ sums the actual preceding widths times their downward
 history slopes. Discard the class at the root when $l>12.264$,
 restarting it with a uniform product prior in each trial.
-By Section 11 the solutions of $J(l)=q+5$ are bounded strictly
+By Section~\ref{cost:agg} the solutions of $J(l)=q+5$ are bounded strictly
 below $12.264$ for all three arities. The slopes are bounded
 away from zero. Thus $U=\soft(N^{-4-\epsilon_0})$ on discarded
 classes for some fixed $\epsilon_0>0$. These classes have call
@@ -98,14 +97,14 @@ is $(8R+1)^{-\binom{q+1}2}$ and its exit weight is polynomial.
 Replacing the return by one therefore costs $o(1)$ in aggregate
 over the logarithmically many classes at a trial root.
 All surviving classes belong to the first eighteen stages and
-have $q=6$, by the widths in Appendix D.
+have $q=6$, by the widths in Appendix~\ref{data}.
 
 \textbf{Only one widening per epoch.}
 In a surviving class all preceding slopes are at least $.897$.
 For $n$ completed trials of the epoch the raw list per direction
 has length $\soft(n N^l)$. If $n=0$ there is no record to widen.
 Otherwise allow an integrated loss $\epsilon n/(1+\mathcal D)$
-per class. Apply Section 10.2 to the endpoint occurrences at
+per class. Apply Section~\ref{hist:cover} to the endpoint occurrences at
 epoch end with
 \[
  k=\left\lfloor \frac{\epsilon n}
@@ -122,8 +121,8 @@ identifier as a pointer. Repeat the charge on each of a descriptor's
 axes even if two axes use the same direction. If one event has
 several changed tests, their count upper bounds the one factor
 loss of at most $\log(\Lambda^2)$. Use a constant lower factor on ambiguous
-tests, as in Appendix H. The widening never raises the weight
-and Section 10.3 gives the claimed loss. Keep everything for
+tests, as in Section~\ref{app:carry}. The widening never raises the weight
+and Section~\ref{hist:loss} gives the claimed loss. Keep everything for
 $k=0$ and skip constant factors. When every list is shorter than
 $k$ one may widen to the two walls. The number of surviving
 endpoints per direction is
@@ -133,14 +132,14 @@ endpoints per direction is
 \]
 For $k=0$ or one the same bound follows from $n=O(C_w(1+\mathcal
 D)U/\epsilon)$. The conservative event value is still determined
-by the resulting cuts, so the product-gap argument in Appendix H
+by the resulting cuts, so the product-gap argument in Section~\ref{app:carry}
 applies to the final exit weight. Widening at the very end changes
 no earlier pricing query. There are no intermediate widening
 debits in this implementation.
 
 \textbf{Mapping and storage.}
 After $O(D_*)$ epochs each direction has at most
-$\soft(N^{10.265})$ centers, since the update of Appendix H takes
+$\soft(N^{10.265})$ centers, since the update of Section~\ref{app:carry} takes
 one image per prior center or retained cut. With $\soft(N^2)$
 directions, $\soft(N^2)$ changes and $\soft(D_*^5)$ operations
 per map evaluation as in \cite{hm}, the total is
@@ -159,7 +158,7 @@ per cut over the epoch. If a trial can be interrupted, postpone
 merging its batches into the committed lists until completion.
 At any query, use the union of the two lists of batches. On
 interruption drop the temporary lists and restore any changed
-state as in Section 8. One unsuccessful trial cannot force a
+state as in Section~\ref{s14}. One unsuccessful trial cannot force a
 scan of all previously committed cuts. Each epoch's final covering
 and sorting is charged to the cuts generated in it. Total raw cut
 work is at most $\soft(N^{4+19.7025737+2})$. These exponents
@@ -206,7 +205,7 @@ of logarithmic depth per event. This proves the replay identity
 even for a partition further refined after an earlier read.
 
 For a fixed position pair, pool the conditional axis samples of
-Section 11 with their exact cell masses, shifting by the relevant
+Section~\ref{cost:clip} with their exact cell masses, shifting by the relevant
 pivot price before pooling for a ground comparison. The shift
 is fixed per descriptor and preserves the uniform CDF error.
 Any weighted mixture preserves the same error, including at
@@ -229,7 +228,7 @@ a grid offset, its integral and fractional parts for these cuts
 are available from the sample and the registered offset. The
 number of descriptors, cells and samples processed at one probe
 is $\soft(N^{q+1})$. Each count and selection uses the sorted
-batches of Section 11. This proves the asserted additional work
+batches of Section~\ref{cost:agg}. This proves the asserted additional work
 and the pooled CDF hypothesis for the stated cuts.
 \end{proof}
 

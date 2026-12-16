@@ -1,4 +1,4 @@
-\subsection{Loss from marks and integration of the feedback}
+\subsection{Loss from marks and integration of the feedback}\label{part:markloss}
 \label{sec:markloss}
 \paragraph{Six draws.}
 For each sign word $s$ put $h_j(s)=U(X)-\underline L_j(X)$,
@@ -109,7 +109,7 @@ When $p_0=0$ the entire last term is zero.
 Use the fee comparison, quadratic bound and mark loss just
 proved at the protected length truncated to $h_i$. The sign
 law is fixed before integrating the draws. The true score is
-affine on the full slot cube, so Section 9.9 applies even if
+affine on the full slot cube, so Section~\ref{part:coupling} applies even if
 the test index was selected after feedback. On ambiguous records
 the upper gain only raises the numerator. Integrating the prefix
 derivative against the conditional tail of $\zeta$ gives the
@@ -118,7 +118,7 @@ of the posting denominator is at most $M_i\log(1+\eta\varepsilon)
 \le M_i\eta\varepsilon$. It is included in the local expense
 for $r$ probes as $rM_i\eta\varepsilon$ and must be paid once.
 Corrections before a post have nonnegative integrated log gain.
-An exhausted probe gives $3M_i$ by Section 9.5, sufficient since
+An exhausted probe gives $3M_i$ by Section~\ref{part:feedback}, sufficient since
 the maximum restricted control plus $\Delta$ is below three
 and $B_+\le\eta W_*<1$.
 \end{proof}
@@ -126,7 +126,7 @@ and $B_+\le\eta W_*<1$.
 \paragraph{Passage to the finite certificate.}
 On a band $(a,b]$ subdivided into $n$ parts the integral supplies
 $A_C=M_i(S(b)-S(a))/n$ per cell multiplying $1-\overline Q_C$,
-by Section 9.2. The shifts are constant. Replace $L(u)$ by
+by Section~\ref{part:ranks}. The shifts are constant. Replace $L(u)$ by
 $L(\bar p_i)$ for a uniform lower bound, or retain the difference
 as mark credit. For a child cell with right endpoint $v$, put
 $x=b_{ij}v$ and define
@@ -135,7 +135,7 @@ $x=b_{ij}v$ and define
  \lambda=\frac{\rho}{\beta b_{ij}^q}.
 \]
 With the supplied child expense $P_j$ and the interpolated saving
-$H$ of Section 9.9, the endpoint and slope used by the check are
+$H$ of Section~\ref{part:coupling}, the endpoint and slope used by the check are
 \[
  y_C=\lambda[(1-\alpha)\Gamma(x)-P_j+M_jH(x)],
  \qquad l_C=\lambda(1-2\alpha)\Gamma(x).
@@ -146,11 +146,11 @@ $\alpha+(1-2\alpha)Q\ge\alpha$. Since $r\alpha L-H$ is
 nondecreasing, replacing an actual mark probability at most $x$
 by $x$ can only lower that expression. This proves the direction
 of the endpoint substitution, including the slope. At $Q=0$
-take no child payment as in Section 9.2. For the older rows
+take no child payment as in Section~\ref{part:ranks}. For the older rows
 the success check also uses dyadic intervals $[a,b]$ for $z_t$.
 The lower credit at $a$ suffices if it pays
 $\Xi(1-M_+(b))_+$, since the eligible capacity decreases with
-$z_t$. This is Section 9.3 with the extra positive intercept
+$z_t$. This is Section~\ref{part:ranks2} with the extra positive intercept
 credit discarded. The rank estimates establish the local side
-of these tests. Appendices I and J supply the expense and
+of these tests. Section~\ref{app:expenses}, Section~\ref{app:joins} supply the expense and
 transport arguments for deeper histories.

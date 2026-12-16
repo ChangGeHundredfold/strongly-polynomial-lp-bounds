@@ -1,4 +1,4 @@
-\subsection{Feedback of an adaptive attempt}\label{sec:feedback}
+\subsection{Feedback of an adaptive attempt}\label{part:feedback}\label{sec:feedback}
 Here $p$ denotes the current probability law on actual experts,
 including the virtual experts used by the pricing procedure.
 It stays fixed within an attempt. The temporary probability law
@@ -9,7 +9,7 @@ second exit for a failed auxiliary search.
 
 Set $\varepsilon=10^{-8}$, $\tau=\varepsilon/8$, $\chi=16$ and
 $\beta_{\rm a}=\tau/(12\chi)$. The subscript distinguishes this
-tolerance from the transition multiplier in Section 7.
+tolerance from the transition multiplier in Section~\ref{s7}.
 Let $S$ bound the absolute unmarked gain and the one-norm of a
 feedback supergradient. For an ambiguous comparison use the upper
 gain $\theta_e S$, where $1\le\theta_e\le\chi$ is the mark multiplier.
@@ -83,7 +83,7 @@ why pivot offsets are pulled back before pooling.
 
 \paragraph{Ordinary witness exit.}
 Let $U$ bound the absolute auxiliary score and
-$J_k=k(k+1)/2$. In units where the product comparison of Section 9.1
+$J_k=k(k+1)/2$. In units where the product comparison of Section~\ref{part:arities}
 has multiplier one, use $C=2S+2J_kU$ and
 $V_e=G_e(y,v;v)-C\theta_e D_e$. Here $D_e$ counts ambiguous pairs.
 For the short-record version use the exact gain and charge the
@@ -152,7 +152,7 @@ rounds, the average of $\ell$ on every row is at most
 $3\beta_{\rm a}$. The mean witness $X$ therefore satisfies
 $\mathbb E_pX\ge\tau$ and
 $\mathbb E_{\sigma/\|\sigma\|}X\le3\chi\beta_{\rm a}=\tau/4$.
-Section 9.4 with $\gamma=\tau$ gives a correction of current mean
+Section~\ref{part:witness} with $\gamma=\tau$ gives a correction of current mean
 at most one and reference log gain at least
 $\xi_c\|\sigma\|$, $\xi_c=\alpha\tau/2$. Rebuild the bins with
 the corrected weights. The auxiliary comparator may change between

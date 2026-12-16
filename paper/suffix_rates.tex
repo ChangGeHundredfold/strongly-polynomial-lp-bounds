@@ -1,5 +1,4 @@
-\clearpage
-\section{A direct moment test for the last seven stages}\label{app:last}
+\subsection{A direct moment test for the last seven stages}\label{app:last}
 We can remove the dependence on previously recorded lower-order
 moment rates in the schedule. Use the same $z=8000$ as at the
 first thirteen stages. On each remaining row the high multiplier
@@ -28,7 +27,7 @@ In that case the gain relative to $b/B$ is $B$, at least the
 displayed parenthesized gain since $0\le w\le h<1$. Thus the same
 bound holds without identifying the two records.
 
-Let $P$ be the greedy high operator of Section 2 with all discounts
+Let $P$ be the greedy high operator of Section~\ref{s11} with all discounts
 one and caps $f(h-l)$, and $F$ multiplication by $D$. Round both
 tables up to multiples of $10^{-20}$. The file
 \texttt{check\_suffix\_rates.py} constructs four positive vectors
@@ -52,7 +51,7 @@ $P_i(w)=B^{z(d-n_0)}((z-1)/L)^{n_0}$. It is nondecreasing in
 the high bits provided $B^z L\ge z-1$, and the complementary
 product is $[B^z(z-1)/L]^d$. These are rational scores.
 The telescoping factor for a $q$-draw row contributes
-$(r\rho/\beta^{q+1})^d$ in the error sum. Substitution in Appendix E
+$(r\rho/\beta^{q+1})^d$ in the error sum. Substitution in Section~\ref{price}
 therefore gives the rate
 \[
  \frac{\frac12\log(B/Z^2)+
@@ -62,13 +61,13 @@ therefore gives the rate
 The checker bounds it below using the positive series for
 $2\operatorname{arctanh}((x-1)/(x+1))$ after reducing to
 $1\le x\le2$, with the omitted terms bounded by a geometric tail.
-The lower bound exceeds each corresponding entry of Appendix D.
-We retain the original rates in Proposition 2.
+The lower bound exceeds each corresponding entry of Appendix~\ref{data}.
+We retain the original rates in Proposition~\ref{prop:growth}.
 
 \begin{theorem}\label{th:composition}
-For the rank selection of Appendix~\ref{app:joins}, the updates of
-Section~\ref{sec:transition} and this appendix, and the common
-price of Appendix E, the sum of transported scalar leaf violations
+For the rank selection of Section~\ref{app:joins}, the updates of
+Section~\ref{sec:transition} and this subsection, and the common
+price of Section~\ref{price}, the sum of transported scalar leaf violations
 with any bounded terminal cost is $O(N^{-8000(G(t)-1)})$ at
 $t=28.70257390$. This holds for every fixed physical tree with
 the indicated branching, the fixed boundary repetitions and
@@ -76,7 +75,7 @@ ordinary path lengths of Section~\ref{sec:majority}, with quotes
 and physical children independent of the analysis ranks.
 \end{theorem}
 \begin{proof}
-Fix an output circuit and consistent demands from Appendix F.
+Fix an output circuit and consistent demands from Section~\ref{app:labels}.
 At every leaf orient the common price by its labels. Oriented lists
 of \cite{hm} makes failure equivalent to a strict scalar violation.
 Fix its first maximum-surplus slot as in Section~\ref{sec:majority}.
@@ -86,15 +85,15 @@ the slot on every public high of a violating path. At boundary
 frames the threshold and slot law pass through unchanged.
 
 At the early stages the conditional rank density proved in
-Appendix~\ref{app:joins} gives Appendix C with
+Section~\ref{app:joins} gives Appendix~\ref{moment} with
 $c=(B-1)/(1-l)$ and $a=m_e$ there. The high payment is $u_e/u$
 before taking the inverse power. The edge tests in
 \texttt{priced.py} bound it with the stated discount and check
 $M'_{ij}\le\gamma D_{ij}$ with $\gamma\le1.001^z$.
 Section~\ref{sec:transition} then gives the early scores of
-Appendix E. At later stages use the scores above. For either
+Section~\ref{price}. At later stages use the scores above. For either
 sign the public words are fixed before integration and the score
-product is bounded below by Lemma E.1. Apply the single-slot
+product is bounded below by Lemma~\ref{lem:price}. Apply the single-slot
 inverse power argument of Section~\ref{sec:majority} backwards.
 The state scale ratios telescope within each stage, and the
 initial factor $(2N)^z$ occurs once. Each ordinary row contributes

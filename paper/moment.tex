@@ -1,0 +1,46 @@
+\section{A sufficient local bound for the transfer arrays}\label{moment}
+This appendix specifies precisely what a transition argument must
+supply before Theorem~\ref{th:product} can be applied. Fix the past and a parent
+state $i$. On an edge to $j$, suppose a rank $w$ has subprobability
+density at most $f$ on $(l,h]$ with $l<h<1$. Assume that a low step
+has weight at most $Q(w)^{-z}$ where
+\[
+ Q(w)\ge 1+\min\{a,c(h-w)\},\quad
+ a>0,\quad c>0,\quad z=8000 .
+\]
+Put $s=\min\{a,c(h-l)\}$. The weighted mass on this edge is bounded by
+\[
+ f\left(\frac{1-(1+s)^{1-z}}{c(z-1)}
+         +(h-l-s/c)(1+a)^{-z}\right).
+\]
+Indeed, substitute $v=h-w$ and integrate $(1+cv)^{-z}$ on
+$[0,s/c]$. The remaining interval is either empty or has constant
+bound $(1+a)^{-z}$. In particular, suppose the rank law before the choice of mechanism
+is dominated by $f\,dw$. If the second mechanism pays at least
+$1.001$ before taking the inverse power, then for $a\le0.001$ its
+weight is at most $(1+a)^{-z}$. This is bounded by the same
+integrand at every rank. Hence even a rank-dependent choice between
+the mechanisms obeys the displayed integral estimate. This reasoning
+requires domination of the common rank law.
+
+A separate inequality is useful when changing a record. With mass
+cap $M'_{ij}$, $\gamma>0$ and
+$D_{ij}\ge M'_{ij}/\gamma$, the definition of $T_1$ gives
+$T_1v\le\gamma T_0v$ for $v\ge0$ since $H_{ij}\le1$.
+By order preservation and homogeneity, changing a single zero to
+one increases $S$ by at most this factor.
+
+For a high transition suppose raw masses $p_j$ sum to at most one
+and obey the stated caps. Suppose also the weight on edge $ij$ is
+at most $H_{ij}$. For any nonnegative continuation bound $v$ the
+conditional contribution is at most $\sum_j p_jH_{ij}v_j\le(T_1v)_i$.
+The low counterpart is immediate by summation when $D_{ij}$ bounds
+the full weighted edge mass. Iterated conditioning from the last bit
+to the first then bounds a fixed record by $S(w)$: the terminal
+vector is $\mathbf1$, and at each step the bounds hold uniformly
+for every history reaching its parent state. Theorem~\ref{th:product} now applies
+to the pair of records without an independence requirement.
+
+Section~\ref{app:joins} gives the conditional density for the
+specified rank selection. Theorem~\ref{th:composition} applies the
+payment estimate on the resulting paths.

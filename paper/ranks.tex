@@ -1,0 +1,87 @@
+\subsection{Rank selection under a density cap}\label{part:ranks}
+Fix a state and split each of its 79 bands into six cells.
+Write $f_C$ for the density cap on cell $C$, $y_C$ for an endpoint
+value, $l_C>0$ for a slope and $Q(w)\in[0,1]$ for a step function.
+Set $d(w)=y_C-l_C(1-Q(w))$ on $Q(w)>0$ and $d(w)=0$
+otherwise. We never request a child score at zero failure. Maximize $\int p d$ over densities
+$0\le p\le f_C$, $\int p\le1$. Fill positive values in decreasing
+order, breaking ties by rank. Then
+\[
+ \int p d=\min_{v\ge0}\left(v+\sum_C f_C\int_C(d(w)-v)_+\,dw\right).
+\]
+Indeed the right side bounds every feasible integral from above.
+If all positive values fit take $v=0$. Otherwise fill to mass one
+and set $v$ to the last value used. This attains equality including
+on the tie set. Truncating the final interval preserves the cap.
+This constructs a conditional subprobability without renormalizing.
+It occurs after fixing the physical quote and may depend on that quote.
+
+\paragraph{Computing the cell credit.}
+Let $S$ be the degree-six Bernstein polynomial stored as
+\texttt{step} in the pricing profile. For its controls $s_i$,
+the derivative controls are $6(s_{i+1}-s_i)$ and those of
+$-S''$ are $30(2s_{i+1}-s_i-s_{i+2})$.
+Restricting each polynomial to the nineteen intervals
+$[j/100,(j+1)/100]$, $0\le j<19$, gives positive controls for both.
+The additional verification script checks this with rational arithmetic.
+
+Suppose $Q$ is nondecreasing within a band $I=(u,h]$. Since
+$S'$ decreases, integrating
+$(S'(x)-S'(y))(Q(x)-Q(y))\le0$ over $I^2$ gives
+\[
+ M_i\int_I S'(w)(1-Q(w))\,dw
+ \ge M_i(S(h)-S(u))(1-\overline Q_I).
+\]
+For the six equal cells of the band the right side equals
+$\sum_{C\subset I} A_C(1-\overline Q_C)$ with
+$A_C=M_i(S(h)-S(u))/6$. This averaging takes place over the
+whole band before subdivision. It requires a monotone failure
+profile and an integral lower bound from the original feedback.
+
+\begin{lemma}\label{lem:ramp}
+Suppose the remaining failure credit is at least
+$B_0+\sum_C A_C(1-\overline Q_C)$, with $\overline Q_C$ the uniform
+cell mean and $A_C\ge0$. For any $0\le m_C\le
+\min\{f_C|C|,A_C/l_C\}$ the combined contribution is at least
+\[
+ B_0+\min_{v\ge0}\left[v+\sum_C
+ \min\{A_C,m_C(y_C-v)_+\}\right].
+\]
+\end{lemma}
+\begin{proof}
+Fix $v\ge0$ and write $m=m_C$, $A=A_C$, $l=l_C$ and $y=y_C$.
+At a point with $Q>0$,
+\[
+ A(1-Q)+m(d-v)_+
+ \ge (A-ml)(1-Q)+m(y-v)_+\ge m(y-v)_+ .
+\]
+At a point with $Q=0$ the left side is $A$. Thus on the whole
+cell the left side dominates $\min\{A,m(y-v)_+\}$. Average over
+the cell, increase the coefficient of the average positive part
+to $f_C|C|$, sum over cells and then minimize over $v$.
+\end{proof}
+For $m_C>0$ the only possible breaks are $y_C$ and $y_C-A_C/m_C$.
+Rounding $A_C$ down to a multiple of $m_C$ preserves the lower bound.
+Start at zero and integrate the slope up to each nonnegative break.
+Beyond the last break the slope is one. This proves the finite
+minimization used by \texttt{ramp} in \texttt{round70\_pricing/verify.py}.
+Theorem~\ref{thm:calibrated} derives the external credit.
+
+\subsection{Paying negative intercepts with the same selection}\label{part:ranks2}
+Let $a_C=y_C-l_C$, $\Xi=\max_C(-a_C)_+$. If $\Xi=0$ there is no
+loss. Otherwise write $b_*=\max_{a_C<0} y_C$. Suppose a nonnegative
+success credit covers $\Xi$ whenever active mass is at least $z_0$.
+For smaller active mass suppose $Q(w)=1$ for $w>z_0$. Put
+\[
+ t_C=\mathbf1_{y_C>b_*} f_C |C\cap(z_0,1]|,\quad
+ M_+=\sum_C t_C,\quad P_+=\sum_C t_C a_C .
+\]
+If $M_+>1$ or $P_+\ge\Xi(1-M_+)$, the success credit plus
+$\sum_C a_C\int_C p(w)\,dw$ is nonnegative. For large active mass
+use $\int p\le1$. Otherwise, if a negative intercept is selected
+with positive mass, its ordering value is at most $b_*$. Every
+interval counted by $t_C$ has strictly greater value, so all are
+filled, forcing $M_+\le1$. Their credit is $P_+$ and the remaining
+loss is at most $\Xi(1-M_+)$. For failure fraction $p_0>0$ the
+decomposition $p_0d(w)+(1-p_0)a_C$ therefore uses a single measure
+for both terms. When $p_0=0$ choose zero transfer.

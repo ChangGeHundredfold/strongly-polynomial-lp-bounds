@@ -1,0 +1,54 @@
+\subsection{Input and charged operations}
+Consider the explicit real linear program
+\[
+       \max\{c^\top x: Ax\le b\},\qquad
+       A\in\mathbb R^{m\times n},\quad b\in\mathbb R^m,\quad
+       c\in\mathbb R^n .
+\]
+A scalar register permits addition, subtraction, multiplication,
+division by a nonzero scalar, comparison and copying at unit cost.
+An algorithm may build rational constants from zero and one.
+An addressed read or write transfers one scalar. We charge for
+manipulating the address and all discrete control at bit cost.
+Addresses use $O(\log(m+n+2))$ bits and, after the reduction,
+$O(\log(N+2))$ bits on the reduced data. Here $N$ denotes the
+dimension parameter of a signature search. There is no unit-cost
+floor, extraction of a digit, logarithm or exponential.
+The notation $\soft$ suppresses powers of logarithms of dimensions.
+For a rational $a/b$ in lowest terms, $b>0$, we count the binary
+lengths of $a$ and $b$.
+
+\subsection{General linear programming}
+\begin{theorem}[Proposed indexed arithmetic bound]\label{th:main}
+For $m,n\ge1$ put $M=m+1$. In the indexed model the deterministic
+algorithm of Section~\ref{sec:application} uses
+\[
+              \soft\!\left(nM^{1.373}+M^{28.70257390}\right)
+\]
+operations and returns one of the following outputs.
+\begin{enumerate}
+\item An optimal pair $x,y$ with $Ax\le b$, $y\ge0$,
+$A^\top y=c$ and $c^\top x=b^\top y$.
+\item A point $x$ and direction $d$ with $Ax\le b$, $Ad\le0$
+and $c^\top d>0$.
+\item A vector $y\ge0$ with $A^\top y=0$ and $b^\top y<0$.
+\end{enumerate}
+On rational inputs the intermediate rational heights are polynomial
+in the input length.
+\end{theorem}
+
+The first term is the cost of reducing a wide input. Direct outer
+products replace it by $O(nM^2)$. The second term includes
+$\soft(N^4)$ trials and all interrupted prefixes. The proof uses
+no success assumption for a shorter schedule. The last decimal
+place comes from the grid test in Proposition~\ref{prop:growth}.
+It has no optimality interpretation outside the specified schedule.
+
+\subsection{Comparison model}
+In the sequential model of \cite{hm}, moving the head of a tape
+past a record is charged even if the record is not used. The same
+field operations are available. For reference, their Theorem 2.2
+gives $O(M^{33.15}+(m+n+2)^9)$ in that model. We separate costs of
+sorting, batched lookup and adaptive access in Appendix~\ref{tapes}.
+We make no claim about arbitrary unreduced numerator--denominator
+implementations of the indexed algorithm.

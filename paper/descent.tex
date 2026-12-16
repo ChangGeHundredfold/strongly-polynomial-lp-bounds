@@ -1,4 +1,4 @@
-\subsection{A terminating full-table implementation}\label{sec:slow}
+\subsection{A terminating full-table implementation}\label{part:descent}\label{sec:slow}
 For the signed rows there is a way to remove the trajectory
 assumptions if we allow a larger operation count. Use the full
 auxiliary table and no jumps. We give explicit termination bounds
@@ -82,15 +82,15 @@ Under the grid, prefix and common-bin conditions above, the
 full-table signed search terminates with an ordinary witness,
 a post, or a filled correction satisfying \eqref{eq:fill},
 provided the precision of the bins and charge rounding satisfies
-Section 9.6 and the product comparison of Section 9.1 holds.
+Section~\ref{part:exchange} and the product comparison of Section~\ref{part:arities} holds.
 \end{theorem}
 \begin{proof}
 The initialization and every ordinary step terminate by descent.
 Apply the threshold test after each step. At a crossing evaluate
 $H$ exactly on the full table with $\bar H=H$.
 Otherwise terminal width is reached with small gradient. Run the
-projected ascent of Section 9.5. If it gives a witness, test its
-actual auxiliary mean and use Section 9.6 on rejection. These
+projected ascent of Section~\ref{part:feedback}. If it gives a witness, test its
+actual auxiliary mean and use Section~\ref{part:exchange} on rejection. These
 exhaust the possibilities. In the terminal rejection charge use
 $D_*\ge2$ and enlarge the common cap if necessary. For fixed
 arity all sums are finite. With polynomial $B_h$ and polynomially
@@ -100,5 +100,5 @@ of field evaluations is
 $O(1+S_0(1+PL)/\epsilon)$ with constants depending on the row.
 Each can cost $O(K_{\rm rows}B^k)$, with additional scans for
 the fills and wall tests. This count does not give the service
-exponents of Section 5.
+exponents of Section~\ref{s2}.
 \end{proof}

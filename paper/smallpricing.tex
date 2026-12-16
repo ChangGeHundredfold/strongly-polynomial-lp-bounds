@@ -1,4 +1,4 @@
-\subsection{The two final auxiliary laws}\label{sec:small}
+\subsection{The two final auxiliary laws}\label{part:smallpricing}\label{sec:small}
 The S7 stage has five true positions. Its six-position auxiliary
 score has weights
 \[
@@ -11,7 +11,7 @@ $\psi=\psi'=0.03901$. For S5 use the four weights
 $(1228697,-290416,68635,-6916)/10^6$ and
 $\psi=\psi'=0.02455$. Its auxiliary score is $1.00238$ times
 the winner among five draws against ground. The argument of
-Section 9.1 uses $q$ in place of six, including in the activation
+Section~\ref{part:arities} uses $q$ in place of six, including in the activation
 probability. For S7 the sixteen-interval comparison has fee
 requirement at most $9069410323177/314572800000000$.
 For S5 the 4096-interval requirement is below $0.024287$.
@@ -19,7 +19,7 @@ For S7 the four-interval derivative test gives
 $-D'\ge297/12800$ and $D(1)=3/500$.
 
 \paragraph{A faster alignment bound for S7.}
-At $k=6$ the all-source conflict search of Section 9.10 would
+At $k=6$ the all-source conflict search of Section~\ref{part:alignment} would
 exceed the budget. Instead grow the balls of that proof at
 the beginning of each length iteration. Check only the tree
 paths and fundamental cycles used by rounding. On a ball with
@@ -38,7 +38,7 @@ all vertices and edges. Only the final successful iteration
 discards cut edges or long chords. Every update still costs at
 most $v_*/4$ in weighted length and doubles some edge. Thus
 the packing, failure certificate and final rounding estimates
-of Section 9.10 hold without detecting other conflicts.
+of Section~\ref{part:alignment} hold without detecting other conflicts.
 
 For each root settle vertices in distance order, processing
 ties together. Check the volume inequality at the left limit
@@ -51,7 +51,7 @@ vertices, so at most $d$ vertices are settled in the entire
 iteration. Recovering the first conflicting path also fits
 $O(d^3)$ work. This gives $\soft(m+d^5H)$ for alignment.
 
-For $k=6$ both label sides in Section 9.13 still have at least
+For $k=6$ both label sides in Section~\ref{part:selection} still have at least
 two free positions. Field work is $\soft(N^4N^2)$, alignment
 costs $\soft(N^5N)$, and the packed fill costs $\soft(N^6)$.
 Five true positions plus one pivot allow $\soft(N^6)$ initial
@@ -62,8 +62,8 @@ arguments use $J_q=15$ and $J_k=21$. For S5 apply
 Theorem~\ref{thm:winner} with tolerance $\beta_{\rm a}/1.00238$
 and this multiplier included in the auxiliary score bound.
 Only the ordinary witness is needed there. For S7 keep full
-comparison bins as in Appendix~\ref{app:events}. For S5 use the
-compact menu of Section 9.15 with a separate witness anchor.
+comparison bins as in Section~\ref{app:events}. For S5 use the
+compact menu of Section~\ref{part:compact} with a separate witness anchor.
 The $\soft(N^4)$ extraction cost per coordinate totals
 $\soft(N^5)$, and, given these integer parts, the relative
 offsets have to be rounded on each axis only for the witness
@@ -72,12 +72,12 @@ that is retained. For a deterministic key one may use Section
 The next paragraph makes explicit the required cost per axis.
 
 For an endpoint $E$ and deterministic anchor $X_0$, the integer
-$n=G(E-X_0)$ of Section 9.15 is obtained from the given grid
+$n=G(E-X_0)$ of Section~\ref{part:compact} is obtained from the given grid
 values and extracted parts. Find the exponent of $|n|$ by binary
 search among the polynomially many bit positions, using repeated
 squaring to form each test power. With the exponent known,
 the rounded mantissa has $O(\log N)$ bits and is found by
 bounded binary search and a sign test. Handle zero directly.
-Thus Section 9.15 also works in $\soft(1)$ additional work per
+Thus Section~\ref{part:compact} also works in $\soft(1)$ additional work per
 axis for S5. These are costs for pricing and writing a single
 event with its input table available.

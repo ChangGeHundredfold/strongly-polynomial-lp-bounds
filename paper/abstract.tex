@@ -1,0 +1,28 @@
+\begin{abstract}
+We study how the cost of maintaining a price history affects the
+number of arithmetic operations needed for linear programming.
+For a linear program with $m$ explicit real inequalities and $n$
+free variables, put $M=m+1$. We give a proposed deterministic bound of
+\[
+       \widetilde O\bigl(nM^{1.373}+M^{28.70257390}\bigr)
+\]
+in an exact scalar model with indexed access. The three possible
+outputs are an optimal primal--dual pair, a feasible point with an
+improving ray, and a Farkas witness. The analysis includes the lengths
+of intermediate rationals on rational inputs.
+
+A single price must serve two opposite signs. We keep a separate
+state for each sign and bound their joint evolution by testing two
+orders of a pair of positive operators. This gives a finite
+calculation for arbitrary history lengths. A second ingredient
+separates the distribution used to choose prices from the independent
+draws used to estimate progress. For signed rank weights we select
+a smaller table that controls changes of winners along the search,
+then evaluate the resulting update on the full table.
+
+We combine the two estimates in a twenty-stage recursion. Exact
+rational calculations locate the threshold for this schedule between
+$28.70257389$ and $28.70257390$. We also analyze which steps can
+be performed on a fixed number of sequential tapes. The stated
+exponent uses indexed access to the history and other working data.
+\end{abstract}

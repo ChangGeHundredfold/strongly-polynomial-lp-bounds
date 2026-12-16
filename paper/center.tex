@@ -1,0 +1,89 @@
+\section{Constructing the comparison center in one run}\label{center}
+We use the polytope in the compressed-logarithms lemma of \cite{hm}
+after equality elimination. Write $D=D_*$, $b_0=\mathfrak b=
+\soft(D^2)$ and $q=\soft(D^4)$. In $d\le D$ free coordinates let
+$K=\{x:\sigma_i(x)\ge0,\ 1\le i\le q\}$, with affine slacks of
+coefficient height at most $8b_0$ bits. From that lemma, $K$ lies
+inside the origin-centered ball of radius $R=2^{5b_0}$ and contains
+a ball $U$ of radius $r=2^{-20b_0}$ on which every slack is at least
+$2^{-b_0-2}$. We can enlarge $b_0$ to exceed
+$10\log_2(2Dq)$ without changing its order.
+
+\begin{lemma}\label{lem:center} A point $x_0\in K$ on the $2^{-50b_0}$ grid
+can be found in $\soft(D^9)$ exact operations such that every
+affine $f\ge0$ on $K$ satisfies $f(y)\le(4q+1)f(x_0)$ for $y\in K$.
+
+\end{lemma}
+\begin{proof} For $d=0$ take the unique point. For $d=1$ intersect
+the intervals and take the midpoint, whose slacks are at least half
+their maxima, followed by the final rounding below. Assume $d\ge2$.
+Set $P(x)=\prod_i\sigma_i(x)$ and $P_*=\max_K P>0$.
+Suppose $P(x)\ge7P_*/8$ at a feasible point. For each $j$ and $y\in K$,
+affinity gives
+\[
+ P_*\ge P((1-1/q)x+y/q)
+ \ge (1-1/q)^{q-1}P(x)\frac{\sigma_j(y)}{q\sigma_j(x)} .
+\]
+For $q>1$ the power is at least $1/e$, and for $q=1$ use the
+definition directly. Hence $\sigma_j(y)\le(8e/7)q\sigma_j(x)$.
+Taking $y\in U$ bounds $\sigma_j(x)$ below by $2^{-b_0-2}/(4q)$.
+Rounding $x$ to the stated grid changes each slack by at most
+$d2^{-42b_0}\le\sigma_j(x)/8$. Since $64e/49<4$, the rounded point
+satisfies $\sigma_j(y)\le4q\sigma_j(x_0)$. Consequently
+$x_0+(x_0-y)/(4q)\in K$. Applying $f$ proves the desired inequality.
+
+\textbf{Search.} Start with $E(c,H)=c+H^{1/2}\mathbb B$,
+$c=0$, $H=R^2I$. At each of $T=2000d^2 b_0$ iterations, if any
+$\sigma_i(c)\le0$, take $g=\nabla\sigma_i$ for the first such index.
+This vector is nonzero by strict feasibility on $U$. Otherwise record
+the center with largest product so far and set
+$g=\sum_i\nabla\sigma_i/\sigma_i(c)$. A zero gradient here certifies
+a maximum by concavity of $\log P$, so we may stop.
+For nonzero $g$ keep $g^\top(y-c)\ge0$. Return the best recorded
+center, rounded as above. Neither logarithms nor $P_*$ are evaluated.
+
+
+\paragraph{Rounding and cost.}
+The ideal update, writing $v=Hg$ and $s=g^\top v$, is
+\[
+ c'=c+\frac{v}{(d+1)\sqrt s},\qquad
+ H'=\frac{d^2}{d^2-1}\left(H-\frac{2vv^\top}{(d+1)s}\right).
+\]
+In unit-ball coordinates aligned with the cut, a retained point with
+first coordinate $t\in[0,1]$ has new squared norm at most
+$1+2(d+1)t(t-1)/d^2\le1$. The axial and transverse radius factors
+are $d/(d+1)$ and $d/\sqrt{d^2-1}$. The log volume ratio is
+$\tfrac d2\log(1+1/(d^2-1))+\tfrac12\log((d-1)/(d+1))
+\le d/(2(d^2-1))-1/d\le-1/(3d)$.
+
+Take $\delta=2^{-100b_0}$ and $\lambda=1/(100d^2)$.
+Round $c'$ and $(1+\lambda)H'$ entrywise to this mesh, preserving
+symmetry, and add $d\delta I$ to the latter. The entrywise error has
+operator norm at most $d\delta$, so the new shape satisfies
+$(1+\lambda)H'\preceq H_+\preceq(1+\lambda)H'+2d\delta I$.
+
+Suppose no recorded point reaches the target. For a maximizer $x_*$
+and $\eta=1/(16q)$, the ball $(1-\eta)x_*+\eta U$ has radius
+$a=\eta r$ and product at least $(1-\eta)^qP_*\ge15P_*/16$.
+Every cut retains this ball by feasibility or the tangent inequality
+for $\log P$. Inductively the ideal ellipsoid contains it, so
+$H'\succeq a^2 I$ by directional widths. Now
+$\sqrt d\delta/a\le\lambda/4$ and $2d\delta\le\lambda a^2$.
+Since $(1+\lambda/4)^2\le1+\lambda$, the rounded ellipsoid covers
+the ideal one. Its extra volume factor is at most $(1+2\lambda)^{d/2}$.
+Thus $T$ steps shrink volume by at least the factor
+$\exp(T/(4d))>(R/a)^d$, a contradiction.
+
+Even after success, $\|H_+\|\le e^{2/d^2}\|H\|+2d\delta$ and the
+center moves by at most $\sqrt{\|H\|}/(d+1)+\sqrt d\delta$ per step.
+All grid values therefore have $O(b_0)$ bits. Binary comparisons
+using signs and squaring round the radical without a square-root
+oracle. The gradient and product are recomputed from grid data, so
+their rational heights stay polynomial. Each step costs
+$O(qd+d^2 b_0)$, giving the claimed bound. \end{proof}
+
+Back-substitution uses the original common denominator. The signs
+and later-stage restrictions are inherited from $K$. With the other
+preparation costs of \cite{hm}, \texttt{lp\_search.tex}, lines
+1490--1518, the maximum per stage is now $\soft(D^{11})$.
+At most $D$ stages cost $\soft(D^{12})=\soft(N^{24})$ for $D=\soft(N^2)$.

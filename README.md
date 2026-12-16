@@ -4,7 +4,7 @@
 
 [Paper (PDF)](bounds.pdf) | [LaTeX source](paper/bounds.tex) | [BibTeX](citation.bib) | [Arithmetic checker](certificates/round87_pricing/ledger87.py) | [Expected output](expected.txt)
 
-The paper derives **28.70257390** for the full trial schedule. Theorem 3 presents a proposed proof for general linear programming. The argument allows fallback on every input and uses no conjecture about shorter runs. This AI-assisted working draft has not been independently verified.
+The paper derives **28.70257390** for the full trial schedule. Theorem 2.1 presents a proposed proof for general linear programming. The argument allows fallback on every input and uses no conjecture about shorter runs. This AI-assisted working draft has not been independently verified.
 
 ## Application to linear programming
 
@@ -12,13 +12,15 @@ For $m$ explicit inequalities and $n$ free variables, consider $\max c^\top x$ s
 
 $$\widetilde O\left(nM^{1.373}+M^{28.70257390}\right).$$
 
-The model counts exact scalar operations, comparisons and indexed access with short addresses. Sections 6–8 give the signature reduction, local mass update and majority criterion. Appendices F–N develop the label service, history estimates, composition across stages and simultaneous pricing tests. The scripts check finite inequalities. The application to all adaptive transcripts rests on the mathematical proofs in the paper.
+The model counts exact scalar operations, comparisons and indexed access with short addresses. Sections 5–8 develop the feedback and progress bounds. Sections 9–11 give the accelerated pricing, history and transfer arguments. Sections 12–14 construct labels, recover certificates and assemble the proof. Section 15 describes the scope of the calculations.
+
+**Fixed-tape status.** Appendix E gives a sequential selection procedure and two archive estimates for batched queries. The raw estimate fits 14 of 20 service budgets. Under the block and ancestor hypotheses, the shorter archive estimate fits 17. The estimates for c7, S7 and S5 still exceed their budgets. The calculation excludes additional pivot-dependent requests. Adaptive projector and search accesses also require further work. The exponent 28.70257390 has not been established in the fixed-tape model.
 
 [Dependency map and proof audit](paper/audit.md)
 
-For each signed arity $6\le k\le24$ the proposed implementation keeps full comparison bins. Its registration cost of $\widetilde O(N^6)$ fits even at S7. S5 uses compact deterministic witnesses and a five-position winner. Appendix N accounts for the three ways a signed round can produce a witness.
+For each signed arity $6\le k\le24$ the proposed implementation keeps full comparison bins. Its registration cost of $\widetilde O(N^6)$ fits even at S7. S5 uses compact deterministic witnesses and a five-position winner. Lemma 10.6 accounts for the three ways a signed round can produce a witness.
 
-**Theorem 9.11** gives the calibrated rank integral for all twenty rows. The exact checks reconstruct six gain profiles, test 591,558 scheduled cells, rebuild 11,613 early history entries and 105 later expenses, and certify the seven final moment rates directly at order 8000.
+**Theorem 8.3** gives the calibrated rank integral for all twenty rows. The exact checks reconstruct six gain profiles, test 591,558 scheduled cells, rebuild 11,613 early history entries and 105 later expenses, and certify the seven final moment rates directly at order 8000.
 
 ## Which exponent applies?
 
@@ -26,7 +28,7 @@ After the wide-input reduction, $N=O(M)$. The table excludes the common input co
 
 | Schedule | Exponent in $N$ | Guarantee |
 |---|---:|---|
-| Fallback with root trial exponent 4 | **28.70257390** | Proposed general-case bound in Theorem 3 |
+| Fallback with root trial exponent 4 | **28.70257390** | Proposed general-case bound in Theorem 2.1 |
 | Root trial exponent 3 | 27.70257390 | Execution cost only |
 | Root trial exponent 2.29 | 26.99257390 | Execution cost only |
 | Root trial exponent 2 | 26.70257390 | Execution cost only |
@@ -46,7 +48,7 @@ Compare the output with [expected.txt](expected.txt). The final line begins with
 
 Run the [twenty-stage check](paper/schedule.py) with `python -I -B -X utf8 paper/schedule.py` to compare the typeset table with the exact rate data and check both adjacent exponents.
 
-Run the [local pricing and history checks](paper/check_interfaces.py) with `python -I -B -X utf8 paper/check_interfaces.py`. Sections 9-11 derive the rank selection, shared record selection, retention and clipped quantile bounds. The checks use supplied profile tables and test finite examples of quantile processing.
+Run the [local pricing and history checks](paper/check_interfaces.py) with `python -I -B -X utf8 paper/check_interfaces.py`. Sections 7–10 derive the rank selection, shared record selection, retention and clipped quantile bounds. The checks use supplied profile tables and test finite examples of quantile processing.
 
 Run the additional exact feedback and assignment checks from the repository root.
 
@@ -59,11 +61,14 @@ python -I -B -X utf8 certificates/round65_sign/test_auction.py
 python -I -B -X utf8 paper/rebuild_marked.py
 python -I -B -X utf8 paper/rebuild_suffix.py
 python -I -B -X utf8 paper/check_suffix_rates.py
+python -I -B -X utf8 paper/check_tapes.py
 ```
 
 The [early history reconstruction](paper/rebuild_marked.py) accepts individual cases `marked`, `base9` and `base12` and may take several minutes per case. The [later expense reconstruction](paper/rebuild_suffix.py) includes the entry margins. The [order-8000 check](paper/check_suffix_rates.py) reads the bands and tests all four state transitions for each successor pair.
 
-Rebuild the paper with `pdflatex paper/bounds.tex` three times from the repository root to resolve the contents and references.
+The [archive check](paper/check_tapes.py) compares the two per-probe estimates with all twenty budgets. It does not execute the tape algorithms.
+
+Rebuild the paper with `pdflatex paper/bounds.tex` three times from the repository root to resolve cross-references.
 
 ## How to cite
 

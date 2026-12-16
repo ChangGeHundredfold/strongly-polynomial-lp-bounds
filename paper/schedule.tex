@@ -1,0 +1,44 @@
+\subsection{From transfer bounds to a schedule}\label{rates}
+The checker computes the two maxima in Theorem~\ref{th:product} using integer
+arithmetic with a common denominator $10^{42}$ before dividing by
+the witness entries. It also checks $\max X/\min X<10$. Each stage
+selects a memory length and uses its bound $C_L$ in a rate calculation.
+
+For clarity, let $r$ be the scale ratio, $\rho$ the retained fraction,
+$u$ the minimum payment factor and $B,Z,\beta$ the positive normalization
+parameters in the supplied stage data. With $z=8000$, the early-stage
+rate is a downward approximation to
+\[
+ \frac{\tfrac12\log(uB/Z^2)+
+  \big(\tfrac12\log(1/C_L)-\log(r\rho/\beta^7)\big)/z}{\log r}.
+\]
+The calculation uses lower bounds for positive log contributions
+and upper bounds for the subtracted term and positive denominator.
+Appendix~\ref{data} lists all twenty rates. We take these rates as
+inputs to the following budget problem. Theorem~\ref{th:composition} applies them to the search tree.
+
+\begin{proposition}\label{prop:growth} For the supplied rates and prices the schedule
+with exponent $28.70257390$ passes the strict growth test, and the
+preceding multiple of $10^{-8}$ fails it.
+
+\end{proposition}
+\begin{proof} The fallback schedule allocates $\soft(N^4)$ root trials. Index its stages
+by $i=1,\ldots,s$, with pricing exponents $P_i$ and certified growth rates
+$V_i$. Put $\nu=10^{-7}$, $X_0=0$ and $X_i=t-4-P_i-2\nu$.
+For increasing widths, the required growth test is
+\[
+ G(t)=\sum_{i=1}^{s}(X_i-X_{i-1})V_i
+ =(t-4-P_1-2\nu)V_1+\sum_{i=2}^{s}(P_{i-1}-P_i)V_i>1.
+\]
+Solving $G(t)=1$ gives $t_*\simeq28.702573892557626$. Rounding
+$t_*+10^{-18}$ upward to eight decimals gives $t=28.70257390$.
+The resulting margin $G(t)-1$ is about $3.88\cdot10^{-10}$.
+The checker uses rational comparisons for the sign of this margin.
+
+
+Since $V_1>0$, every $t\le t_*$ fails the strict test. In particular
+$28.70257389<t_*$. The schedule checker also verifies $X_i>X_{i-1}$
+for every stage. \end{proof}
+
+This conclusion concerns the specified rates, reserve and decimal
+grid. It gives no lower bound for other LP algorithms.

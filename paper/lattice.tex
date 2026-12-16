@@ -1,7 +1,6 @@
-\clearpage
-\section{Shared computations for all cofactor lists at a price}
+\subsection{Shared computations for all cofactor lists at a price}
 \label{app:lattice}
-We prove the finite comparison guarantee in Appendix~\ref{app:labels}.
+We prove the finite comparison guarantee in Section~\ref{app:labels}.
 All preprocessing below is fixed during an epoch. The computation
 for a price is shared by its lists, including lists chosen after
 earlier answers. Set
@@ -18,7 +17,7 @@ is within $2^{(r-1)/2}$ of the shortest length in rank $r$, by
 projecting a shortest vector onto its last nonzero orthogonal
 direction. All length tests below can use squares.
 
-\subsection{A chain of primitive sublattices}
+\subsubsection{A chain of primitive sublattices}
 Start with $L=\mathbb Z^s$. At a step write $S=\operatorname{span} L$,
 let $b_1,\dots,b_l$ be the current reduced basis, and put
 $X=\max_i|V(b_i)|$, zero at rank zero. We keep a prefix ending at
@@ -76,7 +75,7 @@ The determinants telescope from one to at most $H_0^D$ and the
 rank drops sum to at most $D$.
 \end{proof}
 
-\subsection{Encoding a scale by the original seeds}
+\subsubsection{Encoding a scale by the original seeds}
 At each step let $K=\lceil q/g_0\rceil 2^{18D}$ and let $L_0$
 be the largest $r$ with $B^r\le2n'K+2$. For
 $d=G/b$ and $d=GB^r$ for $0\le r\le L_0$, round
@@ -130,7 +129,7 @@ digit bounds gives
 The combined numerator vector over $G$ has norm in each coordinate
 below $2^{135D}$. No new independent scale enters a demand edge.
 
-\subsection{Coordinate computations before requests}
+\subsubsection{Coordinate computations before requests}
 For each price coordinate $p_i$ maintain an integer prefix $a_i$,
 initially zero. For each normal block precompute a lift $h_r\in L$
 with $z^\top h_r=g_0 B^r$ using Bezout coefficients, and reduce
@@ -169,7 +168,7 @@ lift's coefficient in this direction. Store the pre-update records
 for use below. Do this for every coordinate regardless of future
 requests.
 
-\subsection{Tests and protection against false rejection}
+\subsubsection{Tests and protection against false rejection}
 Test coordinate group equality at each visited entry, rejecting
 on inequality. For the queried pair let $a=a_i-a_j$ and $Y=y-V(a)$.
 In the following table an upper test at $c$ means $Y\le T_V(c)$,
@@ -223,10 +222,10 @@ For a witness $|Y|\le128C_*H_0\,2^{9D}+12<T_0-2$, so this cannot
 reject it. For any acceptance use $W(a)+e'$ where $e'$ is $Y$
 rounded to the $1/h$ grid. The actual algorithm needs only a
 clipped approximation of $e'-R_{ij}$ at the terminal residuals.
-All forms now have the coefficient bounds of Appendix~\ref{app:labels}
+All forms now have the coefficient bounds of Section~\ref{app:labels}
 by the component test and \eqref{eq:bothscales}.
 
-\subsection{Arithmetic, heights and work}\label{sec:labelcost}
+\subsubsection{Arithmetic, heights and work}\label{sec:labelcost}
 A rejected ratio can be classified by repeated squaring from two,
 stopping when the power exceeds the ratio and its reciprocal or
 reaches $2^T$. The largest exponent generated is at most
@@ -330,7 +329,7 @@ before charging integer divisions. Indeed Euclid uses $O(D^2)$
 divisions per pair, updating $O(D)$ coefficients, and $O(D)$
 targets use triangular solves and nearest plane on order $D$
 matrices. Even $\soft(D^4)$ comparisons per floor give a total
-$\soft(D^{13})$ over all drops. Appendix B covers the comparison
+$\soft(D^{13})$ over all drops. Appendix~\ref{center} covers the comparison
 center and the other inherited preparations. Its sign queries can
 also use direct powering term by term with one additional factor
 $D$, still within $\soft(D^{13})$ overall. The total is
