@@ -1,8 +1,8 @@
 # Arithmetic Bounds for Linear Programming via Complementary Transfer Operators
 
-**Shuyan Ge and Rujun Jiang** ， Working paper ， 16 December 2026
+**Shuyan Ge and Rujun Jiang** | Working paper | 16 December 2026
 
-[Paper (PDF)](bounds.pdf) ， [LaTeX source](paper/bounds.tex) ， [BibTeX](citation.bib) ， [Arithmetic checker](certificates/round87_pricing/ledger87.py) ， [Expected output](expected.txt)
+[Paper (PDF)](bounds.pdf) | [LaTeX source](paper/bounds.tex) | [BibTeX](citation.bib) | [Arithmetic checker](certificates/round87_pricing/ledger87.py) | [Expected output](expected.txt)
 
 The paper proves a product inequality for complementary binary records and derives **28.70257390** for the full trial schedule. This calculation allows fallback on every input. It requires no conjecture about shorter runs.
 
@@ -12,7 +12,7 @@ For $m$ explicit inequalities and $n$ free variables, consider $\max c^\top x$ s
 
 $$\widetilde O\left(nM^{1.373}+M^{28.70257390}\right).$$
 
-The exponent counts exact scalar operations with short-address access. It assumes the LP reduction, calibration, pricing, history transfer, majority and certificate recovery arguments. The paper proves the column reduction and states which algorithmic arguments remain unverified. The numerical checks alone cannot establish a strongly polynomial LP theorem.
+The exponent counts exact scalar operations with short-address access. Sections 6-8 prove the reduction to signature searches, the local mass update and a deterministic majority criterion. Applying the criterion to the complete search still requires the pricing, history and implementation bounds specified in Sections 5 and 9. The numerical checks alone cannot establish a strongly polynomial LP theorem.
 
 ## Which exponent applies?
 
@@ -38,7 +38,9 @@ python -I -B -X utf8 certificates/round87_pricing/ledger87.py
 
 Compare the output with [expected.txt](expected.txt). The final line begins with `PASS: arithmetic only`. The [transfer checker](certificates/related_work/cascade/priced.py) evaluates two 79-by-79 witnesses. The [schedule calculation](certificates/related_work/clockwork/ledger.py) tests the strict growth inequality before the final script compares operation counts. The numbered directories preserve the import paths of the research scripts. Only the fixed-certificate verification path is packaged. This repository does not implement an LP solver.
 
-Rebuild the note with `pdflatex paper/bounds.tex` from the repository root.
+Run the [twenty-stage check](paper/schedule.py) with `python -I -B -X utf8 paper/schedule.py` to compare the typeset table with the exact rate data and check both adjacent exponents.
+
+Rebuild the paper with `pdflatex paper/bounds.tex` three times from the repository root to resolve the contents and references.
 
 ## How to cite
 
@@ -57,4 +59,4 @@ Shuyan Ge and Rujun Jiang. *Arithmetic Bounds for Linear Programming via Complem
 
 ## Prior work and attribution
 
-The analysis builds on Mohammad Hajiaghayi and Danny Mittal, [Explicit Polynomial Bounds for Linear Programming and Maximum-Norm Fixed Points](https://github.com/TlatoaniHJ/linear-programming-bounds/tree/73884e7a15c983e6c65dac9df0dd232d86292212). Their v2 manuscript reports $O((m+1)^{33.15}+(m+n+2)^9)$. The new archive operations rely on indexed access, so a comparison in their fixed-tape model requires a separate simulation. Adapted checker code retains the [upstream MIT notice](THIRD_PARTY_LICENSE.txt).
+The analysis builds on Mohammad Hajiaghayi and Danny Mittal, [Explicit Polynomial Bounds for Linear Programming and Maximum-Norm Fixed Points](https://github.com/TlatoaniHJ/linear-programming-bounds/tree/73884e7a15c983e6c65dac9df0dd232d86292212). [Version 2 on Hexagon](https://hexagonmath.org/2612.00833v2) of their manuscript reports $O((m+1)^{33.15}+(m+n+2)^9)$. The new archive operations rely on indexed access, so a comparison in their fixed-tape model requires a separate simulation. Adapted checker code retains the [upstream MIT notice](THIRD_PARTY_LICENSE.txt).

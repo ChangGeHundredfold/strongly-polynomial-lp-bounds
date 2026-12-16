@@ -7,6 +7,11 @@
 \setlength{\parskip}{6pt}
 \newcommand{\head}[1]{\par\medskip{\large\bfseries\color{ink}#1}\par}
 \newcommand{\soft}{\widetilde O}
+\usepackage{amsthm}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\hypersetup{pdftitle={Arithmetic Bounds for Linear Programming via Complementary Transfer Operators},pdfauthor={Shuyan Ge and Rujun Jiang},linkcolor=ink,citecolor=ink}
+\setcounter{tocdepth}{1}
 \begin{document}
 {\small\color{ink} WORKING PAPER \hfill 16 DECEMBER 2026}
 \begin{center}
@@ -24,7 +29,9 @@ allows the full fallback cost on every input. We state the algorithmic
 assumptions needed to interpret the schedule as an LP solution bound
 and identify the additional correctness question for shorter runs.
 \end{abstract}
-\head{1. Introduction}
+\tableofcontents
+\clearpage
+\section{Introduction}
 Consider $\max\{c^\top x:Ax\le b\}$ with $m\ge1$ explicit real inequalities
 and $n\ge1$ free variables. Write $M=m+1$. We study the cost of exact
 certificates for this problem. Hajiaghayi and Mittal \cite{hm} give
@@ -44,18 +51,38 @@ Under the hypotheses in Section 5, the resulting operation bound is
  \boxed{\soft\!\left(nM^{1.373}+M^{28.70257390}\right).}
 \]
 The first term accounts for reducing a wide input to size parameter $N=O(M)$.
-Ordinary elimination gives the alternative front-end cost $O(nM^2)$.
+Direct outer products gives the alternative front-end cost $O(nM^2)$.
 The model charges exact scalar operations, comparisons, data movement and
 control, with short-address access in the reduced problem. The estimate
 concerns operation counts. Polynomial intermediate heights for rational
 inputs depend on the inherited encoding and recovery arguments.
 
 
+\subsection{Relation to earlier work}
+The LP bound reported in Version 2 of \cite{hm} is
+$O(M^{33.15}+(m+n+2)^9)$. We retain the skew construction and
+comparison polytope. We change the choice of comparison center,
+the distribution of mass along long runs of identical decisions
+and the way complementary histories are combined. The resulting
+finite optimization problem has twenty stages. The first thirteen
+use the two memory lengths analyzed here.
+
+A price is a proposed vector of thresholds for comparing signed
+demands. A trial generates such proposals recursively, then uses
+a common comparison rule on each path. For the proof, an auxiliary
+rank law redistributes mass over coordinates of a fixed hypothesis.
+The executed quotes must be independent of these analysis variables.
+Section~\ref{sec:majority} explains why this order of choices matters.
+
+A fixed-tape realization of the modified archive operations would
+require an additional access-cost argument. Throughout,
+$\soft$ suppresses polylogarithmic factors in the dimensions.
+
 \smallskip
 {\small\href{https://github.com/ChangGeHundredfold/strongly-polynomial-lp-bounds}{Reproduction files and source code}
 \hfill AI-assisted draft for author review}
 \newpage
-\head{2. A certificate for complementary records}
+\section{A certificate for complementary records}
 Fix a memory length $L$ and let $q=79$. The supplied nonnegative
 arrays $D,M',H$ have size $q\times q$. They encode low-transition
 weights, mass caps and high-transition discounts, respectively.
@@ -109,7 +136,7 @@ Transfer bound & 0.050738052515 & 0.050762163655\\
 \end{center}
 
 \newpage
-\head{3. From transfer bounds to a schedule}
+\section{From transfer bounds to a schedule}
 The checker computes the two maxima in Theorem 1 using integer
 arithmetic with a common denominator $10^{42}$ before dividing by
 the witness entries. It also checks $\max X/\min X<10$. Each stage
@@ -125,7 +152,7 @@ rate is a downward approximation to
 \]
 The calculation uses lower bounds for positive log contributions
 and upper bounds for the subtracted term and positive denominator.
-The final two stages have separate rates. We take these rates as
+Appendix D lists all twenty rates. We take these rates as
 inputs to the following budget problem. Their validity as estimates
 for LP trajectories is a separate hypothesis.
 
@@ -154,7 +181,7 @@ for every stage. \hfill$\square$
 This conclusion concerns the specified rates, reserve and decimal
 grid. It gives no lower bound for other LP algorithms.
 \newpage
-\head{4. What changes with fewer trials?}
+\section{What changes with fewer trials?}
 Fix the same schedule and write $C=t-4=24.70257390$. If the number of
 root trials is $\widetilde\Theta(N^p)$, the tree costs $\soft(N^{C+p})$.
 To see which other terms compete, put $X=C-5-2\nu$, $d=12.264$ and
@@ -195,36 +222,38 @@ to preserve a correct majority for every output position.
 
 
 \newpage
-\head{5. Application to general linear programming}
+\section{Application to general linear programming}\label{sec:application}
 \textbf{Dimension reduction.} Stack $c^\top$ below $A$ to form $B_0$.
-Choose indices $J$ for a column basis of $B_0$. Every $B_0x$ has a
-representation $(B_0)_{:,J}z$, so the reduced LP has exactly the same
-attainable pairs of constraint values and objective values. Extending
-$z$ by zeros lifts a feasible point or an improving direction.
-For a dual vector $y$, the equality $A_{:,J}^\top y=c_J$ means
-$(y^\top,-1)$ annihilates the basis columns and hence all of $B_0$.
-The same argument with $(y^\top,0)$ lifts an infeasibility certificate.
-The reduced number of variables is at most $m+1$.
+Compute the Gram matrix $B_0B_0^\top$ and optimize over its image
+as in Appendix A. This preserves all three certificate types with
+at most $m+1$ reduced variables, even at deficient rank.
+Appendix B replaces the repeated slack optimizations in \cite{hm}
+by a single rounded ellipsoid run per stage. This bounds the original
+preparation work independently of the new pricing operations.
 
 \textbf{Assumptions for the application.} We specify the claims about
 the underlying algorithm that the numerical calculation leaves open.
 \begin{enumerate}
-\item Basis selection and certificate recovery fit the stated front-end
-budget. The reduced problem admits the reference construction and
-label decoding of the underlying framework with $N=O(M)$.
+\item For each lifted space in Section~\ref{sec:recover}, label decoding
+provides consistent demands for every completed trial in an epoch.
+The algorithm fixes the physical quotes independently of analysis ranks.
 \item The transition arrays dominate the relevant conditional moments
 on every admissible history. Calibration, pricing and the transfer of
 history between stages preserve the rates in Section 3.
-\item Growth above one with the full quartic trial budget guarantees
-correct majority decisions and recovery of a valid certificate.
+\item The local scores satisfy the pre-substitution inequalities of
+Section~\ref{sec:majority}, with the composed bound there including
+the later stages. The ideal gap is positive and the history satisfies
+the floor, block loss and transport bounds of that section.
 The operation counts in Section 4 cover retries, data access and
 verification, and rational intermediates have polynomial height.
 \end{enumerate}
 \textbf{Corollary 3.} Under these assumptions the fallback gives the
 bound in Section 1 for every input, including infeasible and unbounded LPs.
 
-\textit{Proof.} Apply Proposition 2 and the majority hypothesis to the
-reduced problem. Section 4 with $p=4$ bounds its cost by
+\textit{Proof.} Proposition 2 makes the integrated error vanish.
+Lemma~\ref{lem:majority} therefore applies with a fixed positive gap.
+Theorem~\ref{thm:lift} and the three decisions in Section~\ref{sec:recover}
+recover an exact certificate. Section 4 with $p=4$ bounds its cost by
 $\soft(N^{28.70257390})$. Lift the output as above and add the front-end
 cost. An initial shorter run followed by verification contributes at most
 another term of the same order, even if every such run fails. \hfill$\square$
@@ -233,9 +262,25 @@ another term of the same order, even if every such run fails. \hfill$\square$
 with Python 3.12 and assertions enabled. The included output records
 the finite tests. The indexed archive lookups still require a separate
 analysis for a fixed-tape simulation.
-\begin{thebibliography}{1}
+\clearpage\input{paper/recovery.tex}
+\clearpage\input{paper/transition.tex}
+\clearpage\input{paper/majority.tex}
+\clearpage\input{paper/verification.tex}
+\appendix
+\input{paper/proofs.tex}
+\input{paper/price.tex}
+\section*{Disclosure of AI assistance}
+The authors' project notes and numerical scripts were used to
+prepare this draft with AI assistance. The mathematical arguments
+and their implementation remain subject to author review.
+
+\begin{thebibliography}{9}
+\bibitem{gt} A. J. Goldman and A. W. Tucker.
+Theory of linear programming. In H. W. Kuhn and A. W. Tucker, eds.,
+\emph{Linear Inequalities and Related Systems}, Annals of Mathematics
+Studies 38, Princeton University Press, 1956, pp. 53--97.
 \bibitem{hm} M. Hajiaghayi and D. Mittal.
 \href{https://github.com/TlatoaniHJ/linear-programming-bounds/tree/73884e7a15c983e6c65dac9df0dd232d86292212}{Explicit Polynomial Bounds for Linear Programming and Maximum-Norm Fixed Points}.
-Version 2, 2026. Hexagon 2612.00833.
+Version 2, 2026. \href{https://hexagonmath.org/2612.00833v2}{Hexagon 2612.00833}.
 \end{thebibliography}
 \end{document}

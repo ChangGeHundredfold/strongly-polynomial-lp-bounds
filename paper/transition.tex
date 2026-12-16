@@ -1,0 +1,173 @@
+\section{A probability update with finite memory}\label{sec:transition}
+We describe the local calculation behind the two transfer matrices.
+Here the state of an edge and the past of an individual coordinate
+play different roles. The edge determines the mass available for
+redistribution. The coordinate's past determines its minimum payment.
+
+\subsection{Ranks and the baseline update}
+The state indices run from $0$ to $78$. Use the following rational
+numbers, with the displayed decimals interpreted exactly:
+\[
+ B=5.812843901546,\quad d_0=0.066162613566,\quad
+ Z=1+(B-1)d_0,\quad \beta=B/Z,\]\[
+ \theta=1.0223617,\quad H_0=1.045224 .
+\]
+The state scales $g_i$ are the entries of \texttt{gg} in
+\texttt{kernel.json}. For $i\to j$ put
+\[
+ b=\beta g_j/g_i,\qquad \ell=b/B,\qquad
+ W_j=(1/\ell-1)/(B-1).
+\]
+The rank band is $(W_{j+1},W_j]$, with $W_{79}=0$ and $i$ fixed.
+For a rank $w$ in this interval, order coordinates by their values
+and take a threshold so that the mass $a$ strictly above it is
+at most $w$. Ties at the threshold are low. Raising the threshold
+preserves the upper bound on $a$. Write
+\[
+ l=\frac{1-ba}{1-a},\qquad
+ m_e=\min\{0.001,0.15(1-\ell)\},\qquad
+ q=\min\{1+m_e,1+(B-1)(W_j-w)/(1-w)\}.
+\]
+Multiplying high masses by $b$ and low masses by $l$ preserves total
+mass. Since $b>1$, the function defining $l$ decreases in $a$.
+Substitution of $W_j$ gives
+$l\ge(1-bw)/(1-w)\ge\ell q$. Also
+$1-l\le ba(1-1/B)$ because $l\ge\ell$ and
+$1-l=a(b-l)$.
+
+\subsection{History and admissible intervals}
+Fix $L\in\{20,21\}$. The vector $y$ is the row indexed by $L$ and
+mode 1 of \texttt{states.json}, divided by $10^{12}$. The rational tests
+in \texttt{reserve.py} and \texttt{priced.py} enforce
+\[
+ g_i y_i\ge1,\quad 1/\theta\le y_i\le1,\quad
+ 1\le\theta y_j\le R_{ij}:=\theta y_j/y_i\le H_0,\qquad
+ e R_{ij}\le1,\qquad e=\ell(1+m_e)<1 .
+\]
+Each coordinate carries an actual mass $\mu$ and a virtual mass $V$.
+Initialize $V=\mu$ at the beginning of a stage. On a high step
+multiply $\mu$ by $u_{ij}b$, dividing also by $\theta$ if the preceding
+$L$ steps were all high, and reset $V$ to this new mass.
+On a low step, let $s$ count the preceding consecutive low steps and put
+\[
+ V'=\ell q V r_s,\qquad
+ r_s=\begin{cases}1&s<L-1,\\
+ \theta y_j&s=L-1,\\ R_{ij}&s\ge L.\end{cases}
+\]
+Choose the actual low mass in
+\[
+             [\max\{l\mu,V'\},\ \min\{1,H_0 l\}\mu].
+\]
+If $V\le\mu$, the interval is nonempty by the displayed bounds.
+We prove that a single common interpolation parameter suffices to
+obtain total mass one. This also maintains $V'\le\mu'$.
+
+\subsection{A bound on the distribution of run lengths}
+At state $i$ normalize $V$ by $g_i$ for runs shorter than $L$ and by
+$g_i y_i$ otherwise. Denote the result by $W$ without a subscript.
+Its sum over all coordinates is at most one whenever $V\le\mu$.
+Along a low transition its multiplier is $q/Z$ before reaching $L$
+and $\theta q/Z$ upon reaching or exceeding $L$. At the first long
+step the $y_j$ in the update cancels the new denominator.
+
+Let $d_1=1.001/Z$ and let $U_j$ bound the total normalized mass of
+runs of length at least $j$, for $0\le j<L$. Initially we may use
+$U_j=(\theta d_1)^j$ by tracing the last $j$ low steps backwards.
+The following simultaneous refinement preserves the bounds:
+\[
+ U_j\gets\min\left\{U_j,\ d_1^j
+ \left(1+\sum_{p=1}^j(\theta^p-\theta^{p-1})U_{L-1+p-j}\right)\right\}.
+\]
+Indeed, a run receiving the extra factor on at least $p$ of those
+steps already had length at least $L-1+p-j$ at their start.
+Expand $\theta^k=1+\sum_{p=1}^k(\theta^p-\theta^{p-1})$
+for each coordinate and sum at that common earlier time.
+If fewer than $j$ steps have elapsed, the target set is empty.
+The checker makes five passes, rounding upper bounds upwards.
+No fixed-point argument is required.
+
+\subsection{Paying for low runs}
+Set
+\[
+ A_0=\theta y_j-1,\quad A_1=\theta y_j-y_i,\quad
+ a_1=\theta U_1+\sum_{k=2}^{L-1}(\theta^k-\theta^{k-1})U_k .
+\]
+Define the reserve and the retained high multiplier by
+\[
+ \Delta_{ij}=
+ \left\lceil(1-1/B)d_1^{L-1}\right\rceil_{16}
+ g_i\frac{e}{1-e}\big[(1-U_1)A_0+a_1 A_1\big],
+ \qquad u_{ij}=\lfloor1-\Delta_{ij}\rfloor_{12},
+\]
+where subscripts denote decimal places. Let $u$ be the common
+lower bound returned by \texttt{law} in \texttt{reserve.py}.
+
+\begin{theorem}\label{thm:mass}
+For either memory length the update above admits total mass one
+on every step, for every sequence of admissible ranks and states.
+\end{theorem}
+\begin{proof}
+Induct on the length of the completed prefix. The run-length bounds
+apply to every already constructed prefix, so they are available
+before choosing the new masses. For $r=r_s$ the extra cost of a
+low coordinate above its baseline is at most
+\[
+ (\ell qr-l)_+ V\le (1-l)\frac{e}{1-e}(r-1)V .
+\]
+For $l\le e$ use $\ell q\le l$ and $l/(1-l)\le e/(1-e)$.
+For $l\ge e$ use $\ell q\le e$ and
+$(1-l)e(r-1)-(er-l)(1-e)=(l-e)(1-er)\ge0$.
+
+Only coordinates low throughout the preceding $L-1$ steps can cost
+extra. Trace them to the start of those steps. If the old run length
+was zero, the coefficient of its old normalized mass in
+$(r_s-1)V$ is at most $g_i d_1^{L-1}A_0$. For old length $k\ge1$ it
+is at most $g_i d_1^{L-1}\theta^{\min(k,L-1)}A_1$ by the normalization
+above. Since $A_1\ge A_0\ge0$, summing the successive increments
+of this increasing function bounds the bracket by
+\[
+ A_0+(\theta A_1-A_0)U_1+
+ A_1\sum_{k=2}^{L-1}(\theta^k-\theta^{k-1})U_k .
+\]
+In particular no upper bound on the mass of length zero by $1-U_1$
+is needed. Using $1-l\le ba(1-1/B)$ now bounds the total excess by
+$ba\Delta_{ij}$. The high coordinates release at least that amount.
+Thus the lower endpoints and the prescribed high masses sum to at
+most one.
+
+For the other direction write $P=(B-\beta/Z)/(B-1)$. The finite
+tests give $ba\le bW_j\le P<1$, $ub/\theta>1$ and
+$H_0\ge1+(1-u/\theta)P/(1-P)$. With upper multiplier one the sum
+is at least $1-a+uba/\theta\ge1$. With upper multiplier $H_0 l$
+it is at least $H_0(1-ba)+uba/\theta\ge1$. Their minimum therefore
+suffices. If the endpoint totals coincide both equal one. Otherwise
+interpolate linearly to one. This completes the induction.
+\end{proof}
+
+\subsection{From actual histories to observable records}
+For a binary word $x$ let $n_j(x)$ count its all-$j$ windows of
+length $L+1$ and set
+\[
+ A(x)=(uB)^{|x|_1}\theta^{n_0(x)-n_1(x)}.
+\]
+Along a path of length $k$, the actual mass of a coordinate is at
+least its initial mass times
+\[
+ Z^{-k}\frac{g_{\rm end}}{g_{\rm start}} A(x)
+ \prod_{x_e=0}q_e\prod_{x_e=1}(u_e/u).
+\]
+To see this, split into maximal constant runs. A low run of length
+$s\ge L$ contributes an extra $\theta^{s-L+1}y_{\rm end}\ge
+\theta^{s-L}$ by following the virtual mass. A high run pays one
+factor $\theta^{-1}$ per all-high window. The remaining state ratios
+telescope. Short runs also satisfy the formula with no window factor.
+
+Flipping one zero to one affects at most $L+1$ windows. A window
+cannot change directly from all zero to all one. Hence $A$ grows
+by at least $uB/\theta^{L+1}\ge1.001$, enough to cover the disappearing
+$q_e$, while $u_e/u\ge1$. The bound remains valid on replacing $x$
+by any coordinatewise smaller public record with the same edge data.
+Also $A(x)A(\bar x)=(uB)^k$. These facts provide the early-stage
+score properties used in Appendix E. The implication from an LP
+violation to the required coordinatewise comparison is a separate
+property of the pricing procedure.

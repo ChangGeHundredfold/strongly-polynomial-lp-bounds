@@ -1,0 +1,122 @@
+\section{Exact certificates from signatures}\label{sec:recover}
+We first isolate what the search must return. For a subspace
+$E\subseteq\mathbb R^k$ put
+\[
+ \Sigma(E)=\{j:\exists x\in E,\ x\ge0,\ x_j>0\}.
+\]
+A signature records the membership of every coordinate. For a space
+depending on a parameter $t>0$, the requested output is the common
+signature for all sufficiently small positive $t$. No numerical value
+of $t$ is supplied to the search. The following reduction follows
+the skew lift of Hajiaghayi and Mittal \cite{hm}. We include its proof
+to specify the exact guarantee needed of a modified search.
+
+\subsection{The skew lift}
+Given $C\subseteq\mathbb R^k$ and $i\in[k]$, let $e_i$ be the $i$th
+unit vector and set
+\[
+ g=(t,t^2,\ldots,t^k)^\top,\quad K=g e_i^\top-e_i g^\top,\quad
+ E_t(C)=\{(x,w+Kx):x\in C,\ w\in C^\perp\}.
+\]
+Swapping the blocks of $E_t(C)$ yields its orthogonal complement.
+Indeed, skew symmetry annihilates the cross terms in the pairing
+and the two spaces both have dimension $k$.
+
+\begin{theorem}\label{thm:lift}
+For all sufficiently small $t>0$, coordinate $i$ of the first block
+belongs to $\Sigma(E_t(C))$ exactly when
+$P=\{x\in C:x\ge0,\ x_i=1\}$ is nonempty. In that event the entire
+first-block signature is the support of a unique minimizer of
+$g^\top x$ on $P$. That support determines a one-dimensional
+subspace of $C$.
+\end{theorem}
+\begin{proof}
+For each $t>0$ positivity of $g$ makes nonempty sublevel sets on $P$
+compact. There are finitely many vertices. For two distinct vertices
+their objective difference is a nonzero polynomial, so a single
+sufficiently small interval gives a strict ordering of all vertices.
+A bounded optimal face is the convex hull of its vertices. Thus
+there is one minimizer $x^*$ throughout this interval.
+
+By linear programming duality for the equalities defining $C$ and
+$x_i=1$, some $w\in C^\perp$ satisfies
+$g+w-e_i g^\top x^*\ge0$. This is $w+Kx^*$.
+Conversely any nonnegative lifted vector whose first block is positive
+at $i$ can be normalized to $x_i=1$. Writing $y=w+Kx$, for every
+$z\in P$ we get
+\[
+ 0\le z^\top y=g^\top(z-x).
+\]
+Hence $x=x^*$. A nonnegative lifted vector with $x_i=0$ can be
+added to the lifted optimum without changing the normalization.
+Uniqueness forces its entire first block to vanish.
+
+Finally, if the subspace of $C$ supported on the support of $x^*$
+had dimension at least two, it would contain a nonzero $v$ with
+$v_i=0$. Both $x^*+\epsilon v$ and $x^*-\epsilon v$ would belong to
+$P$ for sufficiently small positive $\epsilon$, contradicting
+extremality. If $P$ is empty the normalization itself rules out
+membership at $i$.
+\end{proof}
+
+\subsection{A decision procedure for weak inequalities}
+For $Hx\le h$ with $s$ rows let
+\[
+ C=\{(\alpha h-Hx,\alpha):x\in\mathbb R^d,\ \alpha\in\mathbb R\},
+ \qquad i=s+1 .
+\]
+Search $E_t(C)$ first. If the distinguished coordinate occurs,
+solve on the returned support with last entry one. The theorem
+ensures a unique normalized vector, whose preimage gives a feasible
+point. Otherwise search $E_t(C^\perp)$. Farkas' lemma gives a
+nonnegative vector in $C^\perp$ with positive last coordinate, since
+\[
+ C^\perp=\{(y,-h^\top y):H^\top y=0\}.
+\]
+Normalization returns $h^\top y=-1$. If $J$ is the support of $y$,
+then $\ker H_{J,:}^\top$ has dimension one. Each vector in that kernel
+extends by its last coordinate to the restricted orthogonal space
+in Theorem~\ref{thm:lift}. Consequently $|J|\le1+\operatorname{rank}H$.
+All recovery solves use the original coefficients of the spaces,
+independently of $t$.
+
+\subsection{The three decisions}
+Apply Appendix A first. In the following list $(A,b,c)$ denote the
+compressed data. A search needs no information about feasibility,
+rank, or strict complementarity in advance.
+\begin{enumerate}
+\item Decide $Ax\le b$. On failure return the Farkas vector.
+Otherwise retain the recovered point.
+\item Decide $Ad\le0$ and $c^\top d\ge1$. Success gives an improving
+ray and the point from the first step. Any strictly improving
+recession direction permits this normalization.
+\item In the remaining case feasibility and boundedness imply the
+existence of a strictly complementary optimal pair by the
+Goldman--Tucker theorem~\cite{gt}. Solve the linear equalities
+$A^\top y=c$ and $b^\top y=c^\top x$ by affine parametrization.
+Write $s=b-Ax$. The inequalities are $s,y\ge0$ and $s+y>0$.
+For an affine expression $f(v)=Lv+q$ put
+$f^h(u,\alpha)=Lu+\alpha q$. Replace weak inequalities by their
+homogeneous versions, require $(s+y)^h\ge\mathbf1$ and
+$\alpha\ge1$. Scaling by the larger of one and the inverse of the
+smallest strict slack gives feasibility in one direction. Dividing
+by $\alpha$ gives the converse. Nonnegativity and objective equality
+imply $s^\top y=0$, hence complementary slackness coordinatewise.
+\end{enumerate}
+There are at most six signature searches. The largest weak system
+has $3m+1$ rows, giving lifted dimension at most $6m+4$ before
+constant padding. The constant number of linear solves can use
+ordinary elimination with deterministic nonzero pivot selection.
+For rational inputs, clearing denominators and expressing the
+elimination entries as ratios of minors gives polynomial bit height.
+A constant number of such transformations preserves this property.
+
+\subsection{Checking the result}
+In original coordinates, accept an infeasibility witness only if
+$y\ge0$, $A^\top y=0$ and $b^\top y<0$. Accept a ray only together
+with a feasible point, $Ad\le0$ and $c^\top d>0$. For an optimal pair
+check both feasibility systems and objective equality, and test
+$b-Ax+y>0$ if strict complementarity is requested. The inequalities
+$0\le y^\top(b-Ax)$ and weak duality prove soundness. These checks
+cost $O(mn+m+n)$ exact operations. They detect an erroneous answer
+but cannot guarantee that an answer will be found.

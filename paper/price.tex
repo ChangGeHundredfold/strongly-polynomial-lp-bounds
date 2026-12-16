@@ -1,0 +1,56 @@
+\newpage
+\section{A single price for all stages}
+We derive the early-stage rate from explicit hypotheses on the
+history calculation. The same price must serve both signs and all
+stages, so choosing a median separately at each stage would require
+an additional argument.
+
+For a finite nonempty list of quoted real prices, partition its indices
+into stages of lengths $d_i$. For a threshold $y$ write $w_i(y)$
+for the indicators of quotes at most $y$ in stage $i$.
+For each early stage put
+\[
+ P_i(w)=A_i(w)^z/S_i(w),\qquad
+ A_i(w)A_i(\bar w)\ge(u_iB_i)^{d_i}.
+\]
+Here $P_i(w)$ is a score, distinct from the scalar price exponent
+in Section 3. Assume $A_i>0$, $S_i>0$ and that changing one zero
+to one multiplies $A_i$ by at least $\gamma_i^{1/z}$.
+Appendix C implies $P_i$ is nondecreasing in every bit.
+Theorem 1 gives
+\[
+ P_i(w)P_i(\bar w)\ge
+ b_i:=(u_i B_i)^{zd_i}/(\kappa_i C_i^{d_i}).
+\]
+Allow other stages with any positive monotone scores satisfying a
+uniform complementary product bound $b_i>0$.
+
+\textbf{Lemma E.1.} Write $P(w)=\prod_i P_i(w_i)$. Select the
+smallest quoted price $y_*$ for which $P(w(y_*))\ge P(\bar w(y_*))$.
+Both the record of quotes at most $y_*$ and the record of quotes
+at least $y_*$ have score at least $\prod_i\sqrt{b_i}$.
+
+\textit{Proof.} The maximum quote passes by monotonicity. At the
+selected quote the larger score is at least the geometric mean.
+Immediately below it the record $v$ contains exactly the strictly
+smaller quotes. If there is a preceding distinct quote, minimality
+implies $P(v)<P(\bar v)$. Otherwise $v$ is all zeros and monotonicity
+gives the weak inequality. In both cases $\bar v$ is precisely the
+record for the opposite sign, including all ties. Apply the same
+geometric mean bound. \hfill$\square$
+
+\textbf{Rate calculation.} Suppose the integrated bound for either
+sign is a common prefactor times
+$\prod_i[Z_i^{zd_i}(r_i\rho_i/\beta_i^7)^{d_i}]/P(w)$,
+with the corresponding numerators for later stages.
+Substituting the lemma, each early factor is bounded by
+\[
+ \sqrt{\kappa_i}
+ \left[\frac{Z_i^z(r_i\rho_i/\beta_i^7)\sqrt{C_i}}
+ {(u_iB_i)^{z/2}}\right]^{d_i}
+ =\sqrt{\kappa_i}\,r_i^{-zd_i V_i^*},
+\]
+where $V_i^*$ is the unrounded rate in Section 3. For $r_i>1$,
+rounding the rate down preserves the upper bound. The fixed number
+of stages makes the product of the $\sqrt{\kappa_i}$ constant.
+This calculation requires the stated integrated bound for each sign.

@@ -3,3 +3,5 @@ __pycache__/
 /bounds.aux
 /bounds.log
 /bounds.out
+
+/bounds.toc

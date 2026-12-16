@@ -1,0 +1,65 @@
+\section{Exact verification and limits of the result}
+\subsection{Reproducing the finite calculations}
+Run both commands at the repository root with Python 3.12.
+\begin{verbatim}
+python -I -B -X utf8 certificates/round87_pricing/ledger87.py
+python -I -B -X utf8 paper/schedule.py
+\end{verbatim}
+The first command checks the witnesses and the operation table.
+The second checks the edge ranges, regenerates all twenty rows
+from the supplied rate data and compares them with the typeset table.
+It sums the widths independently at both grid points. Both programs
+use the same underlying data and rate code. Keep assertions enabled.
+
+\paragraph{Constructing the arrays.}
+On a rank interval $(l,h]$ use the density cap
+$f=F_{ij}U/g_i$ from the supplied transition table $F$ and
+normalization $U$. These are inputs to the calculation.
+Round $f(h-l)$ upwards on the $10^{-14}$ grid to get $M'_{ij}$.
+In Appendix C take $a=m_e$, $c=(B-1)/(1-l)$ and $h=W_j$.
+The denominator $1-w\le1-l$ gives the required lower bound for $q$.
+Round the integral upper bound outwards and take its minimum with
+the raw mass cap. Increase it if necessary to at least
+$M'_{ij}/\gamma$, with $\gamma$ a lower approximation to
+$1.001^{8000}$, and round up to obtain $D_{ij}$. Round
+$(u/u_{ij})^{8000}$ upwards to obtain an upper bound $H_{ij}$.
+The power routine rounds a positive denominator down when bounding
+its reciprocal from above. For a subtracted reciprocal the direction
+is reversed. This distinction is necessary in the integral of
+Appendix C.
+
+\paragraph{Testing the witnesses.}
+For each memory length the input is a positive integer matrix in
+\texttt{bound20.json} or \texttt{bound21.json}. The low operator has
+denominator $10^{14}$ and the high operator uses a mass and a
+discount with joint denominator $10^{28}$. Both composition orders
+therefore admit the common denominator $10^{42}$. Greedy sorting
+is by integer products, so ties introduce no approximation.
+Taking the smaller numerator at each entry and comparing against
+the corresponding witness entry tests Theorem 1. The decimal upper
+bound on the maximum quotient is rounded upwards. No numerical
+eigenvector routine is needed to check the proposed matrices.
+
+\subsection{What the remaining hypotheses require}
+The rate table alone cannot prove a claim about an adaptive execution.
+For example, a total mass cap of one on a rank interval permits a
+point mass at its upper endpoint. There $q=1$, so the low inverse
+moment is one. A uniform density on a nontrivial interval with the
+same total mass has strictly smaller inverse moment whenever $m_e>0$.
+This is why the proof needs conditional density control even after
+the history is fixed.
+
+For the LP application one must establish that the selected rank
+measures satisfy the stated bounds for every applicable row, that
+the ideal score inequality survives the actual pricing and clipping
+rules, and that all stage transitions use compatible reference
+weights. The table in Section 4 also requires an implementation
+bound for the modified data accesses, including retries and rational
+heights. Appendix B accounts for the comparison center. It does not
+supply the costs of those separate operations.
+
+The contribution of the finite calculations is a reproducible
+threshold for a specified schedule. The application in Section 5
+depends on these algorithmic obligations. Resolving a shorter
+trial budget is a further question and is unnecessary for that
+application.
