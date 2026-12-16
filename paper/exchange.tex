@@ -1,0 +1,85 @@
+\subsection{Certifying a rejected quote by signed exchanges}
+For the long-record ranked oracle let $g$ be the price gradient of
+the weighted sum of ordered positive utilities $b_s-y_s$, using
+fixed priorities. Ground has value and direction zero. Write
+$U=\sum |u_i|$. The eighty interval tests in \texttt{fee.py}
+give $-D'\ge0$ and $D(1)>0$, hence $D\ge0$. Individual weights
+need not decrease.
+
+\begin{lemma}
+Fix a finite trajectory independently of fresh reference draws.
+On segment $j$ let the displacement divided by a positive scalar
+be $\tilde d_j$, with $\|\tilde d_j-d_j\|_\infty\le e_j$.
+Allow common endpoint perturbations independent of the draws.
+Retain only exchanges on a prescribed set of active axes for each
+segment. Under the true product law the expected retained sum
+in $(g_{\rm end}-g_{\rm start})^\top\tilde d_j$ is nonnegative.
+\end{lemma}
+\begin{proof}
+Condition on perturbations and the two draws at a crossing above
+ground. If $p$ is the probability of preceding the crossing, the
+number preceding among the other draws has law $\mathrm{Bin}(k-2,p)$.
+With $i$ preceding, the slope jump is
+$(u_{i+1}-u_{i+2})|\Delta\tilde d_j|$, where $\Delta$ subtracts
+the two slot coordinates. Its conditional mean is
+$-D'(p)|\Delta\tilde d_j|/[k(k-1)]$. Below ground it vanishes.
+At a ground crossing condition on one draw. The remaining count
+has law $\mathrm{Bin}(k-1,p)$ and the mean jump is
+$D(p)|\Delta\tilde d_j|/k$. Activity depends only on the axis
+and fixed trajectory, so summation preserves nonnegativity.
+
+To handle ties add small priority offsets to entities and ground,
+then smaller independent continuous offsets to draws, constant
+along each segment. Finite supports and perturbation grids allow
+all strict endpoint orders to be preserved. Nonparallel triple
+crossings have probability zero. Reordering identical copies does
+not change the gradient since they have identical directions.
+\end{proof}
+
+\paragraph{Transfer to fixed representatives.}
+Suppose on each axis $\sum_{j\ {\rm active}}|\Delta d_j|\le D_*$
+and $\sum_j e_j\le E$. Suppose all keys of that axis on inactive
+segments lie in one open bin, called its last bin. Representatives
+with any difference in such a bin are exceptional. Otherwise put
+\[
+ H=\sum_j\mathbb E[(g_{\rm end}-g_{\rm start})^\top d_j]+2UE .
+\]
+There are no inactive inversions on these rows. Each active pair
+inverts at most once per segment with coefficient at most $2U$
+in absolute value. Thus both $|H|$ here and the absolute retained
+true sum are bounded by $C=2UJ_k(D_*+2E)+2UE$ or any larger cap.
+Set $\bar H=C$ on exceptional rows and require $\bar H\ge H$
+elsewhere. Charge $2C$ to each last bin. To every open bin $I$
+on an axis add
+\[
+ 2U\sum_{j\ {\rm active}}|\Delta d_j|
+ \sum_{a\in\{\rm start,end\}}\Pr(K_{ja}\in\overline I)
+\]
+with $K_{ja}$ the endpoint key. Total fees per axis are at most
+$2C+8UD_*$ since each key meets at most two closures.
+
+Outside the last bins the retained true sum equals the full
+gradient difference. Replacing directions by $d_j$ costs at most
+$2UE$ by the endpoint gradient norm. Sort each endpoint order
+into the representative order by adjacent inversions. Only a
+comparison with key in its open bin closure can invert, at cost
+at most $2U|\Delta d_j|$. Thus the filled score plus fees dominates
+the retained sum, including exceptional tuples by the cap.
+The representative has the same bins, including singletons,
+throughout the attempt. Each auxiliary pair has expected fee
+bounded by the expected sum on all true pairs by embedding before
+sorting. Taking $Q_e$ to be $J_k$ times that true sum proves
+the third inequality of \eqref{eq:fill}. Hence
+$B_{\rm fee}=J_k(2C+8UD_*)$ suffices. Choose $A$ and the rounding
+mesh to satisfy the second inequality.
+
+\paragraph{Terminal rejection.}
+If $-\mathbb E_{P_t}g(y+\vartheta v)^\top v>\beta_{\rm a}$,
+take the single segment from $y+hZ$ to $y+\vartheta v$,
+$\|Z\|_\infty\le1$, with all axes active, $d=v$ and $E=h/\vartheta$.
+If $\|\mathbb E_{P_t,Z}g(y+hZ)\|_1\le\beta_{\rm a}/4$ and
+$2UE$ plus upward rounding is at most $\beta_{\rm a}/4$, then
+$\mathbb E_{P_t}\bar H\le-\beta_{\rm a}/2$. This proves the
+first inequality for $b_0\le\beta_{\rm a}/4$. Earlier stopping
+still requires a negative mean on the learner table. The exchange
+lemma controls the reference side of this comparison.

@@ -4,9 +4,9 @@ The numerical threshold belongs to Proposition 2. Corollary 3 applies it to gene
 
 | Question | Established in this draft | Remaining implication |
 |---|---|---|
-| Which reference is protected by adaptive pricing? | Sections 9 and 9.4 give a product-law comparison, conditional rank selection and a single menu row across all witness rounds of a fixed-bin attempt. | Prove that the implemented correlated learner meets the weighted-mean tolerance and that the true penalized witness has the required current mean. Tie the monotone failure profile and external integral credit to its calibrated outputs on every stage. |
-| Can the score be carried through history changes? | Section 10 proves a six-draw positive-part bound, a recursive comparison under positive transport, and the integrated widening budget. | Construct the common atom space including new pivots and prove domination after all contributions to the same atom are added. Verify that the resulting transported masses are bounded by the supplied profile tables and that a single reference survives changes of encoding. |
-| Does the final service fit exponent five? | Section 11 proves the indexed quantile bound and the fixed-bin aggregation needed to defer registration. | Give the full sparse auxiliary price algorithm on arbitrary correlated tables with total work within the service budget. Prove the bounds on newly generated records and on rational heights after retries and re-encoding. |
+| Which reference is protected by adaptive pricing? | Sections 9.5–9.9 prove the current-mean and correction estimates with a fixed comparator, the signed exchange inequality, termination of the full-table version and the coupled rank integral. | Derive the pointwise calibrated sign bounds for the actual rows. Verify the publication and grid conditions across the schedule. Bound the accelerated search and its approximation errors. |
+| Can the score be carried through history changes? | Section 10.7 derives relative and absolute caps with persistent names, a single pivot birth and additive projection of collisions. | Check the splitting and multiplier assumptions for the supplied marked tables. Verify that the reference survives re-encoding with the stated loss. |
+| Does the final service fit exponent five? | Section 11 derives the indexed quantile and registration bounds and a correlated single-winner oracle for arities five and six. | Account for the full service including signed ranks at earlier stages, table construction, regenerated records, retries and rational heights. |
 
 ## Boundary cases used in the audit
 
@@ -17,4 +17,4 @@ The numerical threshold belongs to Proposition 2. Corollary 3 applies it to gene
 
 ## Verification scope
 
-Run the three commands in Section 12.1 from the repository root. The tests reuse fixed profile and marked-mass data. They do not generate a transcript of a general LP execution. The additional arity-25 row is a comparison case outside the twenty-stage schedule.
+Run the five commands in Section 12.1 from the repository root. The tests reuse fixed profile and marked-mass data. They do not generate a transcript of a general LP execution. The additional arity-25 row is a comparison case outside the twenty-stage schedule.

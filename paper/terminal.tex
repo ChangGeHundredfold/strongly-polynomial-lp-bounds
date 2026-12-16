@@ -1,0 +1,124 @@
+\subsection{A winner oracle for correlated tables}
+\begin{theorem}\label{thm:winner}
+Fix $k=5$ or $6$ and a constant rational tolerance $\delta>0$.
+Consider $O(N^k)$ games with arbitrary joint weights summing to
+one, each with $k$ signed names and ground. A name $s$ has bid
+$b_s$, utility $b_s-y_s$ and $y_{-s}=-y_s$, with ground fixed
+at zero. In $\soft(N^k)$ indexed arithmetic operations one can
+choose $y$ so that for every antisymmetric $v$ of norm at most
+one in the maximum norm, every $a>0$ and every selection of winners
+at $y+av$,
+\[
+ \mathbb E v_{\rm winner}\le\delta .
+\]
+All intermediate heights are polynomial for rational input of
+polynomial height.
+\end{theorem}
+\begin{proof}
+Assume $\delta<1$, reducing it if necessary. Set
+$\epsilon=\delta/(16(k+1)^2)$. For each ordered pair of positions
+and names, partition the bid differences into ordered bins of
+conditional weight at most $\epsilon$, except for singleton values.
+Isolate heavy atoms and greedily pack consecutive remaining atoms,
+closing a bin before overflow. Consecutive light bins between
+heavy atoms have combined mass above $\epsilon$, giving a constant
+number of bins. Ignore zero weight games. Use strict comparisons
+for a guaranteed winner, declaring an exact tie according to fixed
+priority if ties are to be resolved that way. For now fix priority.
+For each position $i$ let $A_i$ indicate that all its comparisons
+win throughout their respective bins. The score
+\[
+ W=-1+\sum_i(1+v_{s_i})A_i
+\]
+lies between $-1$ and the selected score. A priority winner can
+fail its guarantee only in a bin straddling a comparison cutoff.
+There is at most one such bin per conditional group, hence expected
+loss at most $2k(k+1)\epsilon$. To cover arbitrary ties simultaneously,
+use priority by decreasing $v_{s_i}$, breaking residual ties by
+position. This priority is constant within each group for fixed $v$
+and dominates all selections.
+
+Each summand factors over two vertex sets. Fix the central position
+and group by its name. Split the remaining real positions as evenly
+as possible, placing the comparison with ground on the left for a
+real center. A vertex lists the names on its side and their bin
+indices against the center. Its function tests these comparisons,
+including the factor $1+v_{s_i}$ on the left. Each side has at least
+two free names. Group each side into batches of $N^2$ vertices.
+Pairing batches within each center name gives $O(N^{k-4})$ blocks
+in total per position, also when the center is ground.
+
+Round the game law to $L=cN^k$ equal occurrences by rounding down
+and distributing the remainder to distinct games. Take the integer
+$c$ large enough for total absolute error at most $\delta/8$.
+Each occurrence supplies an edge in every position family.
+Within each block split into chunks of at most $N^4$ edges,
+then clone vertices in groups of at most $N^2$ incident edges.
+Use fresh vertices per chunk. This gives $O(N^{k-4})$ blocks
+of order $O(N^2)$, maximum degree $N^2$, and $p=O(N^{k-2})$
+vertices, so $pN^2=O(L)$. Apply the simultaneous selection lemma
+of \cite{hm} (\texttt{pricing.tex}, label \texttt{pc:select})
+with error $\delta/[8(k+1)]$ per family. Its uniform bilinear
+bound applies since cloned functions are bounded by two and one.
+Round the resulting $O(p\log^2(2p))$ weights to equal copies as
+above with absolute error sum at most $\delta/8$ using
+$\soft(N^{k-2})$ copies. The original expected winner score is
+therefore at most the new expected priority score plus
+$2k(k+1)\epsilon+3\delta/8$. Only the original law needs a
+straddling-bin bound.
+
+For clarity, the selection lemma charges near-linear work in
+occurrences plus a polylogarithmic number of matrix products
+and quadratic work per block. In its proof powers are computed
+after clearing a common denominator, with polylogarithmic bit
+length. For integer matrices of order $s$ bounded by $U$ let
+$T=sU^2$ and choose a power of two $Z>2T$. With zero-based indices
+form by Horner evaluation
+\[
+ \sum_t\left(\sum_i A_{it}Z^i\right)
+ \left(\sum_j B_{tj}Z^{sj}\right)+T\sum_{h<s^2}Z^h .
+\]
+The digit at $i+sj$ is $(AB)_{ij}+T$. Read digits from the top
+by binary search in $[0,2T]$ and subtraction. This costs
+$\soft(s^2)$ scalar operations with polynomial bit length and
+gives the claimed selection cost in this model.
+
+\paragraph{Balancing the equal copies.}
+Give each copy a left choice $u=s$ maximizing $b_s-P_s$ and a
+right choice $u=-s$ maximizing $b_s+P_{-s}$ on unrestricted node
+potentials $P$, including ground. Maintain equal left and right
+counts at each node. Start empty at zero potentials. Insert both
+maximizers, say at $a',b'$. A left reassignment $u$ to $w$ supplies
+an arc $u\to w$ with length $b_{\rm old}-b_{\rm new}+P_w-P_u$.
+A right reassignment supplies the reverse arc with the corresponding
+reversed potential difference. Lengths are nonnegative by optimality.
+There is a path from $a'$ to $b'$ through ground using the inserted
+choices, omitting any zero-length stay. Compute distances from $a'$
+truncated at the distance to $b'$, including unreachable nodes at
+that cap. Set $P_u\gets P_u-d_u+d_0$. The triangle inequalities
+preserve nonnegative lengths and a simple shortest path becomes
+tight. Reassign along it. Each left choice has a unique old tail
+and each right choice a unique old head, so none moves twice.
+Tightness preserves optimality and the path restores balance.
+For equal endpoints no move is required.
+
+Store an indexed heap per ordered node pair keyed by bid loss.
+All arcs in it have the same potential shift. Dense Dijkstra
+and updating the constantly many alternatives of each moved choice
+cost $\soft(N^2)$ per insertion. All potentials have a common
+denominator dividing the product of input bid denominators.
+Each update increases the maximum absolute size plus one by at
+most a factor $O(N)$ after including the largest bid in this bound.
+
+The sum of the two maxima over copies is minimized at the balanced
+potentials since the chosen affine terms sum to a constant.
+Reflection $P_u\mapsto-P_{-u}$ preserves the objective, hence by
+convexity the antisymmetric average $y$ minimizes it too. There
+it equals twice the sum $F(y)$ of ordinary winning utilities.
+Evaluating winners at $y+av$ back at $y$ gives
+$F(y)\le F(y+av)\le F(y)-a\sum v_{\rm winner}$.
+Thus the equal-copy mean is nonpositive for every tie selection.
+The preceding error bound proves the result.
+\end{proof}
+This theorem concerns a single winning position. A signed sum of
+several ranks does not generally have this convex objective.

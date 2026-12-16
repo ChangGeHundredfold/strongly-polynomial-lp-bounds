@@ -16,6 +16,8 @@ The exponent counts exact scalar operations with short-address access. Sections 
 
 [Proof status and remaining obligations](paper/audit.md)
 
+Section 9 now gives a terminating full-table signed pricing procedure under explicit grid and comparison conditions. Its repeated scans can exceed the scheduled cost. Section 10 treats transport with one pivot birth, and Section 11 gives a correlated winner oracle for the last two auxiliary arities. The general LP application remains conditional.
+
 ## Which exponent applies?
 
 After the wide-input reduction, $N=O(M)$. The table excludes the common input cost. Each trial schedule uses a per-trial exponent of $24.70257390$.
@@ -43,6 +45,13 @@ Compare the output with [expected.txt](expected.txt). The final line begins with
 Run the [twenty-stage check](paper/schedule.py) with `python -I -B -X utf8 paper/schedule.py` to compare the typeset table with the exact rate data and check both adjacent exponents.
 
 Run the [local pricing and history checks](paper/check_interfaces.py) with `python -I -B -X utf8 paper/check_interfaces.py`. Sections 9-11 derive the rank selection, shared record selection, retention and clipped quantile bounds. The checks use supplied profile tables and test finite examples of quantile processing.
+
+Run the additional exact feedback and assignment checks from the repository root.
+
+```console
+python -I -B -X utf8 paper/check_feedback.py
+python -I -B -X utf8 certificates/round65_sign/test_auction.py
+```
 
 Rebuild the paper with `pdflatex paper/bounds.tex` three times from the repository root to resolve the contents and references.
 

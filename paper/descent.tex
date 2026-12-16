@@ -1,0 +1,104 @@
+\subsection{A terminating full-table implementation}\label{sec:slow}
+For the signed rows there is a way to remove the trajectory
+assumptions if we allow a larger operation count. Use the full
+auxiliary table and no jumps. We give explicit termination bounds
+to distinguish the feedback guarantee from the faster service
+requirement. Assume fixed bins with additive representatives,
+positive tolerance, nonnegative prefix sums of the rank weights
+(as checked by \texttt{fee.py}), and a public bound $B_h$ on
+$\lceil\log_2(h_0/h_{\rm end})\rceil$ with
+$h_0=1+\max |b_s|$ and
+$h_{\rm end}=\beta_{\rm a}\vartheta/[64(1+U)]$.
+Use $S_0=\max(1,B_h)$ and take $h^+=rh/(64L)$ at every step.
+The number of ordinary steps is at most $S_0$ since width decreases
+by at least a factor of 64. The bound concerns the representative
+price grid. It must be polynomial in dimension to give a strongly
+polynomial count.
+
+\paragraph{A descent inequality on a discrete grid.}
+Let $\Phi_h$ be the expectation of the weighted sum of positive
+ordered utilities at $x+hZ$, with each distinct entity independently
+uniform on $\{0,1/B,\ldots,(B-1)/B\}$ and ground fixed.
+Let $F_h$ average the selected gradients, including ties.
+These are finite sums, computable by enumerating at most $B^k$
+labelings per row. For any center $x$, scale $R>0$, and displacement
+$w$ in normalized coordinates, put
+$\phi(d)=\Phi_h(x+Rd)/R$ and $G(d)=F_h(x+Rd)$. For
+$C_B=4k\sqrt{kU}$ we have
+\[
+ |\phi(d+w)-\phi(d)-G(d)^\top w|
+ \le 4k(R/h)\|w\|_W^2+
+          (C_B/B)\|w\|_W .                                  \tag{*}
+\]
+Indeed along the segment, outside finitely many breaks the slope
+is the selected gradient applied to $w$. Persistent ties have
+equal slopes. A pair can change order only when its initial
+perturbed difference lies in a closed interval of length
+$R|\Delta w|$. Conditioning on all but one involved entity
+bounds this probability by $R|\Delta w|/h+2/B$, since the
+remaining coefficient has magnitude at least one. For identical
+names $\Delta w=0$. Each inversion changes the directional slope
+by at most $2U|\Delta w|$. Sum over unordered pairs, integrate
+over the segment, and use
+$\sum_{\rm pairs}|\Delta w|^2\le2k\sum_{\rm slots}|w_s|^2$
+and $\sum_{\rm pairs}|\Delta w|\le k\sum_{\rm slots}|w_s|$.
+For the linear term one can use
+$\mathbb E\sum_{\rm slots}|w_s|\le
+\sqrt{k/U}\|w\|_W$ by Cauchy--Schwarz.
+
+\paragraph{Ordinary box.}
+Use (*) with width $h^+$, $R=Prh$ and
+$J(d)=\phi(d)+\|d\|_W^2/2$. Start at zero. Set
+$v=-d-W^{-1}G(d)$ and stop when $\|v\|_W^2\le\epsilon$.
+Otherwise replace $d$ by $d+\alpha v$, choosing
+\[
+ 0<\alpha\le1,\qquad
+ \alpha(4kR/h^++1/2)\le1/4,\qquad
+ C_B/B\le\sqrt\epsilon/4.
+\]
+Choose the largest dyadic step allowed and a common power-of-two
+grid size satisfying this and the initialization condition below.
+Every iterate stays in the unit box by convex combination, since
+$|G_i|\le W_{ii}$. The linear term of the update is
+$-\alpha\|v\|_W^2$. The quadratic and grid errors each cost at
+most $\alpha\|v\|_W^2/4$. Thus the decrease exceeds
+$\alpha\epsilon/2$. The unregularized potential changes by at
+most $U$ from its initial value inside the box, by the gradient
+one-norm bound. There are at most $2U/(\alpha\epsilon)$ updates.
+The returned point satisfies exactly the ordinary residual test.
+
+\paragraph{Initialization.}
+Use (*) with $x=0$, $R=h=h_0$, without the quadratic term.
+The potential is nonnegative by summation by parts against the
+decreasing positive utilities, and at zero it is at most $2U$.
+Set $v=-W^{-1}G(d)$ and iterate as above until
+$\|G(d)\|_1\le\theta/4$, replacing $\epsilon$ in the step and
+grid conditions by $\theta^2/(16\Lambda)$. Before stopping,
+$\|v\|_W^2$ exceeds this value by Cauchy--Schwarz. The same
+decrease estimate proves termination without a box constraint.
+
+\begin{theorem}
+Under the grid, prefix and common-bin conditions above, the
+full-table signed search terminates with an ordinary witness,
+a post, or a filled correction satisfying \eqref{eq:fill},
+provided the precision of the bins and charge rounding satisfies
+Section 9.6 and the product comparison of Section 9.1 holds.
+\end{theorem}
+\begin{proof}
+The initialization and every ordinary step terminate by descent.
+Apply the threshold test after each step. At a crossing evaluate
+$H$ exactly on the full table with $\bar H=H$.
+Otherwise terminal width is reached with small gradient. Run the
+projected ascent of Section 9.5. If it gives a witness, test its
+actual auxiliary mean and use Section 9.6 on rejection. These
+exhaust the possibilities. In the terminal rejection charge use
+$D_*\ge2$ and enlarge the common cap if necessary. For fixed
+arity all sums are finite. With polynomial $B_h$ and polynomially
+many walls, $A,P$ are polylogarithmic for fixed tolerances,
+so the fee bound grows only polylogarithmically. The number
+of field evaluations is
+$O(1+S_0(1+PL)/\epsilon)$ with constants depending on the row.
+Each can cost $O(K_{\rm rows}B^k)$, with additional scans for
+the fills and wall tests. This count does not give the service
+exponents of Section 5.
+\end{proof}

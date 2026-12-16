@@ -5,6 +5,8 @@ Run these commands at the repository root with Python 3.12.
 python -I -B -X utf8 certificates/round87_pricing/ledger87.py
 python -I -B -X utf8 paper/schedule.py
 python -I -B -X utf8 paper/check_interfaces.py
+python -I -B -X utf8 paper/check_feedback.py
+python -I -B -X utf8 certificates/round65_sign/test_auction.py
 \end{verbatim}
 The first command checks the witnesses and the operation table.
 The second checks the edge ranges, regenerates all twenty rows
@@ -19,6 +21,8 @@ It checks the shape of the failure polynomial, verifies the retention
 bounds and runs discrete tests for the quantile routine. The profile
 and marked mass tables are inputs. These tests do not reconstruct
 their underlying reference laws.
+The fourth checks finite feedback and packed arithmetic examples.
+The last compares assignment routines with direct small instances.
 
 \paragraph{Constructing the arrays.}
 On a rank interval $(l,h]$ use the density cap
@@ -63,13 +67,16 @@ The following tests of applicability are distinct from verifying
 the constants. Each concerns a specific implication in the algorithm.
 
 \paragraph{Adaptive pricing.}
-For the quote chosen by the correlated learner, one must prove that
-every protected product reference receives the required feedback
-after calibration. In particular the child failure profile must be
-monotone on each band, and the pre-transfer credit must bound the
-integral of $M_i S'(w)(1-Q(w))$ used in Section~\ref{sec:adaptive}.
-The greedy measure and polynomial checks apply after this implication.
-They cannot establish it for an unspecified adaptive price rule.
+Theorem~\ref{thm:attempt} reduces the correction to two exits.
+The exchange proof verifies the reference comparison under the
+axis movement and bin conditions. Section 9.7 proves the negative
+learner mean at the energy threshold. Section~\ref{sec:slow}
+proves termination by full scans. For the faster search one must
+bound the number of ordinary steps and jumps and establish the
+approximation errors within the service budget.
+The coupled signs give the monotone profile and the integral from
+pointwise bounds. Derive those bounds for each calibrated row,
+including its success term, marks and log denominator.
 
 \paragraph{Reference transport.}
 The proof of Section~\ref{sec:history} charges losses against a mass
@@ -84,16 +91,17 @@ $\mathcal T V\le V'$ and $\mathcal T K\le K'$ then
 The first inequality follows by applying positivity to both
 pointwise upper bounds. This argument requires domination after
 coincident descriptors are merged. Separate bounds on each copy
-can fail to control the sum. It remains to derive both dominations
-for the marked tables, including newly created pivots, and to
+can fail to control the sum. Section 10 supplies the caps for one
+birth with persistent names. It remains to verify its splitting
+and envelope conditions for the marked tables and to
 check that their reference survives a change of encoding with the
 loss used in Section~\ref{sec:majority}.
 
 \paragraph{Implementation.}
 Section~\ref{sec:index} shows how to defer registration in a
-fixed-bin ascent. It remains to prove that the actual sparse
-auxiliary pricing oracle achieves the required weighted mean in
-the allotted time for every correlated input table. The cost must
+fixed-bin ascent. Theorem~\ref{thm:winner} handles the correlated
+winner subproblem. The signed trajectory and the construction of
+all its filled rows still need an end-to-end time bound. This must
 include preprocessing, all reassignment steps and any failed
 attempts. The height of the learner weights and the number of
 regenerated records must also remain polynomial across changes

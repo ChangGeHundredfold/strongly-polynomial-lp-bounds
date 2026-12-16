@@ -1,0 +1,167 @@
+\subsection{Feedback of an adaptive attempt}\label{sec:feedback}
+Here $p$ denotes the current probability law on actual experts,
+including the virtual experts used by the pricing procedure.
+It stays fixed within an attempt. The temporary probability law
+$P_t$ on auxiliary rows changes after each unsuccessful round.
+Conflating these two laws would invalidate the averaging argument.
+We follow the attempt in \cite{hm}, \texttt{pricing.tex}, with a
+second exit for a failed auxiliary search.
+
+Set $\varepsilon=10^{-8}$, $\tau=\varepsilon/8$, $\chi=16$ and
+$\beta_{\rm a}=\tau/(12\chi)$. The subscript distinguishes this
+tolerance from the transition multiplier in Section 7.
+Let $S$ bound the absolute unmarked gain and the one-norm of a
+feedback supergradient. For an ambiguous comparison use the upper
+gain $\theta_e S$, where $1\le\theta_e\le\chi$ is the mark multiplier.
+For unambiguous comparisons use the gain of the representative
+order, or zero for a cyclic order. Denote this function by
+$G_e(y,v;f)$, where $y$ is a tentative quote, $v$ specifies the
+perturbation, and $f$ is feedback. Once $v$ is fixed, comparisons
+are fixed. The ranked linear feedback is affine in $f$.
+Subtracting a nonnegative multiple of a positive part of an affine
+difference preserves concavity. The cyclic and ambiguity rules
+are constant in $f$. Thus
+\[
+ F(v;f)=\mathbb E_p G_e(y,v;f)
+\]
+is concave in its second argument and has a supergradient of norm
+at most $B_f=\max(1,\chi S)$ there. This claim requires no
+concavity in the first argument.
+
+\paragraph{Publishing before seeing the feedback.}
+Start at $v_1=0$. Return the first witness with
+$F(v_j;v_j)>\varepsilon/2$. Otherwise let $a_j$ be the above
+supergradient at $f=v_j$ and take a step $s=\varepsilon/(8B_f^2)$
+in direction $a_j$. Project onto $[-1,1]^N$ and round down on a
+dyadic mesh $\Delta\le s\varepsilon/(64N)$ containing both endpoints.
+Use $J=\lceil16N/(s\varepsilon)\rceil$ steps. For every fixed $f$
+in the box, the rounding increases the squared distance to $f$
+by at most $4N\Delta+N\Delta^2\le5N\Delta$. Projection cannot
+increase it. Expanding the squared norm before projection gives
+\[
+ 2s(F(v_j;f)-F(v_j;v_j))
+ \le\|v_j-f\|^2-\|v_{j+1}-f\|^2+s^2 B_f^2+5N\Delta .
+\]
+If no witness occurs, telescoping gives
+\[
+ \min_j F(v_j;f)\le\varepsilon/2+
+ \frac{N}{2sJ}+\frac{s B_f^2}{2}+\frac{5N\Delta}{2s}
+ \le\frac{81}{128}\varepsilon<\varepsilon .
+\]
+The sequence is computed without $f$. Use the common publication
+map of \cite{hm}, \texttt{experts.tex}, for the whole perturbation
+box. Only after feedback arrives select the minimizing index.
+If the exact gain $g'_e$ uses the actual key on short records, it
+agrees with $G_e$ off ambiguity and is bounded above by $G_e$
+on ambiguity. The same upper bound holds for long records which
+use $G_e$ directly. Consequently the factors
+$(1+\eta g'_e)/(1+\eta\varepsilon)$ have current mean at most one.
+For positivity require $1+\eta g'_e>0$ on each actual row.
+The sufficient test $\eta\max_e\theta_e S<1$ can be weakened
+by bounding just the negative part.
+
+\paragraph{Adaptive ambiguity charges.}
+For every oriented slot pair pool the occurrences in the current
+law, counting multiplicity. Suppose each open bin has conditional
+sample mass at most $\xi$, with weighted marginal CDF error at
+most $1/(2K)$ per occurrence, or replace $1/K$ below by twice
+the actual error including quantization. For any one open bin per pair,
+the sum of true occurrence masses in the selected bins is at most
+\[
+ A=\binom{q+1}{2}(\xi+1/K).
+\]
+Indeed use the two endpoint CDF bounds for each occurrence, with
+left limits for open upper endpoints. The sample masses sum to
+at most $\xi$ times the total occurrence mass. The same proof
+works for a weighted mixture of conditional marginal bounds even
+if some pairs have zero sample mass. Since the bounds hold for
+every endpoint, bins may be selected after observing the learner.
+At most two open-bin closures contain any key. Thus the expected
+count $D_e$ of ambiguous pairs is at most $2A$ provided all
+occurrences of a given pair use the same key. This is precisely
+why pivot offsets are pulled back before pooling.
+
+\paragraph{Ordinary witness exit.}
+Let $U$ bound the absolute auxiliary score and
+$J_k=k(k+1)/2$. In units where the product comparison of Section 9.1
+has multiplier one, use $C=2S+2J_kU$ and
+$V_e=G_e(y,v;v)-C\theta_e D_e$. Here $D_e$ counts ambiguous pairs.
+For the short-record version use the exact gain and charge the
+indicator of the inner intervals instead. In both cases
+\[
+ \mathbb E_p V_e\ge F(v;v)-2\chi(2S+C)A>3\tau
+\]
+when $2\chi(2S+C)A\le\tau$. Write $\sigma$ for the measure of
+marked independent draws reweighted by $M/\theta_e$ and
+$\rho_\sigma=M/\|\sigma\|\in[1,\chi]$. Multiplying back by
+$\theta_e$ cancels the reweighting. Ambiguity can increase the
+unmarked score by at most $2S$ per affected tuple. Changing to
+the common comparison row costs at most $2U$ per affected
+auxiliary pair, each paid by the true pair marginal as proved above.
+For short records the exact gain incurs no ambiguity increase.
+It follows that
+\[
+ \mathbb E_{\sigma/\|\sigma\|} V_e
+ \le\rho_\sigma\mathbb E_{\pi_\sigma}\ell_b
+\]
+for the auxiliary score $\ell_b$ on that row. A comparison multiplier
+other than one is absorbed into both $U$ and $\ell_b$. Long records
+can use one fixed additive representative for each feasible bin
+pattern: impose its difference inequalities on the common grid,
+tightening strict differences by one grid unit. The true differences
+are feasible, and shortest paths give a representative. Comparisons
+can change only on the charged open bins.
+
+\paragraph{Early exit with a filled auxiliary table.}
+This exit does not assume a successful tentative quote. Let
+$b_0>0$, $R_c=4\tau/b_0$ and let $\bar H_b$ be the filled score,
+$Q_e\ge0$ the charge on true experts. The three required inequalities are
+\begin{equation}\label{eq:fill}
+ \mathbb E_{P_t}\bar H\le-2b_0,\qquad
+ \chi\mathbb E_p Q\le b_0/4,\qquad
+ \mathbb E_{\pi_\sigma}\bar H\ge-\mathbb E_{\rm draws}Q .
+\end{equation}
+Here the last expectation uses the unweighted marked draw law.
+Use $\ell_b=R_c(\bar H_b+b_0/2)$ and
+$V_e=R_c\theta_e(b_0/2-Q_e)$. The three inequalities yield
+$\mathbb E_{P_t}\ell\le-6\tau$, $\mathbb E_p V\ge\tau$ and the
+same reference comparison as for an ordinary witness. For the
+middle inequality of \eqref{eq:fill}, if the sum of nonnegative
+charges over all bins of any one pair is at most $B_{\rm fee}$,
+the expected charge is at most $B_{\rm fee} A$ by bounding the
+mass of the heaviest bin separately for each pair. Any common
+multiplicity factor must be included in $B_{\rm fee}$. Upward
+rounding by $h$ on each of $q(q+1)/2$ axes adds at most
+$hq(q+1)/2$. This calculation requires no independence under $p$.
+
+\begin{theorem}\label{thm:attempt}
+Assume the publication, positivity, precision and product comparison
+conditions above. Suppose every unsuccessful round uses one of these two exits,
+with \eqref{eq:fill} on the early exit and
+$\mathbb E_{P_t}\ell\le\beta_{\rm a}$ on the ordinary exit.
+Assume the same comparison distribution for both exits throughout
+an attempt and a common $L\ge1$ bounding $|\ell|,|V|$.
+Then a probe either posts with the current-mean guarantee above
+or accumulates reference log gain at least $3M$.
+\end{theorem}
+\begin{proof}
+Apply the simultaneous regret estimate to $g=\ell/L$ with
+$\lambda=\beta_{\rm a}/L$. After at least
+$\max(1,\lceil\log_2(K_{\rm rows})/\lambda^2\rceil)$ witness
+rounds, the average of $\ell$ on every row is at most
+$3\beta_{\rm a}$. The mean witness $X$ therefore satisfies
+$\mathbb E_pX\ge\tau$ and
+$\mathbb E_{\sigma/\|\sigma\|}X\le3\chi\beta_{\rm a}=\tau/4$.
+Section 9.4 with $\gamma=\tau$ gives a correction of current mean
+at most one and reference log gain at least
+$\xi_c\|\sigma\|$, $\xi_c=\alpha\tau/2$. Rebuild the bins with
+the corrected weights. The auxiliary comparator may change between
+attempts. The true measure for the probe must remain fixed.
+Since $\|\sigma\|\ge M/\chi$, at most
+$\lceil3\chi/\xi_c\rceil$ consecutive corrections suffice.
+Earlier corrections have nonnegative reference gain if a later
+attempt posts. The counts of corrections and witness rounds per
+attempt are polylogarithmic when
+$L$ is polylogarithmic, $K_{\rm rows}$ polynomial and the tolerance
+fixed. Each projected ascent still uses up to $J$ steps.
+\end{proof}
