@@ -8,14 +8,38 @@
 \newcommand{\head}[1]{\par\medskip{\large\bfseries\color{ink}#1}\par}
 \newcommand{\soft}{\widetilde O}
 \begin{document}
-{\small\color{ink} RESEARCH NOTE \hfill 15 DECEMBER 2026}\par
-{\LARGE\bfseries A conditional arithmetic bound for general LP}\par
-Zhongshan Wang \hfill \href{https://github.com/ChangGeHundredfold/strongly-polynomial-lp-bounds}{Source and certificates}
-\head{Scope of the bound}
+{\small\color{ink} WORKING PAPER \hfill 16 DECEMBER 2026}
+\begin{center}
+{\LARGE\bfseries Arithmetic Bounds for Linear Programming\\[5pt] via Complementary Transfer Operators\par}
+\medskip
+{\large Shuyan Ge \qquad Rujun Jiang}
+\end{center}
+\begin{abstract}
+We analyze a deterministic trial schedule for linear programming.
+Pairing a binary record with its complement gives a uniform product
+bound from two finite matrix inequalities per memory length.
+We prove the product bound and derive the schedule exponent
+$28.70257390$ by solving a scalar growth inequality. The calculation
+allows the full fallback cost on every input. We state the algorithmic
+assumptions needed to interpret the schedule as an LP solution bound
+and identify the additional correctness question for shorter runs.
+\end{abstract}
+\head{1. Introduction}
 Consider $\max\{c^\top x:Ax\le b\}$ with $m\ge1$ explicit real inequalities
-and $n\ge1$ free variables. Write $M=m+1$. The current project estimate for
-a deterministic algorithm, conditional on the reductions and correctness
-arguments below, is
+and $n\ge1$ free variables. Write $M=m+1$. We study the cost of exact
+certificates for this problem. Hajiaghayi and Mittal \cite{hm} give
+explicit exponents for a framework based on maximum-norm contractions.
+Our question is how much growth a fixed sequence of stages can guarantee
+within an arithmetic budget. The difficulty is that two complementary
+records can achieve their largest values in different states.
+
+We retain both state indices in a positive matrix. Section 2 proves
+a bound for all record lengths from finite tests. Section 3 converts
+the resulting rate data into a schedule. Section 4 accounts for the
+cost of shorter runs. Section 5 separates the LP assumptions from the
+finite certificate checks.
+
+Under the hypotheses in Section 5, the resulting operation bound is
 \[
  \boxed{\soft\!\left(nM^{1.373}+M^{28.70257390}\right).}
 \]
@@ -26,21 +50,51 @@ control, with short-address access in the reduced problem. The estimate
 concerns operation counts. Polynomial intermediate heights for rational
 inputs depend on the inherited encoding and recovery arguments.
 
-\head{How the exponent is obtained}
-The fallback schedule allocates $\soft(N^4)$ root trials. Index its stages
-by $i=1,\ldots,s$, with pricing exponents $P_i$ and certified growth rates
-$V_i$. Put $\nu=10^{-7}$, $X_0=0$ and $X_i=t-4-P_i-2\nu$.
-For increasing widths, the required growth test is
-\[
- G(t)=\sum_{i=1}^{s}(X_i-X_{i-1})V_i
- =(t-4-P_1-2\nu)V_1+\sum_{i=2}^{s}(P_{i-1}-P_i)V_i>1.
-\]
-Solving $G(t)=1$ gives $t_*\simeq28.702573892557626$. Rounding
-$t_*+10^{-18}$ upward to eight decimals gives $t=28.70257390$.
-The resulting margin $G(t)-1$ is about $3.88\cdot10^{-10}$.
-The checker uses rational comparisons for the sign of this margin.
 
-The rate calculation uses two positive $79\times79$ integer matrices.
+\smallskip
+{\small\href{https://github.com/ChangGeHundredfold/strongly-polynomial-lp-bounds}{Reproduction files and source code}
+\hfill AI-assisted draft for author review}
+\newpage
+\head{2. A certificate for complementary records}
+Fix a memory length $L$ and let $q=79$. The supplied nonnegative
+arrays $D,M',H$ have size $q\times q$. They encode low-transition
+weights, mass caps and high-transition discounts, respectively.
+For $v\ge0$ define
+\[
+ (T_0v)_i=\sum_j D_{ij}v_j,\qquad
+ (T_1v)_i=\max_{\substack{0\le p_j\le M'_{ij}\\\sum_j p_j\le1}}
+                 \sum_j p_j H_{ij}v_j .
+\]
+Both maps preserve order and are positively homogeneous. To compute a
+row of $T_1$, sort $H_{ij}v_j$ in decreasing order and allocate mass up
+to each cap until the budget is exhausted. Indeed, moving mass from a
+smaller coefficient to a larger unsaturated one cannot decrease the
+objective. This also explains why the discount enters the sorting key.
+
+Let $L_a$ apply $T_a$ to every column and $R_a$ apply it to every
+row, viewing the row as a column for the operation. Define
+\[
+ F_a(Y)=\min\{L_a R_{1-a}Y,\ R_{1-a}L_aY\}
+\]
+entrywise. For a word $w=w_1\cdots w_k$ set
+$v(w)=T_{w_1}\cdots T_{w_k}{\bf1}$ and $S(w)=\|v(w)\|_\infty$.
+Write $\bar w$ for its bitwise complement.
+
+\textbf{Theorem 1.} Suppose $X_0=X>0$ entrywise, $X_1=X^\top$
+and $F_0(X_b)\le C X_0$ for $b=0,1$ with $C>0$. Then every word satisfies
+\[
+ S(w)S(\bar w)\le \frac{\max_{ij}X_{ij}}{\min_{ij}X_{ij}} C^{|w|}.
+\]
+\textit{Proof.} Transposition gives $F_1(X_b)\le C X_1$ for both
+values of $b$. For nonnegative $x,y$, positive homogeneity shows that
+both orders on $xy^\top$ give $(T_ax)(T_{1-a}y)^\top$.
+Thus $Y(w)=v(w)v(\bar w)^\top$ satisfies $Y(aw)=F_a(Y(w))$.
+For the empty word, the all-ones matrix is bounded by either
+$X_b/\min_{ij}X_{ij}$. Prepending one bit at a time and using
+monotonicity gives $Y(w)\le C^{|w|} X_{w_1}/\min_{ij}X_{ij}$ for
+nonempty words. Taking the largest entry proves the claim. \hfill$\square$
+
+The numerical test uses two positive $79\times79$ integer matrices.
 For each memory length it evaluates both transfer orders on the matrix
 and its transpose, takes the entrywise smaller result in each orientation,
 then bounds the largest normalized ratio. Rounding upward to twelve
@@ -53,12 +107,54 @@ Transfer bound & 0.050738052515 & 0.050762163655\\
 \bottomrule
 \end{tabular}
 \end{center}
-These checks establish finite inequalities. Applying them to every LP
-requires the pricing, reference and negative-moment arguments that connect
-the schedule to the algorithm.
+
 \newpage
-{\small\color{ink} GENERAL LINEAR PROGRAMMING \hfill EXECUTION AND CORRECTNESS}
-\head{What changes with fewer trials?}
+\head{3. From transfer bounds to a schedule}
+The checker computes the two maxima in Theorem 1 using integer
+arithmetic with a common denominator $10^{42}$ before dividing by
+the witness entries. It also checks $\max X/\min X<10$. Each stage
+selects a memory length and uses its bound $C_L$ in a rate calculation.
+
+For clarity, let $r$ be the scale ratio, $\rho$ the retained fraction,
+$u$ the minimum payment factor and $B,Z,\beta$ the positive normalization
+parameters in the supplied stage data. With $z=8000$, the early-stage
+rate is a downward approximation to
+\[
+ \frac{\tfrac12\log(uB/Z^2)+
+  \big(\tfrac12\log(1/C_L)-\log(r\rho/\beta^7)\big)/z}{\log r}.
+\]
+The calculation uses lower bounds for positive log contributions
+and upper bounds for the subtracted term and positive denominator.
+The final two stages have separate rates. We take these rates as
+inputs to the following budget problem. Their validity as estimates
+for LP trajectories is a separate hypothesis.
+
+\textbf{Proposition 2.} For the supplied rates and prices the schedule
+with exponent $28.70257390$ passes the strict growth test, and the
+preceding multiple of $10^{-8}$ fails it.
+
+\textit{Proof.} The fallback schedule allocates $\soft(N^4)$ root trials. Index its stages
+by $i=1,\ldots,s$, with pricing exponents $P_i$ and certified growth rates
+$V_i$. Put $\nu=10^{-7}$, $X_0=0$ and $X_i=t-4-P_i-2\nu$.
+For increasing widths, the required growth test is
+\[
+ G(t)=\sum_{i=1}^{s}(X_i-X_{i-1})V_i
+ =(t-4-P_1-2\nu)V_1+\sum_{i=2}^{s}(P_{i-1}-P_i)V_i>1.
+\]
+Solving $G(t)=1$ gives $t_*\simeq28.702573892557626$. Rounding
+$t_*+10^{-18}$ upward to eight decimals gives $t=28.70257390$.
+The resulting margin $G(t)-1$ is about $3.88\cdot10^{-10}$.
+The checker uses rational comparisons for the sign of this margin.
+
+
+Since $V_1>0$, every $t\le t_*$ fails the strict test. In particular
+$28.70257389<t_*$. The schedule checker also verifies $X_i>X_{i-1}$
+for every stage. \hfill$\square$
+
+This conclusion concerns the specified rates, reserve and decimal
+grid. It gives no lower bound for other LP algorithms.
+\newpage
+\head{4. What changes with fewer trials?}
 Fix the same schedule and write $C=t-4=24.70257390$. If the number of
 root trials is $\widetilde\Theta(N^p)$, the tree costs $\soft(N^{C+p})$.
 To see which other terms compete, put $X=C-5-2\nu$, $d=12.264$ and
@@ -97,13 +193,49 @@ every input. For the reduced trial schedule the unresolved step is to
 bound the cumulative prediction loss on uncovered bits tightly enough
 to preserve a correct majority for every output position.
 
-\head{Dependencies and comparison}
-The starting point is Hajiaghayi and Mittal,
-\href{https://github.com/TlatoaniHJ/linear-programming-bounds/tree/73884e7a15c983e6c65dac9df0dd232d86292212}{\emph{Explicit Polynomial Bounds for Linear Programming and Maximum-Norm Fixed Points}}
-(v2). They report $O(M^{33.15}+(m+n+2)^9)$.
-The present analysis assumes the LP reduction, label recovery, calibration,
-pricing, history transfer and fallback majority arguments. The new archive
-lookups use indexed access. A simulation on the original fixed-tape model
-is still open. This note records a conditional calculation and supplies
-no independent proof of those assumptions.
+
+\newpage
+\head{5. Application to general linear programming}
+\textbf{Dimension reduction.} Stack $c^\top$ below $A$ to form $B_0$.
+Choose indices $J$ for a column basis of $B_0$. Every $B_0x$ has a
+representation $(B_0)_{:,J}z$, so the reduced LP has exactly the same
+attainable pairs of constraint values and objective values. Extending
+$z$ by zeros lifts a feasible point or an improving direction.
+For a dual vector $y$, the equality $A_{:,J}^\top y=c_J$ means
+$(y^\top,-1)$ annihilates the basis columns and hence all of $B_0$.
+The same argument with $(y^\top,0)$ lifts an infeasibility certificate.
+The reduced number of variables is at most $m+1$.
+
+\textbf{Assumptions for the application.} We specify the claims about
+the underlying algorithm that the numerical calculation leaves open.
+\begin{enumerate}
+\item Basis selection and certificate recovery fit the stated front-end
+budget. The reduced problem admits the reference construction and
+label decoding of the underlying framework with $N=O(M)$.
+\item The transition arrays dominate the relevant conditional moments
+on every admissible history. Calibration, pricing and the transfer of
+history between stages preserve the rates in Section 3.
+\item Growth above one with the full quartic trial budget guarantees
+correct majority decisions and recovery of a valid certificate.
+The operation counts in Section 4 cover retries, data access and
+verification, and rational intermediates have polynomial height.
+\end{enumerate}
+\textbf{Corollary 3.} Under these assumptions the fallback gives the
+bound in Section 1 for every input, including infeasible and unbounded LPs.
+
+\textit{Proof.} Apply Proposition 2 and the majority hypothesis to the
+reduced problem. Section 4 with $p=4$ bounds its cost by
+$\soft(N^{28.70257390})$. Lift the output as above and add the front-end
+cost. An initial shorter run followed by verification contributes at most
+another term of the same order, even if every such run fails. \hfill$\square$
+
+\textbf{Reproduction.} Run \texttt{certificates/round87\_pricing/ledger87.py}
+with Python 3.12 and assertions enabled. The included output records
+the finite tests. The indexed archive lookups still require a separate
+analysis for a fixed-tape simulation.
+\begin{thebibliography}{1}
+\bibitem{hm} M. Hajiaghayi and D. Mittal.
+\href{https://github.com/TlatoaniHJ/linear-programming-bounds/tree/73884e7a15c983e6c65dac9df0dd232d86292212}{Explicit Polynomial Bounds for Linear Programming and Maximum-Norm Fixed Points}.
+Version 2, 2026. Hexagon 2612.00833.
+\end{thebibliography}
 \end{document}

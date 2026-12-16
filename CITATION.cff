@@ -1,9 +1,22 @@
 cff-version: 1.2.0
-message: "Please cite this research note if you use these calculations."
-title: "A conditional arithmetic bound for general LP"
+message: "Please cite the accompanying working paper."
+title: "Verification scripts for Arithmetic Bounds for Linear Programming via Complementary Transfer Operators"
 type: software
 authors:
-  - given-names: Zhongshan
-    family-names: Wang
-date-released: 2026-12-15
-url: "https://github.com/ChangGeHundredfold/strongly-polynomial-lp-bounds"
+  - family-names: Ge
+    given-names: Shuyan
+  - family-names: Jiang
+    given-names: Rujun
+repository-code: "https://github.com/ChangGeHundredfold/strongly-polynomial-lp-bounds"
+preferred-citation:
+  type: unpublished
+  title: "Arithmetic Bounds for Linear Programming via Complementary Transfer Operators"
+  authors:
+    - family-names: Ge
+      given-names: Shuyan
+    - family-names: Jiang
+      given-names: Rujun
+  year: 2026
+  month: 12
+  notes: "Working paper, December 16, 2026"
+  url: "https://github.com/ChangGeHundredfold/strongly-polynomial-lp-bounds/blob/main/bounds.pdf"

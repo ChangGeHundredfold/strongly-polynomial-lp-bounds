@@ -1,14 +1,18 @@
-# Conditional complexity bounds for general linear programming
+# Arithmetic Bounds for Linear Programming via Complementary Transfer Operators
 
-**Zhongshan Wang 路 Research note 路 15 December 2026**
+**Shuyan Ge and Rujun Jiang** · Working paper · 16 December 2026
 
-[Read the two-page note](bounds.pdf) 路 [LaTeX source](paper/bounds.tex) 路 [Arithmetic checker](certificates/round87_pricing/ledger87.py) 路 [Expected output](expected.txt)
+[Paper (PDF)](bounds.pdf) · [LaTeX source](paper/bounds.tex) · [BibTeX](citation.bib) · [Arithmetic checker](certificates/round87_pricing/ledger87.py) · [Expected output](expected.txt)
 
-For $m$ explicit inequalities and $n$ free variables, consider $\max c^\top x$ subject to $Ax\le b$ over the reals. Write $M=m+1$. The best **conditional general-case estimate in this project** is
+The paper proves a product inequality for complementary binary records and derives **28.70257390** for the full trial schedule. This calculation allows fallback on every input. It requires no conjecture about shorter runs.
+
+## Application to linear programming
+
+For $m$ explicit inequalities and $n$ free variables, consider $\max c^\top x$ subject to $Ax\le b$ over the reals. Write $M=m+1$. Under the algorithmic hypotheses of Section 5, the general-case bound is
 
 $$\widetilde O\left(nM^{1.373}+M^{28.70257390}\right).$$
 
-The exponent counts exact scalar operations with short-address access. It assumes the LP reduction, calibration, pricing, history transfer, majority and certificate recovery arguments. Their full proofs remain outside this release. The numerical checks alone cannot establish a strongly polynomial LP theorem.
+The exponent counts exact scalar operations with short-address access. It assumes the LP reduction, calibration, pricing, history transfer, majority and certificate recovery arguments. The paper proves the column reduction and states which algorithmic arguments remain unverified. The numerical checks alone cannot establish a strongly polynomial LP theorem.
 
 ## Which exponent applies?
 
@@ -35,6 +39,21 @@ python -I -B -X utf8 certificates/round87_pricing/ledger87.py
 Compare the output with [expected.txt](expected.txt). The final line begins with `PASS: arithmetic only`. The [transfer checker](certificates/related_work/cascade/priced.py) evaluates two 79-by-79 witnesses. The [schedule calculation](certificates/related_work/clockwork/ledger.py) tests the strict growth inequality before the final script compares operation counts. The numbered directories preserve the import paths of the research scripts. Only the fixed-certificate verification path is packaged. This repository does not implement an LP solver.
 
 Rebuild the note with `pdflatex paper/bounds.tex` from the repository root.
+
+## How to cite
+
+Shuyan Ge and Rujun Jiang. *Arithmetic Bounds for Linear Programming via Complementary Transfer Operators*. Working paper, December 2026. [Download BibTeX](citation.bib).
+
+```bibtex
+@misc{ge2026arithmetic,
+  author = {Ge, Shuyan and Jiang, Rujun},
+  title = {Arithmetic Bounds for Linear Programming via Complementary Transfer Operators},
+  year = {2026},
+  month = dec,
+  note = {Working paper, December 16, 2026},
+  url = {https://github.com/ChangGeHundredfold/strongly-polynomial-lp-bounds/blob/main/bounds.pdf}
+}
+```
 
 ## Prior work and attribution
 
