@@ -1,0 +1,1184 @@
+\section{Accelerated pricing}\label{s9}
+\subsection{Certifying a rejected quote by signed exchanges}\label{part:exchange}
+For the long-record ranked oracle let $g$ be the price gradient of
+the weighted sum of ordered positive utilities $b_s-y_s$, using
+fixed priorities. Ground has value and direction zero. Write
+$U=\sum |u_i|$. The eighty interval tests in \texttt{fee.py}
+give $-D'\ge0$ and $D(1)>0$, hence $D\ge0$. Individual weights
+need not decrease.
+
+\begin{lemma}
+Fix a finite trajectory independently of fresh reference draws.
+On segment $j$ let the displacement divided by a positive scalar
+be $\tilde d_j$, with $\|\tilde d_j-d_j\|_\infty\le e_j$.
+Allow common endpoint perturbations independent of the draws.
+Retain only exchanges on a prescribed set of active axes for each
+segment. Under the true product law the expected retained sum
+in $(g_{\rm end}-g_{\rm start})^\top\tilde d_j$ is nonnegative.
+\end{lemma}
+\begin{proof}
+Condition on perturbations and the two draws at a crossing above
+ground. If $p$ is the probability of preceding the crossing, the
+number preceding among the other draws has law $\mathrm{Bin}(k-2,p)$.
+With $i$ preceding, the slope jump is
+$(u_{i+1}-u_{i+2})|\Delta\tilde d_j|$, where $\Delta$ subtracts
+the two slot coordinates. Its conditional mean is
+$-D'(p)|\Delta\tilde d_j|/[k(k-1)]$. Below ground it vanishes.
+At a ground crossing condition on one draw. The remaining count
+has law $\mathrm{Bin}(k-1,p)$ and the mean jump is
+$D(p)|\Delta\tilde d_j|/k$. Activity depends only on the axis
+and fixed trajectory, so summation preserves nonnegativity.
+
+To handle ties add small priority offsets to entities and ground,
+then smaller independent continuous offsets to draws, constant
+along each segment. Finite supports and perturbation grids allow
+all strict endpoint orders to be preserved. Nonparallel triple
+crossings have probability zero. Reordering identical copies does
+not change the gradient since they have identical directions.
+\end{proof}
+
+\paragraph{Transfer to fixed representatives.}
+Suppose on each axis $\sum_{j\ {\rm active}}|\Delta d_j|\le D_*$
+and $\sum_j e_j\le E$. Suppose all keys of that axis on inactive
+segments lie in one open bin, called its last bin. Representatives
+with any difference in such a bin are exceptional. Otherwise put
+\[
+ H=\sum_j\mathbb E[(g_{\rm end}-g_{\rm start})^\top d_j]+2UE .
+\]
+There are no inactive inversions on these rows. Each active pair
+inverts at most once per segment with coefficient at most $2U$
+in absolute value. Thus both $|H|$ here and the absolute retained
+true sum are bounded by $C=2UJ_k(D_*+2E)+2UE$ or any larger cap.
+Set $\bar H=C$ on exceptional rows and require $\bar H\ge H$
+elsewhere. Charge $2C$ to each last bin. To every open bin $I$
+on an axis add
+\[
+ 2U\sum_{j\ {\rm active}}|\Delta d_j|
+ \sum_{a\in\{\rm start,end\}}\Pr(K_{ja}\in\overline I)
+\]
+with $K_{ja}$ the endpoint key. Total fees per axis are at most
+$2C+8UD_*$ since each key meets at most two closures.
+
+Outside the last bins the retained true sum equals the full
+gradient difference. Replacing directions by $d_j$ costs at most
+$2UE$ by the endpoint gradient norm. Sort each endpoint order
+into the representative order by adjacent inversions. Only a
+comparison with key in its open bin closure can invert, at cost
+at most $2U|\Delta d_j|$. Thus the filled score plus fees dominates
+the retained sum, including exceptional tuples by the cap.
+The representative has the same bins, including singletons,
+throughout the attempt. Each auxiliary pair has expected fee
+bounded by the expected sum on all true pairs by embedding before
+sorting. Taking $Q_e$ to be $J_k$ times that true sum proves
+the third inequality of \eqref{eq:fill}. Hence
+$B_{\rm fee}=J_k(2C+8UD_*)$ suffices. Choose $A$ and the rounding
+mesh to satisfy the second inequality.
+
+\paragraph{Terminal rejection.}
+If $-\mathbb E_{P_t}g(y+\vartheta v)^\top v>\beta_{\rm a}$,
+take the single segment from $y+hZ$ to $y+\vartheta v$,
+$\|Z\|_\infty\le1$, with all axes active, $d=v$ and $E=h/\vartheta$.
+If $\|\mathbb E_{P_t,Z}g(y+hZ)\|_1\le\beta_{\rm a}/4$ and
+$2UE$ plus upward rounding is at most $\beta_{\rm a}/4$, then
+$\mathbb E_{P_t}\bar H\le-\beta_{\rm a}/2$. This proves the
+first inequality for $b_0\le\beta_{\rm a}/4$. Earlier stopping
+still requires a negative mean on the learner table. The exchange
+lemma controls the reference side of this comparison.
+\subsection{A checkable stopping rule for the signed search}\label{part:trajectory}
+Here is a sufficient transcript test for the earlier stop. It
+can be evaluated on the full learner law $P_t$ by direct scans.
+Write $\widehat P$ for the law used to run the search, allowing
+$\widehat P=P_t$. Use a common perturbation $hZ$ with
+$\|Z\|_\infty\le1$, ground fixed. Let $g$ now denote the average
+gradient under $\widehat P$ and the perturbation. Use diagonal
+$W_{ii}=1/N+U\mathbb E_{\widehat P}\#i$, counting both signs.
+Then $\Lambda=\operatorname{tr}W=1+kU$ and
+\[
+ Q(g)=g^\top W^{-1}g/2,\qquad
+ \|g\|_1^2\le2\Lambda Q(g),\qquad Q(g)\le\|g\|_1/2 .
+\]
+The first inequality is weighted Cauchy--Schwarz and the second
+uses $|g_i|\le W_{ii}$. Set $\theta=\beta_{\rm a}^2/(64\Lambda)$,
+$b_0=\theta/8$, and $\epsilon=\theta/(128S_0)$ for a step budget
+$S_0$. Initialize at $\|g\|_1\le\theta/4$.
+
+\paragraph{Controlling movement by the radius weights.}
+Take $L$ the smallest power of two at least $S_0$, $J=\log_2 L$.
+Include all representative comparison walls, all bin endpoints
+and one permanent zero wall, $M$ in total. A wall is an equation
+$x_i-x_j=b$ in oriented prices. Start with unit weights. For
+$P\ge1$ and current width $h>0$ put
+\[
+ z=\min(16L+3,\lceil |x_i-x_j-b|/(Ph)\rceil),\qquad
+ a(z,r)=\min(8,(z+2)/r).
+\]
+Minimize the new weight sum over $r=1,2,4,\ldots,L$, deleting
+walls with $z>16r+2$ and multiplying survivors by
+$1+a(z,r)/(128(J+1))$. This determination precedes the step.
+
+Indeed, average with probabilities $r/(2L-1)$. In numerator
+units the increase per unit weight is at most $(z+2)/128$.
+For $z\le18$ this is at most $20/128$. For $18<z\le16L+2$
+the deleted radii include a power of two at least $(z-2)/32$,
+which pays the increase. Larger $z$ deletes the wall surely.
+Thus the minimum multiplies total weight by at most $1+1/L$.
+It stays below $eM$. By $\log(1+t)\ge t/2$ on $[0,1]$, each
+surviving wall accumulates $\sum a\le A$ up to its last survival,
+where $A=256(J+1)(1+\lceil\log_2(2M)\rceil)$.
+The zero wall gives $\sum 1/r\le A/2$.
+
+Require every displacement to have maximum norm at most $4R$,
+$R=Prh$, and the next width to be at most $rh/(64L)$.
+Then $R_{\rm next}\le R/64$. After deletion the distance initially
+exceeds $(16r+2)Ph$ at the deletion step (with the ceiling
+convention). All later relative movements together cost at most
+$8R\cdot64/63$, plus perturbations at most $2h$. This keeps
+the comparison strict on the same side forever. Once an axis has
+no survivors all its endpoint keys therefore lie in one open bin.
+For an axis choose a wall surviving to its last active step.
+On two consecutive survivals the normalized displacement $d$
+on the first satisfies
+\[
+ |\Delta d|\le a(z,r)+\min(8,z_{\rm next}/(64L)).
+\]
+This follows by the triangle inequality through the wall and
+$|\Delta d|\le8$. The second term is at most the next $a$.
+The final survival costs at most eight, so $D_*=2A+8$ suffices.
+Couple the two endpoints of each ordinary step with the same $Z$.
+Then $e_j\le2/(Pr_j)$ and $E=A/P$ suffices. Choose
+$P\ge1024(1+U)A/\theta$.
+
+\paragraph{The two stopping tests.}
+On ordinary steps require the exit residual
+$\|d+W^{-1}g^+\|_W^2\le\epsilon$, with $\|x\|_W^2=x^\top Wx$.
+For $\Delta g=g^+-g^-$, subtraction of squared residuals gives
+\[
+ Q(g^+)-Q(g^-)+d^\top\Delta g\le\epsilon/2 .
+\]
+On a jump immediately following an ordinary step require
+$|d_{\rm old}^\top\Delta g|+\|\Delta g\|_{W^{-1}}^2\le\epsilon$.
+Expanding $Q$ and using the preceding residual and Young's
+inequality gives $Q(g^+)-Q(g^-)\le3\epsilon/2$.
+These tests are on the search law alone.
+
+Check $Q\ge\theta$ after every step, including jumps. At the first
+crossing sum only ordinary directional differences into $H$, adding
+$2UE$ as in the exchange argument. Telescoping over all steps gives
+\[
+ \mathbb E_{\widehat P}H
+ \le\theta/8-\theta+3S_0\epsilon/2+2UA/P<-\theta/2 .
+\]
+All representatives are protected by walls here, so none is
+exceptional. If using a smaller table require
+$\mathbb E_{P_t}H-\mathbb E_{\widehat P}H\le\theta/8$.
+An upper fill with mean excess at most $\theta/8$ now gives
+$\mathbb E_{P_t}\bar H\le-\theta/4=-2b_0$.
+If terminal width is reached without crossing, then
+$\|g\|_1<\beta_{\rm a}/\sqrt{32}$. A full-table gradient error
+at most $\beta_{\rm a}/16$ suffices for the terminal rejection
+test above. Take $h\le\beta_{\rm a}\vartheta/[64(1+U)]$.
+
+These estimates certify either exit of a trajectory satisfying
+the tests. They do not show that every box produces its exit
+residual or that enough jumps pass the test to reach terminal
+width within $S_0$. Direct scans remove the table approximation
+errors but can charge the entire table at each step.
+\subsection{A terminating full-table implementation}\label{part:descent}\label{sec:slow}
+For the signed rows there is a way to remove the trajectory
+assumptions if we allow a larger operation count. Use the full
+auxiliary table and no jumps. We give explicit termination bounds
+to distinguish the feedback guarantee from the faster service
+requirement. Assume fixed bins with additive representatives,
+positive tolerance, nonnegative prefix sums of the rank weights
+(as checked by \texttt{fee.py}), and a public bound $B_h$ on
+$\lceil\log_2(h_0/h_{\rm end})\rceil$ with
+$h_0=1+\max |b_s|$ and
+$h_{\rm end}=\beta_{\rm a}\vartheta/[64(1+U)]$.
+Use $S_0=\max(1,B_h)$ and take $h^+=rh/(64L)$ at every step.
+The number of ordinary steps is at most $S_0$ since width decreases
+by at least a factor of 64. The bound concerns the representative
+price grid. It must be polynomial in dimension to give a strongly
+polynomial count.
+
+\paragraph{A descent inequality on a discrete grid.}
+Let $\Phi_h$ be the expectation of the weighted sum of positive
+ordered utilities at $x+hZ$, with each distinct entity independently
+uniform on $\{0,1/B,\ldots,(B-1)/B\}$ and ground fixed.
+Let $F_h$ average the selected gradients, including ties.
+These are finite sums, computable by enumerating at most $B^k$
+labelings per row. For any center $x$, scale $R>0$, and displacement
+$w$ in normalized coordinates, put
+$\phi(d)=\Phi_h(x+Rd)/R$ and $G(d)=F_h(x+Rd)$. For
+$C_B=4k\sqrt{kU}$ we have
+\[
+ |\phi(d+w)-\phi(d)-G(d)^\top w|
+ \le 4k(R/h)\|w\|_W^2+
+          (C_B/B)\|w\|_W .                                  \tag{*}
+\]
+Indeed along the segment, outside finitely many breaks the slope
+is the selected gradient applied to $w$. Persistent ties have
+equal slopes. A pair can change order only when its initial
+perturbed difference lies in a closed interval of length
+$R|\Delta w|$. Conditioning on all but one involved entity
+bounds this probability by $R|\Delta w|/h+2/B$, since the
+remaining coefficient has magnitude at least one. For identical
+names $\Delta w=0$. Each inversion changes the directional slope
+by at most $2U|\Delta w|$. Sum over unordered pairs, integrate
+over the segment, and use
+$\sum_{\rm pairs}|\Delta w|^2\le2k\sum_{\rm slots}|w_s|^2$
+and $\sum_{\rm pairs}|\Delta w|\le k\sum_{\rm slots}|w_s|$.
+For the linear term one can use
+$\mathbb E\sum_{\rm slots}|w_s|\le
+\sqrt{k/U}\|w\|_W$ by Cauchy--Schwarz.
+
+\paragraph{Ordinary box.}
+Use (*) with width $h^+$, $R=Prh$ and
+$J(d)=\phi(d)+\|d\|_W^2/2$. Start at zero. Set
+$v=-d-W^{-1}G(d)$ and stop when $\|v\|_W^2\le\epsilon$.
+Otherwise replace $d$ by $d+\alpha v$, choosing
+\[
+ 0<\alpha\le1,\qquad
+ \alpha(4kR/h^++1/2)\le1/4,\qquad
+ C_B/B\le\sqrt\epsilon/4.
+\]
+Choose the largest dyadic step allowed and a common power-of-two
+grid size satisfying this and the initialization condition below.
+Every iterate stays in the unit box by convex combination, since
+$|G_i|\le W_{ii}$. The linear term of the update is
+$-\alpha\|v\|_W^2$. The quadratic and grid errors each cost at
+most $\alpha\|v\|_W^2/4$. Thus the decrease exceeds
+$\alpha\epsilon/2$. The unregularized potential changes by at
+most $U$ from its initial value inside the box, by the gradient
+one-norm bound. There are at most $2U/(\alpha\epsilon)$ updates.
+The returned point satisfies exactly the ordinary residual test.
+
+\paragraph{Initialization.}
+Use (*) with $x=0$, $R=h=h_0$, without the quadratic term.
+The potential is nonnegative by summation by parts against the
+decreasing positive utilities, and at zero it is at most $2U$.
+Set $v=-W^{-1}G(d)$ and iterate as above until
+$\|G(d)\|_1\le\theta/4$, replacing $\epsilon$ in the step and
+grid conditions by $\theta^2/(16\Lambda)$. Before stopping,
+$\|v\|_W^2$ exceeds this value by Cauchy--Schwarz. The same
+decrease estimate proves termination without a box constraint.
+
+\begin{theorem}
+Under the grid, prefix and common-bin conditions above, the
+full-table signed search terminates with an ordinary witness,
+a post, or a filled correction satisfying \eqref{eq:fill},
+provided the precision of the bins and charge rounding satisfies
+Section~\ref{part:exchange} and the product comparison of Section~\ref{part:arities} holds.
+\end{theorem}
+\begin{proof}
+The initialization and every ordinary step terminate by descent.
+Apply the threshold test after each step. At a crossing evaluate
+$H$ exactly on the full table with $\bar H=H$.
+Otherwise terminal width is reached with small gradient. Run the
+projected ascent of Section~\ref{part:feedback}. If it gives a witness, test its
+actual auxiliary mean and use Section~\ref{part:exchange} on rejection. These
+exhaust the possibilities. In the terminal rejection charge use
+$D_*\ge2$ and enlarge the common cap if necessary. For fixed
+arity all sums are finite. With polynomial $B_h$ and polynomially
+many walls, $A,P$ are polylogarithmic for fixed tolerances,
+so the fee bound grows only polylogarithmically. The number
+of field evaluations is
+$O(1+S_0(1+PL)/\epsilon)$ with constants depending on the row.
+Each can cost $O(K_{\rm rows}B^k)$, with additional scans for
+the fills and wall tests. This count does not give the service
+exponents of Section~\ref{s2}.
+\end{proof}
+\subsection{Aligning comparison walls for a jump}\label{part:alignment}\label{sec:align}
+We now accelerate Section~\ref{sec:slow}. Throughout the accelerated
+search every game uses one sign within that game. Signs may differ
+between games. Thus each comparison is an ordinary difference of
+prices, possibly after reversing the axis. The ground coordinate
+is fixed at zero. Repeated entities have identical bids and share
+one perturbation. These conditions are needed for the jump and
+the fast evaluation of the field.
+
+\begin{lemma}\label{lem:align}
+Let $d=N+1$, $l\ge\lceil\log_2(2d)\rceil$ an integer. On $d$
+vertices take $m$ observations $p_j-p_i\simeq a_e$ of positive
+weights summing to at most one, a box $|p_i|\le b_i$ including
+$b_0=0$, and tolerances $\tau>0$, $0<\xi<1$. Put
+\[
+ \lambda_0=\xi/(2^{16}l),\quad H=\lceil\log_2(1/\lambda_0)\rceil,
+ \qquad \delta=\xi/(4096lH).
+\]
+In $\soft(m+d^6 H)$ operations one can either return a point
+in the box with errors at most $(3d+1)\tau$ except on weight
+at most $\xi$, or certify that every point in the box has error
+strictly above $\tau/2$ on weight strictly above $\delta$.
+\end{lemma}
+\begin{proof}
+Orient parallel observations alike and replace them by a weighted
+median $m_{ij}$ with combined weight $W_e$. Set $m_{ji}=-m_{ij}$.
+If weight above $\xi/2$ differs from its median by more than
+$\tau$, report failure. Indeed if more than half a group is within
+$\tau/2$ of a proposed difference the median belongs to that interval.
+Otherwise at least half the group is bad. Thus failure forces bad
+weight above $\xi/4$.
+
+Give both directions of each merged edge length $\lambda_0$.
+For arc values $c_{ij}=m_{ij}-\tau$, a conflict is a simple cycle
+of positive sum or a simple path from $s$ to $v$ of sum above
+$b_s+b_v$. Any box point violates the median tolerance $\tau$
+on at least one edge of each conflict by telescoping. At least
+half that edge's weight then violates the original tolerance $\tau/2$.
+
+With current lengths $\lambda_e$, use integer lengths
+$q_e=\lceil16d\lambda_e\rceil$. For each source compute maximum
+arc-value sums to every vertex at each exact integer length
+through $8d$, starting at value zero at the source and minus
+infinity elsewhere. Append each possible last arc from the
+corresponding smaller length. A violating walk yields a conflict
+by removing simple cycles, keeping any positive cycle found.
+A two-arc reversal has negative sum. Thus the conflict uses each
+undirected edge at most once and has length at most $1/2$.
+
+Add $v_*=\min_{e\text{ in conflict}}W_e$ to a running total $V$
+initially zero and multiply each conflict length by $1+v_*/W_e$.
+Lengths stay at most one, and one doubles on every update.
+There are $O(d^2 H)$ updates. On any edge the accumulated charges
+are at most $2HW_e$ by $\log(1+x)\ge x/2$ for $0\le x\le1$.
+If $V>\xi/(1024l)$, every point has original bad weight at least
+$V/(4H)>\delta$. Otherwise continue until there is no short conflict.
+Every simple path or cycle of length at most $1/4$ was then
+covered by the integer test since its integer length is at most
+$4d+d$. Also
+\[
+ P_\lambda=\sum_e W_e\lambda_e\le\lambda_0+V/2<\xi/(1024l).
+\]
+
+For rounding, take a root in the remaining induced graph and
+shortest distances $D_i$. For $0<r<1/32$, put $B_r=\{i:D_i\le r\}$
+and define volume as $P_\lambda/d$ plus the sum of $W_e\lambda_e$
+on internal edges and $W_e(r-D_i)$ on edges leaving from $i$.
+If there are no edges return zero on the remaining vertices.
+Volume has no downward jumps by the triangle inequality and
+its derivative between breakpoints is the cut weight.
+Some interval has cut weight at most $64l$ times its final
+left-limit volume, since otherwise integrating the logarithmic
+derivative gives $2l<\log(d+1)$, a contradiction. Scan sorted
+breakpoints and take that interval's ball. Remove it and repeat.
+The initial shares sum to at most $P_\lambda$ and each edge is
+charged only at its first removal. Total cut weight is at most
+$128lP_\lambda$. Discard also internal edges longer than $1/8$,
+of weight at most $8P_\lambda$. Together these cost below $\xi/2$.
+
+Each ball has a shortest path tree of diameter below $1/16$.
+Integrate the medians along this tree. Each retained chord has
+residual at most $d\tau$ by the two orientations of its fundamental
+cycle. Tree paths give $|\pi_i-\pi_j|\le b_i+b_j+d\tau$ for the
+integrated potentials. Thus the intervals of allowed common shifts
+expanded by $d\tau$ at both ends intersect pairwise and hence jointly.
+Shift and clip to the original box. The median error is at most
+$3d\tau$, proving the desired bound after restoring observations.
+Each conflict test costs $O(d^4)$ after sorting and merging once.
+The lengths have polynomial height by multiplication of a polynomial
+number of fixed weight ratios. They do not enter the returned shifts.
+\end{proof}
+\subsection{Counting actual steps of the signed search}\label{part:jumps}\label{sec:jumps}
+Fix the search law $\widehat P$ for the entire trajectory.
+Include its comparison walls, the original bin endpoints and
+the additional protection points specified below. In Section~\ref{part:trajectory}
+use
+\[
+ S_0=dl^{12},\quad \gamma=l^{-8},\quad \xi_0=1/(dl^8),
+ \qquad \xi=\xi_0/J_k .
+\]
+Use the smallest admissible integer $P$ and power of two $B$
+satisfying the descent requirements below and $4J_k/B\le\xi_0$.
+The observation weight of a wall is its game probability per
+occurrence divided by $J_k$. Protection walls have zero observation
+weight. The radius weights remain separate. All copies of an axis
+share the same activity test.
+
+Start with an ordinary step and force one after any jump if still
+running. Otherwise choose the radius and delete walls once as in
+Section~\ref{part:trajectory}. If the preceding ordinary direction $D$ satisfies
+$|\Delta D|>\gamma$ on a currently active axis, perform an ordinary
+step. Otherwise test a jump using only surviving observations.
+For width $t=h2^{-a}$ start at $a=J+6$ and end at the larger of
+this index and the first index reaching terminal width.
+For each surviving positive-weight observation $x_j-x_i=b$
+submit to Lemma~\ref{lem:align}
+\[
+ a_e=b-(x_j-x_i),\qquad b_i=4R-32PLt\ (i\ne0),\qquad
+ \tau=t/(8dB).
+\]
+On success take $y=x+(1-t/h)p$. The box radii are at least
+$3.5R$ and the actual displacement is at most $4R$.
+Except on weight $\xi$, the normalized wall offset changes by
+at most $(1/t-1/h)(3d+1)\tau\le1/B$.
+If the initial test fails, take an ordinary step with this same
+radius. Otherwise take the terminal jump if its test succeeds.
+If it fails, bisect between success and failure, keeping opposite
+outcomes until adjacent, and execute the successful jump. This
+requires no monotonicity of the test. The public polynomial bound
+on the log width range permits polylogarithmically many calls
+and repeated squaring for the dyadic powers.
+
+\paragraph{Energy at a jump.}
+Couple perturbations by identical grid labels. Deleted comparisons
+stay strict by Section~\ref{part:trajectory}. On each good observation, conditioning
+on the other label leaves at most four grid values per $B$ that
+can reverse the order, including ties. Hence expected inversions
+per game are at most $J_k\xi+4J_k/B\le2\xi_0$.
+Each changes the gradient one-norm by at most $4U$ and its pairing
+with $D$ by at most $2U\gamma$. Since $W\ge I/N$, the jump passes
+the residual test of Section~\ref{part:trajectory} provided
+\[
+ 4U\gamma\xi_0+64U^2N\xi_0^2\le\epsilon .
+\]
+In particular no jump term is needed in the correction.
+
+\paragraph{Large movements.}
+For any prefix build the nested active graphs in reverse order.
+On adding an edge keep it only if its endpoints lack a path of
+at most $2a-1$ edges, $a=\lceil\log_2(2d)\rceil$. The final graph
+has no cycle of length at most $2a$ by the last insertion on such
+a cycle. It has fewer than $4d$ edges, since otherwise peeling
+vertices of degree at most three leaves a nonempty graph of
+minimum degree four. Breadth-first expansion to depth $a$ there
+requires at least $1+4\sum_{i<a}3^i>d$ vertices by the girth bound.
+Each forced large movement therefore charges a retained edge
+active also on the preceding step with movement above
+$\gamma/(2a-1)$. The preceding steps are distinct. There are at
+most $4d(2a-1)D_*/\gamma$ such charges.
+
+\paragraph{Failed alignments.}
+Each nonterminal test step $s$ supplies a failed width $t_f$,
+either $h/(64L)$ or half the successful width $t$. Every later
+center lies in the failed box relative to $x_s$. In the first
+case motion totals at most $R+4R/63$. In the second it totals
+at most $4R-32PLt+4PLt\cdot64/63\le4R-16PLt$.
+Also $h_{s+1}\le2Lt_f$. Set
+$w=1+\lceil\log_{64}(1024dBPL^2)\rceil$.
+If step $s+w$ occurs, each surviving wall after deletion then
+has residual at most
+\[
+ 18PLh_{s+w}\le36PL^2t_f/64^{w-1}\le t_f/(16dB).
+\]
+Thus $x_{s+w}-x_s$ would satisfy every surviving observation
+at the failed tolerance $\tau/2$. Weight above $\delta$ must
+have been deleted in the intervening steps. Each deleted weight
+pays at most $w$ times, so there are at most $w/\delta+w+1$
+test steps including the incomplete windows and terminal success.
+
+Choose $l$ by doubling from $a$ until the jump energy inequality and
+\[
+ 1+4d(2a-1)D_*/\gamma+2(w/\delta+w+1)<S_0
+\]
+hold. With a fixed polynomial upper bound for the wall count,
+$A,D_*,P=O(l^2)$ and $w,H=O(l)$ for polynomial grid size in
+$d,l$. The left sides are respectively $O(1/(dl^{16}))$ and
+$O(dl^{11})$. Hence $l=O(\log(2d))$ suffices with row-dependent
+constants. One may overestimate $M$ in $A$ using the original
+table size and the prescribed protection point count.
+No prefix can reach $S_0$ steps. Every ordinary box terminates
+by Section~\ref{sec:slow}, so the search reaches a stopping test.
+\subsection{Total gradient evaluations}\label{part:amortized}\label{sec:totalfield}
+Use the descent of Section~\ref{sec:slow} on the search law.
+In ordinary boxes $R/h^+=64PL$. Take the largest dyadic
+$\alpha\le1$ satisfying its step bound and additionally require
+$2C_B^2/B^2\le\epsilon/32$ on the common label grid.
+For any prefix of $T$ updates in one box let $D=d_T$,
+$t_i=(1-\alpha)^i$, $w_i=v_i-t_iD$ and put
+\[
+ a_D=2U\,\mathbb E_{\widehat P}
+            \sum_{\text{active pairs in the game}}|\Delta D|.
+\]
+Inside the doubled unit box
+$|(G(z)-G(0))^\top D|\le a_D$ by adjacent inversions.
+Indeed a wall deleted on this step is farther than $16R$ from
+the center before perturbation. For earlier deletions the bound
+$8R_{\rm del}\cdot64/63$ still covers the preceding moves and a
+last doubled box, since $2R$ is within the allowed $4R$.
+With the endpoint $D$ of each completed box, the fixed search
+law gives $\sum a_D\le2UJ_kD_*$ by the per-axis movement bound.
+
+Use the analysis potential
+\[
+ E_i=\phi(d_i)+t_iG(0)^\top D+
+                    \tfrac12\|d_i+t_iD\|_W^2 .
+\]
+The shifted argument advances by $\alpha w_i$ and
+$G(d_i)+W(d_i+t_iD)=-Ww_i$. Split the actual step into
+$\alpha w_i$ and $\alpha t_iD$. The intermediate point is
+$d_{i+1}-\alpha t_iD$ in the doubled box. Use (*) on the first
+part and integrate the bound $a_D$ on the second. The linear
+term of the second cancels the change in $t_iG(0)^\top D$
+up to $\alpha t_i a_D$. Thus
+\[
+ E_{i+1}-E_i\le
+ -\tfrac34\alpha\|w_i\|_W^2+
+ \alpha(C_B/B)\|w_i\|_W+\alpha t_i a_D
+ \le-\tfrac\alpha2\|w_i\|_W^2+\alpha\epsilon/32+\alpha t_i a_D .
+\]
+Integrating on $[0,D]$ gives
+$E_0-E_T\le a_D+\Lambda t_T$ since the final squared norm
+is at least the initial one. Therefore
+\[
+ \tfrac\alpha2\sum_{i<T}\|w_i\|_W^2
+ \le 2a_D+\Lambda t_T+\alpha T\epsilon/32 .
+\]
+For $i\ge m=\lceil1/\alpha\rceil\lceil\log_2(8\Lambda/\epsilon)\rceil$
+each update has $\|w_i\|_W^2\ge\|v_i\|_W^2/2-t_i^2\Lambda
+\ge\epsilon/4$. Substitution for $T\ge m$ gives
+$T\le 2m+2/\alpha+32a_D/(\alpha\epsilon)$, also valid for
+shorter prefixes. Since $\alpha^{-1}=\soft(N)$ and
+$\epsilon^{-1}=\soft(N)$, summing and including each final
+test gives $\soft(N^2)$ field evaluations.
+
+\paragraph{Exact evaluation without enumerating the grid.}
+For one game condition on the grid index of a distinct entity.
+The count of indices of any other entity preceding it is a
+clipped affine integer function of the chosen index. Indeed the
+index coefficient is one up to sign, and priority determines
+whether to include equality. Locate the constant number of
+breaks and the first count on each piece by binary searches
+in $[0,B]$. On positive-utility pieces, multiply the factors
+$(B-c)+c z^r$ for the other entities, where $c$ is their count
+and $r$ their multiplicity. The coefficient of $z^j$ counts
+labelings with $j$ positions ahead. Weight it by the sum of
+the next rank weights over all copies of the chosen entity and
+apply the price sign. Ground wins zero ties. Sum over each integer
+piece using fixed-degree power sums, obtainable by telescoping
+successive powers, and divide by $B$ to the number of distinct
+entities. This gives the expected gradient in polylogarithmic
+work per game. The denominator divides $B^k$ times a fixed rank
+denominator. The iteration uses fixed $W$, dyadic steps and a
+fixed search law. After clearing their common denominators each
+update adds at most polynomially many bits. The returned jump
+shifts use only sums of tree labels and box limits, followed by
+clipping and dyadic scaling, so a common denominator can be
+carried through all centers without repeated squaring of the
+previous denominator.
+\subsection{One table for all winner switches}\label{part:selection}\label{sec:selection}
+Here $\soft$ suppresses polylogarithms in $N$, and $k\ge7$ is
+fixed. There are $\soft(N^k)$ rows with a probability law $P_t$.
+For any nonempty subset $I$ of positions let $w_I$ be its
+winner against ground. Binomial inversion gives
+\[
+ u_j=\sum_{r=1}^k \binom{k-j}{r-1}c_r,\qquad
+ g_b(x)=-s\sum_{I\ne\varnothing} c_{|I|}e_{i_{w_I(x)}},
+ \qquad C_u=1+\sum_I|c_{|I|}|,
+\]
+where $s$ is the row sign and $e_0=0$. Indeed the winner at
+positive rank $j$ can be joined only by lower ranks. Define
+$K=2J_k C_u$. We will use a tolerance $\lambda$ with
+$\lambda^{-1}$ polylogarithmic.
+
+\begin{lemma}\label{lem:switch}
+One can construct a probability law $\widehat P$ on
+$\soft(N^{k-2})$ original rows in $\soft(N^k)$ indexed scalar
+operations with the following property. For each $I$ and ordered
+pair of different winning positions $a,b$ including ground, group
+by sign and the names at these positions. Writing $\nu=P_t-\widehat P$,
+\[
+ \sum_{\eta}\sup_{x,y}
+ |\nu\{\eta,\ w_I(x)=a,\ w_I(y)=b\}|\le\lambda .
+\]
+The analogous single real winner estimate holds as well.
+\end{lemma}
+\begin{proof}
+Fix the event type. There are $c=1,2$ real centers. Split all
+remaining positions into two parts of sizes $a',b'$ differing
+by at most one, each at least two, including unused positions.
+Each required comparison is between a center (possibly ground)
+and an outside name, or between centers or ground. For every
+comparison, within group $\eta$ and conditional on the outside
+name if present, sort the row bid differences and bin them into
+singletons and consecutive intervals. Each nonsingleton has
+conditional mass at most $\zeta=\lambda/(32k)$ by separating
+atoms above $\zeta$ and greedily packing the rest. The number
+of bins is $O(1/\zeta)$ since consecutive light bins in a run
+have combined mass above $\zeta$. Keep priority fixed.
+
+A side label consists of its names and their comparison bin
+indices. Put center-only tests on the left. For fixed prices
+the indicator that all comparisons certainly pass factors over
+the two labels, as does the indicator that each can pass
+separately. These lower and upper indicators sandwich the true
+event. A single comparison is uncertain only in one nonsingleton
+bin. Thus their mean gap in each group is at most
+$2k\zeta P_t(\eta)$, regardless of dependence. For zero-weight
+rows use extra bins in gaps or extend bin boundaries, always
+keeping heavy singletons separate. This preserves the mass bound.
+
+We detail the simultaneous selection to account for decreasing
+tolerance. This uses the trace argument of \cite{hm} with an
+indexed coloring. Round to $L_o=\soft(N^k)$ equal occurrences
+with total absolute error at most $\lambda/16$, by taking
+$L_o\ge16\,\#\mathrm{rows}/\lambda$ and at least $N^k$,
+rounding counts down and distributing the remainder.
+Each occurrence gives an edge in each of a constant number $m$
+of event families. Within a group batch each side in sets of
+$D=N^2$ vertices. Each pair of batches forms a block. There
+are $\soft(N^{k-4})$ blocks since each side has at most
+$\soft(N^{a'})$ or $\soft(N^{b'})$ labels per group.
+Split blocks into chunks of at most $D^2$ edges. Duplicate
+vertices across chunks and split each vertex into copies of
+degree at most $D$ by consecutive incidence lists. This adds at
+most $2D$ copies per chunk. The total vertex count is
+$p=\soft(N^{k-2})$.
+
+Use $H$ colors, the smallest power of two at least $4mD$.
+Process occurrences in order. At the $2m$ endpoints the total
+number of previously used incidences is at most $2mD$.
+Bisect the color range, keeping a half with average combined
+count below one. Sparse binary trees of counts at the endpoints
+support this in $O(m\log H)$ per occurrence. The final color is
+unused at every endpoint. Thus each color is a matching in
+every family.
+
+Let $B_c$ be its symmetric adjacency matrix, in direct sum over
+families and blocks, and $\bar B=H^{-1}\sum B_c$.
+Then $X_c=B_c-\bar B$ has norm at most two and mean zero.
+Let $q=\lceil\log_2(2p)\rceil$. Starting with $P=0$, add a
+color increment minimizing $\operatorname{tr}(P^{2q-1}X_c)$.
+After $T$ additions $\|P\|_2\le 8q\sqrt T$. To see this, for
+$F(z)=\operatorname{tr}(P+zX_c)^{2q}$ we have $F'(0)\le0$.
+In an eigenbasis of $P+zX_c$,
+\[
+ F''=2q\sum_{ij}(X_c)_{ij}^2
+ \sum_{r=0}^{2q-2}\lambda_i^r\lambda_j^{2q-2-r}
+ \le 8q(2q-1)p^{1/q}F^{1-1/q}.
+\]
+The inner sum is nonnegative as a divided difference of the odd
+power. Bound each absolute monomial by weighted arithmetic and
+geometric means, use squared row norms at most four and then
+the power mean inequality. Convexity bounds $F$ on $[0,1]$
+by its larger endpoint. If $F(1)>F(0)$, Taylor's formula gives
+$F(1)-F(0)\le16q^2 F(1)^{1-1/q}$.
+Thus $F(1)^{1/q}-F(0)^{1/q}\le16q^2$ by factoring the powers.
+Summation proves the stated bound.
+
+Give each occurrence of a chosen color weight $H/(TL_o)$
+per selection. For arbitrary left and right functions bounded
+by one, the bilinear error against the rounded law is at most
+$8pqH/(L_o\sqrt T)$ by the spectral bound. Choose
+$T=\lceil(256pqH/(L_o\lambda))^2\rceil$, polylogarithmic.
+Testing constants and normalizing adds at most $\lambda/32$
+more error. Together with initial rounding this gives at most
+$\lambda/8$. There are at most $Tp$ selected occurrences.
+The functions may vary by group. For each group choose prices
+approaching its supremum and use the upper or lower indicator
+according to the sign of the discrepancy, multiplying the left
+function by that sign. The sandwich costs at most $2k\zeta$
+in total under the original law. This proves the claim without
+a union bound over trajectories.
+
+Each trace step forms block powers after clearing the denominator
+$H$. Entries have polylogarithmic bit length since $q=O(\log p)$
+and $T$ is polylogarithmic. The packed product in Section~\ref{cost:winner}
+costs $\soft(D^2)$ per block. Scan all occurrences once to sum
+the corresponding entries by color, omitting the common mean
+term. This costs $\soft(N^k)$ in all.
+\end{proof}
+\subsection{Computing the filled scores within budget}\label{part:fill}\label{sec:fastfill}
+Set $D_*=2A+8$, $E=A/P$, $C=2UJ_k(D_*+2E)+2UE$ as in
+Section~\ref{part:exchange} and $C_1=KD_*+2UE$. Take $\lambda>0$ with
+\[
+ KD_*\lambda\le\theta/64,\qquad kC_u\lambda\le\beta_{\rm a}/16.
+\]
+Use Lemma~\ref{lem:switch} once per auxiliary round, before
+running the search. For each physical axis bin the full law's
+wall occurrences conditionally so that open gaps between
+protection points have mass at most
+$\rho=\theta/[64J_k(C+C_1)]$. Include singleton points for
+heavy values and protect finite bin boundaries. These points
+and the original comparison endpoints enter the radius table,
+along with the selected games' walls. Their count is
+$\soft(N^2+N^{k-2})$. Constants can be fixed without using the
+unknown trajectory. For example bound the number of distinct
+protection points by twice the number of original wall occurrences
+plus all original bin endpoints, then compute $A$ and the
+tolerances. Select protection points from observed values by
+taking the first value taking cumulative open mass above $\rho$
+as a singleton and restarting after it.
+
+\paragraph{Comparing the two laws.}
+For each axis take the closed hull of all its perturbed keys on
+ordinary endpoints after the axis becomes inactive, ignoring
+an empty hull. No protected point is in it by the deletion
+estimate. Call a row exceptional if one of its differences is
+in the corresponding hull. There are no exceptional selected
+rows. The full probability of exceptions is at most $J_k\rho$
+by summing occurrence masses. Hull extremes require only the
+extreme labels of two entities.
+
+Expand the difference of gradients in $H$ into winner switches.
+A switch $a\to b$ for subset $I$ on ordinary step $j$ contributes
+\[
+ -s c_{|I|}(d_{j,i_b}-d_{j,i_a})
+ {\bf1}_{w_I(x_j+h_j Z)=a,\ w_I(x'_j+h'_j Z)=b}.
+\]
+Keep only switches on active axes and the safety constant $2UE$,
+calling the result after averaging $H^{\rm tr}$. Its absolute
+value is at most $C_1$ by summing the axis budgets for the at
+most $2J_k$ ordered pairs per subset. Outside exceptions it is
+exactly $H$, since an inactive comparison cannot reverse.
+In each group of Lemma~\ref{lem:switch} the coefficient and
+activity are fixed at each step. Take the supremum for that
+group before summing over steps and averaging labels. Thus
+\[
+ |(\mathbb E_{P_t}-\mathbb E_{\widehat P})H^{\rm tr}|
+ \le KD_*\lambda,\qquad
+ \|\mathbb E_{P_t}g_h-\mathbb E_{\widehat P}g_h\|_1
+ \le k C_u\lambda ,
+\]
+where $g_h$ denotes a row's averaged terminal gradient.
+These estimates hold on the actual adaptive trajectory.
+Set $H^+=C$ on exceptions and $H^+=H$ elsewhere. At an energy
+crossing its learner mean is at most
+$-\theta/2+KD_*\lambda+J_k\rho(C+C_1)$.
+For true draws with a difference in an original last bin,
+the $2C$ fee of Section~\ref{part:exchange} still covers any loss since
+$|H^+|\le C$. Otherwise representative and truth are outside
+the hulls by common bin membership. This uses the adjacent
+exchange proof on the true law. No positivity of a truncated
+subset expansion on that law is needed.
+
+\paragraph{A one-sided evaluation on all rows.}
+Use the comparison labels of Lemma~\ref{lem:switch}, refining
+them if necessary to make
+$2k\zeta KD_*\le\theta/64$. The labels may be constructed anew
+under $P_t$. Replace the grid for this computation alone by a
+power of two $B_1$ with $16k KD_*/B_1\le\theta/128$,
+requiring $B\ge B_1$. Couple by rounding down the same continuous
+labels. For any comparison between distinct entities a change
+requires the continuous difference to lie within $2/B_1$ of a
+cutoff in label units. Conditioning on the other label costs
+at most $4/B_1$. Identical entities keep their order.
+There are at most $2k$ comparisons in a switch test. Summing
+absolute coefficients gives row error at most $\theta/128$.
+Add this allowance to the result.
+
+For each fixed coarse labeling use the upper indicator of the
+selection proof for a positive coefficient and the lower indicator
+for a negative coefficient. This increases every row's score.
+The full mean increase is at most $2k\zeta KD_*$ by conditioning
+within each group before summing absolute movements. For this
+argument labelings can first be fixed on all entities. For
+computation, split by the equality pattern of names and average
+only over at most $B_1^k$ labelings of the distinct entities in
+the game. Conditional comparison bins may include this pattern
+in the group throughout. Round each signed coefficient up to a
+common dyadic mesh at most $\theta/(128 S_0 2^k\,2J_k)$.
+The total rounding error is at most $\theta/128$ per row.
+Finally round the sum upward by at most $\theta/128$, clip at
+$C$ from above, and assign exceptions exactly $C$. Consequently
+$\bar H\ge H^+$ and
+\[
+ \mathbb E_{P_t}\bar H
+ \le-\theta/2+2\theta/64+2\theta/128+\theta/64
+               +2\theta/128<-\theta/4 .
+\]
+Here the grid allowance is paid twice, once for the possible
+error and once for the added constant. This proves the required
+mean even for $b_0=\theta/8$.
+
+\paragraph{Batch evaluation.}
+For a group, labeling and switch type, take the left indicator
+times the scaled integer coefficient as a matrix indexed by
+left label and time, and the right indicator as a matrix indexed
+by time and right label. Their product gives all sums. For $m$
+left labels, $n$ right labels and $T$ times, use the packed
+formula of Section~\ref{cost:winner} with exponents $i,mj$ and offset $TU_0^2$
+for integer entry bound $U_0$. Input packing, multiplication
+and decoding cost $\soft(mT+nT+mn)$ since each digit has
+polylogarithmic length. The packed scalar itself has polynomial
+height. Group labels by sorting and look up the entry for each
+original row. With $c$ real centers the total exponent is
+\[
+ c+\max\{a'+1,b'+1,a'+b'\}=k .
+\]
+The hull, wall and original fee computations scan at most
+$\soft(N^2)$ axes per step apart from sorting the original rows.
+An endpoint bin probability uses counts of one uniform label
+or of differences of two labels, obtainable by binary search
+and arithmetic progression sums. Terminal rejection requires
+only one full scan by Section~\ref{sec:totalfield}.
+
+\begin{theorem}\label{thm:fast}
+For fixed $7\le k\le24$, under the same-sign, common-bin,
+grid and weight conditions of Section~\ref{part:exchange} through Section~\ref{part:alignment}, the auxiliary
+signed search on any correlated table of $\soft(N^k)$ rows
+implements the feedback alternatives of Section~\ref{sec:slow}
+in $\soft(N^k)$ indexed scalar operations per auxiliary round.
+Here the initial comparison endpoints per axis are polylogarithmic
+and the log width range has a public polynomial bound.
+\end{theorem}
+\begin{proof}
+Selection and filling cost $\soft(N^k)$. The fixed table of
+$\soft(N^{k-2})$ rows is evaluated $\soft(N^2)$ times.
+There are $\soft(N)$ steps, each costing
+$\soft(N^{k-2}+N^6)$ for radii, alignment and jump tests.
+The resulting exponent $\max(k-1,7)$ fits even at $k=7$.
+Section~\ref{part:trajectory} applies to the selected law. At a crossing the filled
+mean and the true exchange comparison give \eqref{eq:fill}
+with the specified fee precision. Otherwise the terminal gradient
+error gives the rejection test, and acceptance is checked against
+the full table. Rebuilding the selected law leaves the original
+menu and the comparator of Section~\ref{part:feedback} fixed. For six true draws
+and one pivot, $\soft(N^7)$ initial records with the grouping
+property of Section~\ref{cost:defer} give $\soft(N^6)$ keys per ascent step,
+so the $O(N)$ steps also fit. With the stated polylogarithmic
+precision and fixed row constants the correction and witness
+counts add only polylogarithms.
+\end{proof}
+The next subsection adapts the comparison to compressed endpoints.
+Whether the retained history supplies the required input tables
+is a separate issue.
+\subsection{Compressed comparisons for deterministic witnesses}\label{part:compact}
+We give an alternative representation with few long coordinates.
+Section~\ref{app:events} uses only its deterministic case at S5.
+In the indexed implementation all signed rows can retain full bins.
+
+Use the additive menu of Section~\ref{part:witness} on the original bins, folding
+identical entities before enumeration. Include all its rows,
+without requiring their differences to belong to the original
+bins of a particular tuple. Apply selection, protection and
+alignment to the actual differences of these rows. None of those
+operations used common-bin membership. We replace its use in the
+reference calculation as follows.
+
+\paragraph{One anchor per trajectory.}
+Use the last center $x_*$ as anchor. For each ordinary endpoint
+$x$ of width $h$, every perturbed comparison key $a$ satisfies
+\[
+ |a-(x_{*,i}-x_{*,j})|\le(1+8PL\cdot64/63)h\le16PLh .
+\]
+Indeed subsequent radii start at most at $PLh$ and decrease by
+a factor of at least 64. For terminal rejection take the smoothed
+center and the deterministic endpoint as two separate anchors.
+For an ordinary witness take its exact price as anchor.
+
+Let $M_b$ bound the number of original finite endpoints per axis.
+Put $\eta_0=\theta/128$. Choose a polylogarithmic integer $H_s$
+large enough that $16UJ_k D_* M_b/H_s\le\eta_0$ and increase
+$B$ to at least $H_s$ before testing the step bound. A perturbed
+key within $h/H_s$ of an endpoint is bad. For distinct entities
+the bad probability is at most $4M_b/H_s$ by conditioning on
+one label. Deterministic keys are always good. Identical entities
+need no stored test. All keys after axis deactivation are good
+and in the same open bin by the strict separation at deletion.
+
+\paragraph{Representing inner intervals.}
+Let $G$ be the original grid denominator. Set
+$X_0=(\lfloor Gx_{*,i}\rfloor-\lfloor Gx_{*,j}\rfloor)/G$
+in the orientation of the comparison. At a finite bin endpoint
+$E_0$ round the signed integer $n=G(E_0-X_0)$ toward the bin
+interior to a multiple of
+$2^{\max(0,\lfloor\log_2|n|\rfloor-b)}$, leaving zero unchanged.
+Take $2^b\ge 256(k+1)(1+16PLH_s)$. Store the signed mantissa
+and exponent. The resulting displacement of the endpoint is at
+most $|E_0-a|/[32(k+1)]$ for every good key $a$ in the bin.
+Indeed it vanishes for small integers. Otherwise
+\[
+ |n|\le G(1+16PLH_s)|E_0-a|+1
+\]
+by the anchor bound and goodness, and the rounding changes $n$
+by at most $2^{-b}|n|$. The same estimate holds for deterministic
+keys with their own anchor. Use the resulting open interval
+inside the bin, keeping infinite ends infinite. An empty interval
+charges nothing. A good key strictly inside the bin remains inside
+the rounded interval.
+
+For all good comparisons in the entire attempt use this rounded
+interval as the charge set. For an uncharged strict lower test
+$z>a$ with $z<u$ in the notation of Section~\ref{part:witness}, one has
+$u-z\le(u-a)/[32(k+1)]$, hence
+$u-z\le(z-a)/(32(k+1)-1)$. Equality and singleton tests are
+unchanged. Thus the shortest path insertion proof of Section~\ref{part:witness}
+still works with a path of at most $k$ edges. It yields one
+representative per true tuple for all good comparisons, including
+all rounds and both exits. This is an existence statement after
+the sequence is known. The menu itself precedes the sequence.
+
+\paragraph{Charging the discrepancy.}
+Charge the last-bin fee only on its rounded interval.
+If unpaid, every inactive comparison agrees at every scored
+endpoint, so the true and representative orders have no inactive
+inversions. If paid, $2C$ suffices. A representative exception
+is covered directly by $C$. For active axes charge the original
+endpoint fees only on their rounded intervals. Good uncharged
+comparisons agree. At a bad key use the full inversion bound
+$2U|\Delta d_j|$. Summing over both endpoints, pairs and steps
+gives at most $16UJ_kD_*M_b/H_s$ for every tuple in expectation.
+Add $\eta_0$ after clipping to every filled score. The displayed
+mean estimate in Section~\ref{sec:fastfill} still lies below
+$-\theta/4$ after this addition. Terminal rejection has the
+same allowance since $\theta/128\le\beta_{\rm a}/128$ and the
+field error and width terms sum to at most
+$\beta_{\rm a}/\sqrt{32}+\beta_{\rm a}/16+\beta_{\rm a}/32$
+before rounding. Use upward rounding at most $\eta_0$ there.
+The ordinary witness uses exact gains after the binned ascent
+and charges only the inner intervals. These are subsets of the
+original bins, so Section~\ref{part:feedback} bounds the current penalty and
+the same comparator bounds the reference mean. Exact comparisons
+for a deterministic price on the true grid require only the
+integer anchor parts and the sign of the fractional difference.
+
+Thus the pricing guarantee of Theorem~\ref{thm:fast} extends to
+this menu with $\soft(N)$ long and $\soft(N^2)$ short fields per
+event, counting a constant number of anchors. Endpoint roles,
+equality flags and the order of the two fractional parts are
+stored per axis. With $\soft(N^4)$ integer bits per grid coordinate
+one can extract the integer parts and rounded endpoints even by
+$\soft(N^4)$ comparisons per axis, within $\soft(N^7)$.
+The charge values use the upward mesh of Section~\ref{part:feedback}. The
+movement and fee bounds are polylogarithmic, so these values
+need only polylogarithmic bits. This count excludes reconstructing
+the input history and retaining the output events.
+
+\paragraph{Closing the precision choices.}
+For a trial value of $l$ use an upper bound for $\log_2(2M)$
+of the form $c_k l$. Then $D_*=O_k(c_k l^2)$ and the fee bound
+$B_{\rm fee}=J_k(2C+8UD_*)$ is of the same order, increasing
+$C$ if necessary for the terminal segment. For $q=6$ put
+$J_q=q(q+1)/2$ and let $C_{\rm ord}$ be the ordinary penalty
+coefficient in Section~\ref{part:feedback}. It suffices to enforce
+\[
+ A_{\rm bins}=J_q(\xi_{\rm pool}+1/K_{\rm cdf})
+ \le\min\left\{\frac{\tau}{2\chi(2S+C_{\rm ord})},
+        \frac{b_0}{8\chi(1+B_{\rm fee})}\right\},
+ \qquad h_{\rm fee}\le\frac{b_0}{8\chi J_q}.
+\]
+Here $\tau$ is the witness margin, $1/(2K_{\rm cdf})$ includes
+quantization error, and $h_{\rm fee}$ is the final upward mesh
+on each true pair charge. Use half the allowed bin error for
+each summand. Thus $\chi\mathbb E_p Q_e\le b_0/4$ and the
+ordinary loss is at most $\tau$. Separating heavy atoms requires
+only $O(1/\xi_{\rm pool})$ bins per axis. With fixed arity the
+resulting menu size is at most $N^k$ times a fixed polynomial
+in $c_k,l$. All additional protection walls can be taken from
+the full table. Hence a sufficiently large constant $c_k$ works,
+since the logarithm of that polynomial grows only logarithmically
+in $c_k,l$. Check the bound on counts before running the search.
+The grid requirements on $B$ are now polynomial in $d,l$, as
+used in Section~\ref{sec:jumps}.
+
+\paragraph{Contribution to the schedule.}
+For each signed row in the table of Appendix~\ref{data} the service exponent
+is $P_i=k$. The four contributions from selection, field evaluation,
+alignment and filling have exponents
+\[
+ (k-4)+4,\qquad (k-2)+2,\qquad
+ 1+\max(k-2,6),\qquad
+ c+\max(a'+1,b'+1,a'+b').
+\]
+Each is at most $k$. At $k=7$ alignment uses the entire allowance.
+With the input and publication conditions of Section~\ref{part:feedback}, the
+correction count is polylogarithmic. Multiplying by the trial
+and probe counts therefore gives exponent $4+X_i+k=28.70257370$
+before the separate $2\nu$ reserve. No polynomial slack is
+available here for an extra scan per time step.
+\subsection{The two final auxiliary laws}\label{part:smallpricing}\label{sec:small}
+The S7 stage has five true positions. Its six-position auxiliary
+score has weights
+\[
+ (1200,-220,30,10,2,1)/1000 .
+\]
+It is a signed score, so selecting a single winner would not
+establish its comparison. The true weights in order are
+$(142811660,-60844623,23305096,-6330874,1058741)/10^8$ and
+$\psi=\psi'=0.03901$. For S5 use the four weights
+$(1228697,-290416,68635,-6916)/10^6$ and
+$\psi=\psi'=0.02455$. Its auxiliary score is $1.00238$ times
+the winner among five draws against ground. The argument of
+Section~\ref{part:arities} uses $q$ in place of six, including in the activation
+probability. For S7 the sixteen-interval comparison has fee
+requirement at most $9069410323177/314572800000000$.
+For S5 the 4096-interval requirement is below $0.024287$.
+For S7 the four-interval derivative test gives
+$-D'\ge297/12800$ and $D(1)=3/500$.
+
+\paragraph{A faster alignment bound for S7.}
+At $k=6$ the all-source conflict search of Section~\ref{part:alignment} would
+exceed the budget. Instead grow the balls of that proof at
+the beginning of each length iteration. Check only the tree
+paths and fundamental cycles used by rounding. On a ball with
+tree potentials $\pi$ take vertices attaining the maximum left
+and minimum right endpoints of $[-b_i-\pi_i,b_i-\pi_i]$.
+If the first exceeds the second by more than $d\tau$, the tree
+path from the first vertex to the second violates the path
+test, since it contains fewer than $d$ edges. Otherwise their
+midpoint gives clipping error at most $d\tau/2$. Check also
+every internal edge of length at most $1/8$. A median residual
+above $d\tau$ in absolute value gives a conflicting cycle
+consisting of the chord and its tree path in the violating
+orientation. These conflicts have length below $1/4$.
+On any conflict apply the same weight update and restart with
+all vertices and edges. Only the final successful iteration
+discards cut edges or long chords. Every update still costs at
+most $v_*/4$ in weighted length and doubles some edge. Thus
+the packing, failure certificate and final rounding estimates
+of Section~\ref{part:alignment} hold without detecting other conflicts.
+
+For each root settle vertices in distance order, processing
+ties together. Check the volume inequality at the left limit
+of the next distance or $1/32$, whichever comes first.
+Stop immediately on obtaining a qualifying ball. Discard
+tentative distances outside it. A dense scan of vertices and
+edges per settled vertex suffices for the distance updates,
+cut, volume and tests. Each successful ball removes its settled
+vertices, so at most $d$ vertices are settled in the entire
+iteration. Recovering the first conflicting path also fits
+$O(d^3)$ work. This gives $\soft(m+d^5H)$ for alignment.
+
+For $k=6$ both label sides in Section~\ref{part:selection} still have at least
+two free positions. Field work is $\soft(N^4N^2)$, alignment
+costs $\soft(N^5N)$, and the packed fill costs $\soft(N^6)$.
+Five true positions plus one pivot allow $\soft(N^6)$ initial
+records and $\soft(N^5)$ ascent keys under the same grouping
+hypothesis. The exchange proof conditions on four other draws
+for two real crossings and five for ground. The fee and precision
+arguments use $J_q=15$ and $J_k=21$. For S5 apply
+Theorem~\ref{thm:winner} with tolerance $\beta_{\rm a}/1.00238$
+and this multiplier included in the auxiliary score bound.
+Only the ordinary witness is needed there. For S7 keep full
+comparison bins as in Section~\ref{app:events}. For S5 use the
+compact menu of Section~\ref{part:compact} with a separate witness anchor.
+The $\soft(N^4)$ extraction cost per coordinate totals
+$\soft(N^5)$, and, given these integer parts, the relative
+offsets have to be rounded on each axis only for the witness
+that is retained. For a deterministic key one may use Section~\ref{part:compact} directly with distances between the key and original endpoints.
+The next paragraph makes explicit the required cost per axis.
+
+For an endpoint $E$ and deterministic anchor $X_0$, the integer
+$n=G(E-X_0)$ of Section~\ref{part:compact} is obtained from the given grid
+values and extracted parts. Find the exponent of $|n|$ by binary
+search among the polynomially many bit positions, using repeated
+squaring to form each test power. With the exponent known,
+the rounded mantissa has $O(\log N)$ bits and is found by
+bounded binary search and a sign test. Handle zero directly.
+Thus Section~\ref{part:compact} also works in $\soft(1)$ additional work per
+axis for S5. These are costs for pricing and writing a single
+event with its input table available.
+\subsection{A winner oracle for correlated tables}\label{cost:winner}
+\begin{theorem}\label{thm:winner}
+Fix $k=5$ or $6$ and a constant rational tolerance $\delta>0$.
+Consider $O(N^k)$ games with arbitrary joint weights summing to
+one, each with $k$ signed names and ground. A name $s$ has bid
+$b_s$, utility $b_s-y_s$ and $y_{-s}=-y_s$, with ground fixed
+at zero. In $\soft(N^k)$ indexed arithmetic operations one can
+choose $y$ so that for every antisymmetric $v$ of norm at most
+one in the maximum norm, every $a>0$ and every selection of winners
+at $y+av$,
+\[
+ \mathbb E v_{\rm winner}\le\delta .
+\]
+All intermediate heights are polynomial for rational input of
+polynomial height.
+\end{theorem}
+\begin{proof}
+Assume $\delta<1$, reducing it if necessary. Set
+$\epsilon=\delta/(16(k+1)^2)$. For each ordered pair of positions
+and names, partition the bid differences into ordered bins of
+conditional weight at most $\epsilon$, except for singleton values.
+Isolate heavy atoms and greedily pack consecutive remaining atoms,
+closing a bin before overflow. Consecutive light bins between
+heavy atoms have combined mass above $\epsilon$, giving a constant
+number of bins. Ignore zero weight games. Use strict comparisons
+for a guaranteed winner, declaring an exact tie according to fixed
+priority if ties are to be resolved that way. For now fix priority.
+For each position $i$ let $A_i$ indicate that all its comparisons
+win throughout their respective bins. The score
+\[
+ W=-1+\sum_i(1+v_{s_i})A_i
+\]
+lies between $-1$ and the selected score. A priority winner can
+fail its guarantee only in a bin straddling a comparison cutoff.
+There is at most one such bin per conditional group, hence expected
+loss at most $2k(k+1)\epsilon$. To cover arbitrary ties simultaneously,
+use priority by decreasing $v_{s_i}$, breaking residual ties by
+position. This priority is constant within each group for fixed $v$
+and dominates all selections.
+
+Each summand factors over two vertex sets. Fix the central position
+and group by its name. Split the remaining real positions as evenly
+as possible, placing the comparison with ground on the left for a
+real center. A vertex lists the names on its side and their bin
+indices against the center. Its function tests these comparisons,
+including the factor $1+v_{s_i}$ on the left. Each side has at least
+two free names. Group each side into batches of $N^2$ vertices.
+Pairing batches within each center name gives $O(N^{k-4})$ blocks
+in total per position, also when the center is ground.
+
+Round the game law to $L=cN^k$ equal occurrences by rounding down
+and distributing the remainder to distinct games. Take the integer
+$c$ large enough for total absolute error at most $\delta/8$.
+Each occurrence supplies an edge in every position family.
+Within each block split into chunks of at most $N^4$ edges,
+then clone vertices in groups of at most $N^2$ incident edges.
+Use fresh vertices per chunk. This gives $O(N^{k-4})$ blocks
+of order $O(N^2)$, maximum degree $N^2$, and $p=O(N^{k-2})$
+vertices, so $pN^2=O(L)$. Apply the simultaneous selection lemma
+of \cite{hm} (\texttt{pricing.tex}, label \texttt{pc:select})
+with error $\delta/[8(k+1)]$ per family. Its uniform bilinear
+bound applies since cloned functions are bounded by two and one.
+Round the resulting $O(p\log^2(2p))$ weights to equal copies as
+above with absolute error sum at most $\delta/8$ using
+$\soft(N^{k-2})$ copies. The original expected winner score is
+therefore at most the new expected priority score plus
+$2k(k+1)\epsilon+3\delta/8$. Only the original law needs a
+straddling-bin bound.
+
+For clarity, the selection lemma charges near-linear work in
+occurrences plus a polylogarithmic number of matrix products
+and quadratic work per block. In its proof powers are computed
+after clearing a common denominator, with polylogarithmic bit
+length. For integer matrices of order $s$ bounded by $U$ let
+$T=sU^2$ and choose a power of two $Z>2T$. With zero-based indices
+form by Horner evaluation
+\[
+ \sum_t\left(\sum_i A_{it}Z^i\right)
+ \left(\sum_j B_{tj}Z^{sj}\right)+T\sum_{h<s^2}Z^h .
+\]
+The digit at $i+sj$ is $(AB)_{ij}+T$. Read digits from the top
+by binary search in $[0,2T]$ and subtraction. This costs
+$\soft(s^2)$ scalar operations with polynomial bit length and
+gives the claimed selection cost in this model.
+
+\paragraph{Balancing the equal copies.}
+Give each copy a left choice $u=s$ maximizing $b_s-P_s$ and a
+right choice $u=-s$ maximizing $b_s+P_{-s}$ on unrestricted node
+potentials $P$, including ground. Maintain equal left and right
+counts at each node. Start empty at zero potentials. Insert both
+maximizers, say at $a',b'$. A left reassignment $u$ to $w$ supplies
+an arc $u\to w$ with length $b_{\rm old}-b_{\rm new}+P_w-P_u$.
+A right reassignment supplies the reverse arc with the corresponding
+reversed potential difference. Lengths are nonnegative by optimality.
+There is a path from $a'$ to $b'$ through ground using the inserted
+choices, omitting any zero-length stay. Compute distances from $a'$
+truncated at the distance to $b'$, including unreachable nodes at
+that cap. Set $P_u\gets P_u-d_u+d_0$. The triangle inequalities
+preserve nonnegative lengths and a simple shortest path becomes
+tight. Reassign along it. Each left choice has a unique old tail
+and each right choice a unique old head, so none moves twice.
+Tightness preserves optimality and the path restores balance.
+For equal endpoints no move is required.
+
+Store an indexed heap per ordered node pair keyed by bid loss.
+All arcs in it have the same potential shift. Dense Dijkstra
+and updating the constantly many alternatives of each moved choice
+cost $\soft(N^2)$ per insertion. All potentials have a common
+denominator dividing the product of input bid denominators.
+Each update increases the maximum absolute size plus one by at
+most a factor $O(N)$ after including the largest bid in this bound.
+
+The sum of the two maxima over copies is minimized at the balanced
+potentials since the chosen affine terms sum to a constant.
+Reflection $P_u\mapsto-P_{-u}$ preserves the objective, hence by
+convexity the antisymmetric average $y$ minimizes it too. There
+it equals twice the sum $F(y)$ of ordinary winning utilities.
+Evaluating winners at $y+av$ back at $y$ gives
+$F(y)\le F(y+av)\le F(y)-a\sum v_{\rm winner}$.
+Thus the equal-copy mean is nonpositive for every tie selection.
+The preceding error bound proves the result.
+\end{proof}
+This theorem concerns a single winning position. A signed sum of
+several ranks does not generally have this convex objective.

@@ -1,0 +1,577 @@
+\section{Proof of the main theorem}\label{s14}
+\label{sec:majority}
+There are three different indices in the correctness analysis.
+The schedule index describes a depth range within a trial. An epoch
+is a period during which the encoding of the input remains fixed.
+A trial contributes one vote only upon completion. Keeping these
+indices separate avoids multiplying the trial count by the number
+of encodings.
+
+\subsection{Summing a terminal error}
+Write $x_i=X_i-X_{i-1}$ for the width increments and set
+$k_i=\lceil x_i\log_{r_i}(4N)\rceil$ for fixed branching numbers
+$r_i>1$. The number of descendants through stage $j$ lies between
+$(4N)^{X_j}$ and $(4N)^{X_j}\prod_{i\le j}r_i$ if each level
+branches fully. Thus integer depths affect only a constant factor.
+One may find $k_i$ by comparing integer powers after clearing
+the fixed denominator of $x_i$.
+
+Let $z=8000$. Consider a finite tree whose terminal errors are
+nonnegative measurable functions of a reference variable. Let
+$\mathcal L_i$ denote the positive operator that sums integrated
+contributions through stage $i$, including its branching factors.
+We make the following sufficient condition precise. If the terminal
+cost is bounded by $K(2N)^z$ and the successive stage bounds are
+\[
+ \|\mathcal L_i f\|_\infty
+ \le K_i r_i^{-z k_i V_i}\|f\|_\infty,\qquad f\ge0,
+ \tag{1}\label{eq:stage}
+\]
+then the root contribution is at most
+\[
+ K(2N)^z\prod_i K_i r_i^{-z k_i V_i}
+ \le K 2^z4^{-zG(t)}\left(\prod_iK_i\right) N^{-z(G(t)-1)}.
+\]
+This follows by applying (1) from the last stage to the first.
+The same conclusion holds if only the composed bound is available.
+This distinction matters because the price in Section~\ref{price} compares
+a product across stages and need not pass the comparison on each
+individual stage. The constants may depend on the fixed schedule.
+For any fixed power of $\log N$ multiplying this expression, the
+result still tends to zero since $z(G(t)-1)>0$.
+
+\paragraph{A direct sufficient condition for the composed bound.}
+Fix an execution and a physical leaf before integrating. For a given
+violating coordinate suppose its root mass is at least $1/(2N)$,
+and that on the violation event its leaf mass is bounded below by
+the product in Section~\ref{sec:transition} with the public word.
+Because its leaf mass is at most one, for a single early stage of
+length $k$ starting with mass $\mu_0$ we have
+\[
+ {\bf1}_{\rm violation}
+ \le \mu_0^{-z}(g_{\rm start}/g_{\rm end})^z
+ \frac{Z^{zk}}{A(w)^z}
+ \prod_{w_e=0}q_e^{-z}\prod_{w_e=1}(u/u_e)^z .
+\]
+This follows by taking the inverse power of the lower bound on the
+event. Outside the event the right side is nonnegative. For multiple
+stages use the initial mass only once and multiply the remaining
+factors. If the public words are fixed under integration and
+the conditional measures satisfy Appendix~\ref{moment}, backwards integration
+replaces the products of edge weights by $S_i(w_i)$, uniformly in
+the incoming state. The same argument works with a fixed continuation
+bound at the end of each stage. With the branch factors in Section~\ref{price}
+this gives the early-stage contribution there.
+
+\subsection{Fixing the violating coordinate before integration}
+A physical leaf is specified by the successive child numbers in
+the executed tree. Fix a consistent hypothesis with nonempty support
+$S$, a completed execution, its labels, and one such leaf. The rank
+variables used to analyze the tree do not enter the executed quotes
+or the choice of child numbers. In particular the price rule in
+Section~\ref{price} uses the public quotes and the fixed transfer operators,
+never the realized rank path.
+
+Write $a_s$ for a demand of the fixed hypothesis and $x_s$ for the
+signed leaf price. Define $s_*$ to be the first maximizer on $S$ of
+$a_s-x_s$. It is fixed before any rank integration. The threshold
+$\tau$ can still depend on the entire rank path. For every such path,
+\[
+ \{\max_{s\in S}(a_s-x_s)>\tau\}
+ =\{a_{s_*}-x_{s_*}>\tau\}.
+\]
+If $S$ is empty there is no violation. Suppose child thresholds are
+nondecreasing and an ordinary step boosts precisely the coordinates
+whose quoted surplus strictly exceeds its child threshold. On the
+displayed event, whenever $Y_{e,s_*}\le x_{s_*}$ we have
+\[
+ a_{s_*}-Y_{e,s_*}\ge a_{s_*}-x_{s_*}>\tau\ge\tau_e .
+\]
+Thus the public record is bounded bitwise by the actual high record.
+For a negative sign the comparison reverses in unsigned prices and
+is exactly the second record of Section~\ref{price}. This argument permits
+ties and uses no distributional independence. The hypothesis and
+the demand must remain fixed on the path. A choice of demand after
+observing ranks would require a different proof.
+
+\subsection{Propagation of a deficit through a fixed tree}
+Let a local bound use targets $T_j(w)$
+through a term $\sum_j\int\lambda_j(w)T_j(w)\,d\pi_j(w)$, with
+$\lambda_j\ge0$. Suppose the same inequality with actual child
+scores holds before inserting their lower bounds. A child shortfall
+bounded by $E_j(w)\ge0$ then costs at most
+\[
+ E_{\rm parent}=\sum_j\int\lambda_j(w) E_j(w)\,d\pi_j(w).
+\]
+This follows by subtraction and positivity. If a supporting line
+multiplies a target by a further factor in $[0,1]$, the same error
+bound remains valid. Fix the choice of supporting line using the
+ideal targets before subtracting any errors.
+
+At a boundary the map $v\mapsto\log((1+\exp v)/2)$ is increasing
+with derivative in $[0,1]$. A decrease of $E$ in the log score
+therefore costs at most $E$. A sum of such scores with individual
+coefficients in $[0,1]$ incurs at most the sum of the deficits.
+Induction on the finite tree now expands the root deficit as a sum
+over physical leaves of iterated integrals. All summands are
+nonnegative. The preceding choice of $s_*$ applies separately to
+each summand. Branch counts must still be paid.
+
+For six slots and
+$\lambda\le\rho\beta^{-1}b^{-6}$, multiplying along $k$ edges
+gives $(\rho/\beta^7)^k(g_{\rm start}/g_{\rm end})^6$ as an upper
+bound. The ratio is bounded uniformly since $1\le g_i\le Z$.
+Summing over at most $r^k$ leaves produces precisely the factor
+$(r\rho/\beta^7)^k$ of Section~\ref{price}. Fixed repetition counts at a
+fixed number of boundaries contribute only a constant. These
+estimates explain the dependence on arity. Applying them to other
+arities requires their own return coefficients.
+
+If the resulting root error is $o(1)$ uniformly in the execution,
+a baseline error score $c_0>a$ may be reduced to $c=(c_0+a)/2$
+for all sufficiently large dimensions. A uniform floor $-a$ then
+leaves the fixed positive gap required below. Establishing the
+local score inequalities before substitution and the uniform floor
+for the implemented rows remains essential.
+
+\subsection{A deterministic majority lemma}
+Fix one output position. The evidence for this position must be
+measured against a single reference throughout the completed trials.
+The next lemma isolates the exact quantitative statement required
+from the history argument. It allows different references for
+different positions.
+
+\begin{lemma}\label{lem:majority}
+Let $T$ be odd and let $F$ be the number of erroneous votes among
+$T$ completed trials. Suppose there are $J$ epochs and a real score
+$Q$ satisfying
+\begin{align}
+ Q&\ge cF-a(T-F)-\delta T-
+       H\left(J+T/L_b\right),\label{eq:lower}\\
+ Q&\le U+J V,\label{eq:upper}
+\end{align}
+where $c>a\ge0$ and all loss terms are nonnegative. Write
+$\Delta=c-a$. If $\delta+H/L_b\le\Delta/4$ and
+$T>4[U+J(V+H)]/\Delta$, the majority is correct.
+\end{lemma}
+\begin{proof}
+An erroneous majority implies $F\ge T/2$. Then
+$cF-a(T-F)\ge\Delta T/2$. Combining the inequalities gives
+$\Delta T/4\le U+J(V+H)$, contrary to the strict choice of $T$.
+\end{proof}
+
+\paragraph{One way to obtain the upper bound.}
+For a common finite measure $\mu$ let $l_j$ and $h_j$ be the
+integrals of log weights at the beginning and end of epoch $j$.
+If $Q=\sum_j(h_j-l_j)$, $h_J-l_1\le U$, and
+$h_j-l_{j+1}\le V$ at every change of encoding, then
+\[
+ Q=h_J-l_1+\sum_{j<J}(h_j-l_{j+1})\le U+(J-1)V .
+\]
+The initial entropy cost is incurred once. A new measure chosen
+separately in each epoch would invalidate this cancellation unless
+the change of measure were also controlled.
+
+\paragraph{One way to obtain the lower bound.}
+Suppose each completed trial earns at least $c$ on an error and at
+least $-a$ otherwise, before debiting the approximation and boundary
+losses. Partition completed trials within each epoch into consecutive
+blocks of length $L_b$ and at most one incomplete block. If the loss
+per block is bounded by $H$, their aggregate loss is bounded by
+$H(J+T/L_b)$. A further loss of at most $\delta$ per completed trial
+gives \eqref{eq:lower}. This argument requires a floor for every
+completed trial, including those casting a correct vote.
+
+\subsection{Trial count and interruptions}
+For the ratio proxies of Section~\ref{app:labels} use
+$D_*=C_D(N+1)^2\lceil\log_2(N+2)\rceil$ with a sufficiently
+large fixed integer $C_D$.
+Suppose $J\le D_*+1$, $V=O(D_*)$, $U=O(\mathfrak b+\log(2N))$,
+$\mathfrak b=\soft(D_*^2)$ and $H=O(\log^2(2N))$.
+With a fixed positive gap $\Delta$, take $\delta\le\Delta/8$ and
+$L_b\ge8H/\Delta$. The least odd integer above
+\[
+ C_T(N^4+\mathfrak b+D_*^2)\lceil\log_2(2N)\rceil^2
+\]
+then suffices for a large fixed $C_T$, by Lemma~\ref{lem:majority}.
+The same uniform choice works for all coordinates. This reasoning
+does not multiply the cost by the number of positions.
+
+If each interruption consumes one new proxy, at most $D_*$ attempts
+are interrupted. They supply no votes. Restoring the last committed
+state by undoing a log of writes costs at most a constant times
+the number of writes, provided each old value is saved before
+overwriting and the log is read in reverse. Newly learned proxies
+must be kept outside the reverted state. Counting each interrupted
+attempt at full price still gives $\soft(N^4)$ attempts.
+\subsection{Assembly of the algorithm}\label{sec:application}
+\textbf{Dimension reduction.} Stack $c^\top$ below $A$ to form $B_0$.
+Compute the Gram matrix $B_0B_0^\top$ and optimize over its image
+as in Section~\ref{reduce}. This preserves all three certificate types with
+at most $m+1$ reduced variables, even at deficient rank.
+Appendix~\ref{center} replaces the repeated slack optimizations in \cite{hm}
+by a single rounded ellipsoid run per stage. This bounds the original
+preparation work independently of the new pricing operations.
+
+\textbf{Algorithm.} Use Theorem~\ref{th:labels} and the
+grid posting rule of Section~\ref{sec:calibration}. Implement
+the ordinary and boundary calls in Section~\ref{app:joins}
+with the updates in Section~\ref{s7} and Section~\ref{app:last}.
+Use the order in Section~\ref{app:events}, full bins for $k\ge6$
+and deterministic compact witnesses for S5. Restart interrupted
+trials and take the coordinatewise majority of the scalar sign
+votes from completed trials.
+
+\subsection{Proof of Theorem~\ref{th:main}}
+\begin{proof} Theorem~\ref{th:labels} supplies consistent integer
+demands. Start each block from its product of old gap measures.
+Lemma~\ref{lem:events} constructs the tables from past cuts.
+Lemma~\ref{lem:round} gives the tests for Theorem~\ref{thm:attempt}
+on those tables. Thus each new event has the asserted mean and
+registered cuts, inductively by the replay rule of Section~\ref{app:blocks}.
+Theorem~\ref{thm:calibrated}
+then supplies the ordinary local integral on the nominal draws.
+Theorem~\ref{th:blocks} bounds the record losses and
+Lemma~\ref{lem:carry} permits changing demands between epochs.
+Section~\ref{app:joins} supplies the ideal root gap.
+Theorem~\ref{th:composition} and Proposition~\ref{prop:growth} make the integrated
+error vanish. Apply Lemma~\ref{lem:majority} with the remaining
+fixed gap and the trial count of Section~\ref{s14}. For the finitely many
+smaller reduced dimensions one may enumerate independent column
+supports in the standard-form feasibility tests of Section~\ref{s13}.
+Theorem~\ref{thm:lift} and the three decisions in Section~\ref{sec:recover}
+recover an exact certificate. Including retries, each row costs
+$\soft(N^{4+X_i+k})$ by Section~\ref{app:rounds}. The setup and history
+costs of Section~\ref{app:labels}, Section~\ref{app:carry}, Section~\ref{app:blocks} are smaller. Section~\ref{app:events} bounds
+heights across calls. Lift the output and add the front-end
+cost. No success estimate for shorter runs enters. \end{proof}
+\subsection{One execution on a fixed number of tapes}\label{sec:execution}
+
+We specify the implementation for the sequential model. The
+indexed constructions above serve as intermediate algorithms.
+The tape version uses the same numerical parameters but can make
+different pricing decisions. In particular, none of the arguments
+below require the two algorithms to produce the same votes.
+
+\paragraph{State of a search.}
+Use the scalar tapes of \cite{hm}, including their simulation of
+polylogarithmically many logical streams and sequential sorting.
+A record of fixed arity contains a bounded number of scalar fields
+and short discrete indices. Sort an occurrence list by the index
+of the scalar it needs and merge with its source stream. Repeat
+a source item for all matching requests and sort back by occurrence.
+This costs the sum of the two lengths up to logarithms. We use
+this operation on current tables only. Old histories instead use
+Appendix~\ref{tapes}.
+
+Keep one permanent seed stream, the current encoding and its
+static centers, completed trial streams, and a separate stream for
+each open call. Within a call keep the entrance data of a pending
+post separate from its child's work. There are $O(\log N)$ open
+calls. Each class has logarithmically many merge levels per open
+call and only a fixed number of disclosure levels. Sort workspaces
+are reused. Thus all stream counts, including simultaneous
+recursion stacks of Lemma~\ref{tape:auction}, are polylogarithmic.
+Position a suspended input at its current head until resumption.
+A pass that needs the beginning again pays for rewinding.
+
+\begin{lemma}\label{lem:runprice}
+At an executed probe the sequential algorithm produces the
+alternatives of Theorem~\ref{thm:attempt} within $\soft(N^{P_i})$
+local work, apart from the separately amortized archive work of
+Proposition~\ref{tape:budget}. The assertion includes a prefix
+terminated by a label rejection, for which no completed update
+is required.
+\end{lemma}
+\begin{proof}
+At block entry choose the full old partition for the unmodified
+rows, the widened partition for Lemma~\ref{tape:trim}, or the
+visible partition of Section~\ref{tape:delay}. In every case the
+entry law used for pricing is the product-gap law summed over
+descriptors. Induct on the chronological list of reads, events and
+returns for this class. At a read the only changes since entry
+are the factors of its short block and the affine exits on its
+stack. After subdivision, these are scalar functions of the
+fresh cell, by Section~\ref{app:events}. At a return, combine the
+top factor with its parent by the prescribed affine map. The
+extra disclosure discounts are above the short block and never
+alter a read inside it. A group of short trials retains the
+bottom product until the group ends. Thus the replay in
+Section~\ref{app:blocks} computes the current virtual distribution
+even if earlier prices depended on all preceding reads.
+
+List the signed slot tuples and pivot possibilities in nested
+order. The number of indices, counting the birth level, is
+$\soft(N^{q+1})$. Generate products of index ranges by repeated
+sequential enumeration. Each tuple has a fixed number of axes,
+so the Cartesian refinement over polylogarithmically many new
+tests per axis also has this cost up to logarithms. Use the
+pullback order in Appendix~\ref{tapes}, first for the fresh cells
+and then for their bin subdivisions. Sum sample weights by sorting
+on oriented pair and value. The second round of queries is
+determined after this sort. Apply the menu construction of
+Lemma~\ref{lem:events} by joining endpoints to ordered auxiliary
+tuples. There are $\soft(N^{P_i})$ rows including all patterns.
+Each pattern uses a constant-size system. Keep each row with
+its bid vector and its original identifier throughout the attempt.
+
+Here are the operations within one auxiliary round.
+\begin{enumerate}
+\item At a signed row select by Lemma~\ref{tape:select}. Form the
+protection points of Section~\ref{part:fill} by sorting the full
+law once per pair type. Apply the radius calculation only to this
+protection list, the original endpoints and the selected walls.
+Keep protection walls of zero observation weight in the radius
+calculation. Omit them from the weighted medians and conflict
+tests of Lemma~\ref{lem:align}. Their deletion still constrains
+inactivity. If the positive list is empty return zero shift.
+An identically zero self-comparison is resolved by priority and
+requires no edge. This leaves exactly the positive observations
+used to charge a failed jump.
+\item Aggregate the diagonal weights and each field by sorting
+the selected occurrences by coordinate. Compute the radius
+scores for all dyadic candidates by scans. The comparison with
+the capped integer $z$ in Section~\ref{part:trajectory} uses a
+binary search on a polynomial range. Keep the earliest and latest
+deletion information per axis by a merge after each step. The
+alignment passes in Appendix~\ref{tapes} apply to the current
+test only. The reverse graph in the large-movement proof is
+an analysis device. The algorithm tests the previous direction
+on the present axes by a scan.
+\item At a crossing, write endpoint and activity streams in time
+order. For each center group form the two factors of
+Section~\ref{part:fill} by joining that stream to each side
+label. Each time and label entry uses constantly many comparisons
+and polylogarithmic work for the grid probabilities. Replicating
+the stream costs the sizes of the two rectangular factors.
+Sort the packed product entries back to the full rows. Compute
+hulls and bin fees by ordered axis scans and join the sums once
+to the full table. At a terminal rejection use the single
+full-table pass of Lemma~\ref{lem:round}.
+\item At S5 use the simultaneous selection in
+Section~\ref{cost:winner} followed by Lemma~\ref{tape:auction}
+on $\soft(N^3)$ copies. No signed fill is used. For either kind
+of row group by the key of Section~\ref{cost:defer} only after
+attaching the pivot-specific masses. Each of $O(N)$ ascent
+iterates uses $\soft(N^q)$ work. Keep the iterates and their
+scores for the pending feedback. Register the retained keys
+by Section~\ref{cost:reg}. For the posting graph, $O(N)$
+Bellman--Ford passes over $\soft(N^2)$ arcs suffice, with distance
+joins by vertex on each pass.
+\end{enumerate}
+All these costs fit $P_i$ since $q+1\le P_i$ and the selected
+table and alignment bounds are those of Sections~\ref{part:fill}
+and~\ref{part:smallpricing}. In particular, the full law is never
+scanned once per field evaluation. Multiplicative updates and
+normalization need only full-table scans per auxiliary round.
+The numbers of rounds and corrections are polylogarithmic.
+
+The full-menu test, true charge and comparison in
+Lemma~\ref{lem:round} therefore use the same trajectory. An
+auxiliary round changes only the auxiliary weights. A correction
+changes the virtual law and starts a new menu. A post suspends
+the ascent records until the child returns. At that return this
+activation has undergone no update in the child. Use the same
+grouped table and iterate list to minimize over the actual
+feedback and append the retained event. This proves the mean
+bound at the next step of the induction. At exhaustion there
+is no suspended post. Price labels are handled below. All scans
+on a stopped execution are prefixes of the charged operations.
+\end{proof}
+
+\begin{lemma}\label{lem:runlabel}
+The bounds and conclusions of Theorem~\ref{th:labels} hold for
+the sequential label implementation on this execution.
+\end{lemma}
+\begin{proof}
+At a rejection append exactly the ratio that failed. Before a
+large seed, stop the doubling ladder at the first power beyond
+both orientations of the ratio or at the cutoff. After a large
+seed, that seed witnesses the polynomial height allowance for
+the cleared powers, as in Section~\ref{sec:labelcost}. Recompute
+the chain for the enlarged seed list only after closing the old
+epoch. The LLL reductions use the sequential bound of \cite{hm}.
+The workspace and floor accounting in Appendix~\ref{tapes} costs
+at most $\soft(D^2D^7(D^3+D^4))=\soft(D^{13})$ over the search.
+Here the two outer factors of $D$ count encodings and rank
+drops, respectively. All sign bisections are included.
+
+More explicitly, produce each lift first as a coefficient vector.
+In the small-seed branch evaluate its rational linear form and
+convert the integer part by a descending power ladder, keeping
+the fractional remainder as a scalar. In the large-seed branch
+evaluate the cleared monomial once by signed powering of the seed
+ratios and multiplication. The coefficient bit bound is
+$\soft(D^2)$ per seed. Thus even a separate traversal of the
+$D$ seeds per lift takes $\soft(D^3)$ arithmetic steps, before
+the workspace charge, and there are $O(D)$ lifts per chain.
+Tag the resulting scalar fields by their consuming block. No
+lookup by the value of a digit is used.
+
+At a price, read the blocks in order. For a base-$B$ digit, use
+$O(D)$ doublings or squarings and additions or multiplications
+on the stored scalar fields. Updating a vector by this digit is
+one pass of $O(D)$ scalar operations, using the digit itself as
+a scalar. The total cost for all coordinates is $\soft(ND^2)$
+including extraction by Lemma~\ref{lem:digits}. In particular
+maintain the running powered evaluation of the prefix by the
+same lift updates. Recomputing its full monomial from all seed
+exponents at every entry is unnecessary. Generate the terminal
+powers of the rounded residuals once per coordinate.
+The summary scans of Appendix~\ref{tapes} now answer the
+$\soft(N^2)$ adaptive comparisons in $\soft(N^3D)$ operations.
+The ordering and rejection decisions agree with the finite
+comparison proof for these same prices.
+
+The sampled cofactor elimination, interpolation and synchronized
+projector iterations in Appendix~\ref{tapes} use $\soft(N^5)$
+operations. They leave the independent stopping times and the
+comparison witnesses unchanged. Consequently the dissociation
+and demand arguments of Section~\ref{app:labels} apply to this
+sequence of requests. The setup and online exponents follow
+from $D=\soft(N^2)$.
+\end{proof}
+\subsection{Proof of Theorem~\ref{th:sequential}}\label{sec:runproof}
+
+\begin{proof}
+Use the reduction of Lemma~\ref{lem:reduce}. For each reduced
+signature problem run the tree of Section~\ref{sec:application}
+with Lemmas~\ref{lem:runprice} and~\ref{lem:runlabel}. Use full
+comparison bins at every signed stage, including \texttt{c7} and
+S7, and the deterministic compact witness at S5. We give the order
+of the inductions because the visible cuts can change the prices.
+
+\paragraph{Forward evolution.}
+At the start of an epoch the permanent state consists of the
+accepted votes, the learned ratios and the transported centers.
+An initial trial uses the product prior of
+Section~\ref{app:carry} on surviving classes and the uniform
+initialization at each reset. Within a trial, decide block and
+packet boundaries from the scheduled tree. Pad skipped probes by
+identity operations for these counts. At each read form the
+virtual law of Lemma~\ref{lem:runprice}. Apply Lemma~\ref{lem:round}
+to the menu for that attempt. The current-mean inequality holds
+before looking at any future demand. Inductively it holds through
+all corrections, including those preceding a post. For the post
+use the minimizing index only after the actual child feedback
+has been computed. There is no extension of a tentative history
+past its rejection.
+
+For a full block the mass proof of Theorem~\ref{th:blocks}
+now applies. On widened histories it applies on the new partition
+by Lemma~\ref{tape:trim}. In a disclosure call apply the virtual
+mean argument within the block but apply the actual mass bound
+only at the outer exit, by Lemma~\ref{tape:compare}. In particular
+we never use pointwise domination of a hidden entry law by its
+visible prior. The corresponding unfinished prefix has the extra
+log bound in that lemma. Its outer call ends before a completed
+trial can vote. A reset replaces the return by one at that exit
+and its class is absent from subsequent carried weight. The
+surviving classes use neither reset nor disclosure. Their final
+covering only decreases the exit weights. This proves the
+polynomial class bound needed for every change of encoding.
+
+\paragraph{Commit and interruption.}
+On completion append the vote and commit the trial's batches.
+If a comparison rejects, retain the new seed, discard all
+tentative streams, and close any short trial group at its last
+committed prefix. Only the old encoding is used for this closure.
+Use its final covering and then map the centers to the new
+encoding. No unfinished call contributes a factor to the next
+epoch. The group discount is charged once, including at the
+last epoch. This also covers an epoch with no completed trial.
+All decisions up to this point depend only on the input and
+the executed computations.
+
+\paragraph{Backward estimate on this transcript.}
+Fix a position. Lemma~\ref{lem:runlabel} supplies its fixed
+support and the consistent demand polytopes. Apply
+Lemma~\ref{lem:carry} to the committed histories just obtained.
+Choose the demands for each epoch before integrating any rank.
+At a probe the marked true draws use the incoming slot law and
+the marks determined by the parent test. They do not use the
+virtual sampling probabilities. The bin menu was fixed for the
+whole attempt, so the representation of these draws in
+Lemma~\ref{lem:events} is common to all its rounds. At S5 this
+is the simultaneous choice after the sequence of deterministic
+keys is known. The rowwise regret bound is valid for this choice.
+Thus Theorem~\ref{thm:attempt} gives the correction credit for
+these demands. Exhaustion uses that credit alone. On a post
+Theorem~\ref{thm:calibrated} applies to the actual feedback and
+the same independent nominal draws. The protected-prefix
+argument requires only the retained comparisons at the posted
+price. Lemma~\ref{lem:runprice} supplies these even when the
+visible gaps have changed.
+
+Apply the ordinary score implication of Section~\ref{s7} with
+the capped transports of Section~\ref{s10}. Use the same
+conditional rank selection for the success and failure terms.
+The rank kernels may depend on the fixed prices. The bounds
+on their densities and on the transported relative and absolute
+masses hold for every such past. In particular they apply at
+the ordinary ancestors selected by scheduled size in
+Appendix~\ref{tapes}. Charge the short-block discount inside
+its affine exit. Charge each additional disclosure discount
+only at its own exit, on the product already containing the
+modified child returns. Widen only after the last read of the
+affected subtree and compare with its immediately preceding
+return. This orders the debits without charging an earlier
+discount twice. All changed affine exits retain their floors.
+
+For precision, first fix the finite boundary repetitions and
+the positive slack of Lemma~\ref{lem:join}. Allocate less than
+one quarter of the permitted local deficit to widening, dividing
+by the public class and level counts as in
+Section~\ref{hist:loss}. Increase the short-block logarithmic
+power and then its constant to put the block debit below a
+second quarter. The strict decay margins of
+Section~\ref{tape:delay} and the strict reset margins make
+the remaining two debits smaller than a quarter each for all
+sufficiently large $N$. These choices do not alter a stage
+width. Trial-group costs and epoch-end covering are instead
+charged to the aggregate allowance of Lemma~\ref{lem:majority}.
+Use the fixed nominal measure of Lemma~\ref{lem:join} at the
+root, omitting exactly the publicly reset classes.
+
+The physical leaf and its maximizing slot are now fixed
+independently of the analysis ranks. The complementary estimate
+of Theorem~\ref{th:composition} applies to these quotes, regardless
+of whether the indexed algorithm would have made the same ones.
+By Proposition~\ref{prop:growth} the resulting uniform shortfall
+is $o(1)$. Reduce the ideal failure credit by at most half its
+gap above the unconditional floor cost. The upper score from
+Lemma~\ref{lem:carry} and lower score from Lemma~\ref{lem:join}
+now satisfy Lemma~\ref{lem:majority}, with the quartic trial
+count chosen for this reduced gap. Apply the same argument
+separately at every position of the same completed trials.
+The decisions of Section~\ref{sec:recover} therefore recover
+one of the asserted certificates.
+
+\paragraph{Costs and heights.}
+The $\soft(N^4)$ attempts include every interrupted prefix
+by Lemma~\ref{lem:runlabel}. Each stage contributes at most
+$\soft(N^{4+X_i+P_i+2\nu})$ by Lemma~\ref{lem:runprice} and
+Proposition~\ref{tape:budget}. The $O(1)$ extra label calls per
+probe fit since $P_i\ge5$. Merging committed data is charged
+to completed records per level. A rejection pays only for the
+tentative streams it has written and one epoch change. Across
+the entire search, the setup, center mapping and static packing
+costs have exponents at most $26$, $24.265$ and $22.265$,
+respectively. These are aggregate charges. The fixed number
+of stages and signature problems adds a constant factor.
+
+The extra streams copy or reorder existing scalars. Packed
+access has polynomial height by \cite{hm}, and each new
+discount has polynomial bit length because its defining
+exponent is polynomial. The stored learner factors use the
+rounding of Section~\ref{app:events}. In particular no temporary
+cell normalization is recursively substituted into the next
+stored factor. The product argument of Section~\ref{app:carry}
+applies to the altered exits as well. The lattice height bounds
+apply separately in each encoding since the permanent seeds
+come from original minors. This gives polynomial heights on
+rational inputs. For bounded reduced dimensions use the same
+finite support enumeration as in the indexed proof. Add the
+streamed Gram computation and lifting of Section~\ref{reduce}
+to obtain the stated bound.
+\end{proof}

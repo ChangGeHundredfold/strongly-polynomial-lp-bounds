@@ -20,75 +20,520 @@
 \author{Shuyan Ge \and Rujun Jiang}
 \date{}
 \maketitle
-\input{paper/abstract.tex}
+\begin{abstract}
+We study how the cost of maintaining a price history affects the
+number of arithmetic operations needed for linear programming.
+For a linear program with $m$ explicit real inequalities and $n$
+free variables, put $M=m+1$. We obtain a deterministic bound of
+\[
+       \widetilde O\bigl(nM^{1.373}+M^{28.70257390}\bigr)
+\]
+in the exact arithmetic model with a fixed number of sequential
+tapes. The three possible
+outputs are an optimal primal--dual pair, a feasible point with an
+improving ray, and a Farkas witness. The analysis includes the lengths
+of intermediate rationals on rational inputs.
+
+A single price must serve two opposite signs. We keep a separate
+state for each sign and bound their joint evolution by testing two
+orders of a pair of positive operators. This gives a finite
+calculation for arbitrary history lengths. A second ingredient
+separates the distribution used to choose prices from the independent
+draws used to estimate progress. For signed rank weights we select
+a smaller table that controls changes of winners along the search,
+then evaluate the resulting update on the full table.
+
+We combine the two estimates in a twenty-stage recursion. Exact
+rational calculations locate the threshold for this schedule between
+$28.70257389$ and $28.70257390$. We first analyze an indexed
+implementation. To obtain the tape bound we disclose selected
+old cuts at packet boundaries, charge the change of prior at
+enclosing calls and batch the adaptive label and assignment
+operations. The numerical certificates verify the finite inequalities
+used in the analysis.
+\end{abstract}
 \clearpage
 \section{Introduction}\label{s1}
-\input{paper/intro.tex}
+A bound on the number of arithmetic operations for linear programming
+must account for two different kinds of dependence on the input.
+The dimensions determine the size of the systems that the algorithm
+solves. The numerical values can affect how long a search continues.
+A strongly polynomial algorithm separates these two effects. Its
+operation count is polynomial in the dimensions, and its intermediate
+rationals have polynomial encoding length on rational inputs.
+
+The price search developed in \cite{openai2026,hm} gives a useful
+way to study this separation. Each query assigns signs to coordinates.
+The signs need only satisfy a consistency condition at maximizing
+coordinates of a hidden demand vector. Many demand vectors can fit
+the same sequence of answers. The analysis must compare the progress
+earned by a correct hypothesis with the total weight available to
+all hypotheses, even if a later query changes the numerical encoding.
+
+We ask how to choose the depth and cost of this recursion when
+the search must pay for sequential data access. Two costs compete.
+Larger auxiliary tuples improve the available progress estimates but
+increase the work at one probe. Cheaper probes permit a wider tree
+near its leaves, where even a single additional power of the dimension
+can dominate the running time. Our choice uses auxiliary sizes from
+24 down to 5 and at most six actual draws.
+
+The main difficulty in converting progress into a depth bound is
+that a price favorable to one sign can be unfavorable to the other.
+For example, suppose two states give bounds $(10,1)$ for one sign
+and $(1,10)$ for the other. A calculation that identifies the two
+states sees a largest product of ten. Independently maximizing the
+two factors gives a hundred. A valid calculation must specify which
+pairs of states are allowed and how the two histories are related.
+We retain both indices and exploit the fact that the underlying
+binary decisions are complementary.
+
+\paragraph{Scope.}
+Hajiaghayi and Mittal \cite{hm} obtain an explicit bound in a
+sequential model. We separate the indexed construction of
+Theorem~\ref{th:main} from the fixed-tape construction of
+Theorem~\ref{th:sequential}. Appendix~\ref{tapes} explains why
+the direct archive estimate for the entire history exceeds the
+available budget on some rows.
+
+\paragraph{Organization.}
+We state the result and describe the main arguments in
+Sections~\ref{s2}--\ref{s4}. Sections~\ref{s5}--\ref{s8} formulate
+the price problem and the progress inequalities.
+Sections~\ref{s9}--\ref{s10} implement the updates.
+Section~\ref{s11} derives the growth rates. Sections~\ref{s12}--\ref{s14}
+supply the labels, recover the LP outputs and assemble the proof.
+Section~\ref{s15} describes the finite checks.
 \section{Main results and computational model}\label{s2}
-\input{paper/model.tex}
+\subsection{Input and charged operations}
+Consider the explicit real linear program
+\[
+       \max\{c^\top x: Ax\le b\},\qquad
+       A\in\mathbb R^{m\times n},\quad b\in\mathbb R^m,\quad
+       c\in\mathbb R^n .
+\]
+A scalar register permits addition, subtraction, multiplication,
+division by a nonzero scalar, comparison and copying at unit cost.
+An algorithm may build rational constants from zero and one.
+An addressed read or write transfers one scalar. We charge for
+manipulating the address and all discrete control at bit cost.
+Addresses use $O(\log(m+n+2))$ bits and, after the reduction,
+$O(\log(N+2))$ bits on the reduced data. Here $N$ denotes the
+dimension parameter of a signature search. There is no unit-cost
+floor, extraction of a digit, logarithm or exponential.
+The notation $\soft$ suppresses powers of logarithms of dimensions.
+For a rational $a/b$ in lowest terms, $b>0$, we count the binary
+lengths of $a$ and $b$.
+
+\subsection{General linear programming}
+\begin{theorem}[Linear programming with indexed access]\label{th:main}
+For $m,n\ge1$ put $M=m+1$. In the indexed model the deterministic
+algorithm of Section~\ref{sec:application} uses
+\[
+              \soft\!\left(nM^{1.373}+M^{28.70257390}\right)
+\]
+operations and returns one of the following outputs.
+\begin{enumerate}
+\item An optimal pair $x,y$ with $Ax\le b$, $y\ge0$,
+$A^\top y=c$ and $c^\top x=b^\top y$.
+\item A point $x$ and direction $d$ with $Ax\le b$, $Ad\le0$
+and $c^\top d>0$.
+\item A vector $y\ge0$ with $A^\top y=0$ and $b^\top y<0$.
+\end{enumerate}
+On rational inputs the intermediate rational heights are polynomial
+in the input length.
+\end{theorem}
+
+The first term is the cost of reducing a wide input. Direct outer
+products replace it by $O(nM^2)$. The second term includes
+$\soft(N^4)$ trials and all interrupted prefixes. The proof uses
+no success assumption for a shorter schedule. The last decimal
+place comes from the grid test in Proposition~\ref{prop:growth}.
+It has no optimality interpretation outside the specified schedule.
+
+\subsection{Comparison model}
+In the sequential model of \cite{hm}, moving the head of a tape
+past a record is charged even if the record is not used. The same
+field operations are available. For reference, their Theorem 2.2
+gives $O(M^{33.15}+(m+n+2)^9)$ in that model. We separate costs of
+sorting, batched lookup and adaptive access in Appendix~\ref{tapes}.
+We make no claim about arbitrary unreduced numerator--denominator
+implementations of the indexed algorithm.
+
+\begin{theorem}[Explicit strongly polynomial linear programming]\label{th:sequential}
+For $m,n\ge1$ and $M=m+1$, there is a deterministic algorithm
+on a fixed number of sequential tapes in the LP arithmetic model
+of \cite{hm} that solves every explicit real linear program above
+in
+\[
+             \soft\!\left(nM^{1.373}+M^{28.70257390}\right)
+\]
+operations. It returns one of the three certificates in
+Theorem~\ref{th:main}. On rational input all intermediate
+rationals have polynomial binary length in the input length.
+\end{theorem}
+
+The algorithm is specified in Section~\ref{sec:execution} and
+the proof is in Section~\ref{sec:runproof}. Moving past one scalar
+record costs one operation. The number of physical tapes is
+independent of $m,n$. The algorithm changes the pricing prior
+at designated calls. Its proof does not rely on a general
+simulation of indexed memory or on early termination.
 \section{Our approach and techniques}\label{s3}
-\input{paper/techniques.tex}
+\subsection{Two records for a single price}
+Consider one coordinate along a fixed root-to-leaf path. If the
+coordinate is positive, quotes at most $y$ contribute to its public
+high record at price $y$. For the opposite sign the useful quotes
+are those at least $y$. Between successive quote values these records
+are complements. At a quote value the two records can both include
+the tied positions. Monotonicity lets us use this overlap.
+
+The proof assigns a score to each word $w$. Its numerator measures
+the growth forced on a violating slot. Its denominator bounds a
+weighted integral over choices of ranks along the path. The price is
+the first quote at which the score of the increasing record catches
+the score of its complement. A lower bound on the product of the
+scores then controls both signs. We can choose the price before we
+know which slot will witness failure.
+
+For a single word, backward integration gives a vector $v(w)$ of
+upper bounds indexed by the incoming state. Instead of maximizing the
+two vectors separately at every step, we propagate
+$v(w)v(\bar w)^\top$. A low step on one side is a high step on
+the other. Applying the row operator first and applying the column
+operator first agree on this outer product. On a general positive
+upper bound either order is valid. Taking the smaller result entry
+by entry gives the operator in Section~\ref{s11}. The distinction
+matters because a high step chooses how to allocate a limited mass
+among the next states.
+
+\subsection{From observed signs to a gain}
+The oracle reports one feedback vector. To analyze it, couple all
+coordinate signs by one uniform random variable. On failure a
+prefix of slots is protected, and on success every active slot is
+protected. The prefix length depends on the entire child list.
+We keep that dependence when choosing the rank measure. In
+particular the error at a selected child must be integrated against
+the same measure that pays the intercept in the progress inequality.
+
+A sign estimate applies to an ordered sample of independent draws
+from a fixed slot law. Its mark records whether a draw was high
+on the preceding step. Conditioning on an arbitrary ordered mark
+pattern would change the distribution of ranks. Instead we bound
+the loss in expectation over the joint law. Completing inactive
+positions with fair signs lets us compare two fees even on tuples
+where the actual activation fee vanishes.
+
+\subsection{Computing prices with signed weights}
+Write $q$ for the number of real draws and $k$ for the size of an
+auxiliary tuple. The search maintains a joint distribution on
+auxiliary rows. Its marginals need not be independent. A common
+set of bins associates each true tuple with a row that can serve
+as a comparator throughout a sequence of unsuccessful rounds.
+
+Negative rank coefficients obstruct the direct use of a convex
+winner objective. We expand a rank score into the winners of
+subsets. To control the change in direction across two prices,
+we group by the winner at each endpoint. A small table approximates
+these joint events uniformly in both prices. It therefore remains
+valid when later prices depend on earlier evaluations. We use it to
+find a trajectory and evaluate the corresponding one-sided bounds
+on the complete table. The two computations have different error
+requirements.
+
+At the final stage $q=4$ and $k=5$. A full scan of all tuples with
+a candidate pivot at every ascent step would cost a sixth power.
+We first shift ground comparisons by the pivot quote. Aggregation
+then removes the pivot from the ascent key. Only the selected test
+returns to the original cells. This order of operations is essential
+to the fifth-power count.
+
+\subsection{History and changes of encoding}
+A descriptor names slots and possibly a pivot. Its integer guesses
+are independent axes, even though the guesses of a true descriptor
+are additive. Keeping the larger space allows a product of gaps
+around a supported point. The mass of that product controls the
+loss when the LP encoding changes.
+
+Within a block, the indexed algorithm starts a virtual distribution from
+the gaps of all earlier cuts. Recent tests subdivide only a
+polylogarithmic number of cells per descriptor. At the end of
+an epoch the algorithm coarsens the cuts used to carry weights
+to the next encoding. Coarsening at that point changes no earlier
+price. The price of this choice is a large archive of raw cuts.
+The sequential algorithm instead reveals selected medians of old
+cuts in batches. The proof bounds the number of still hidden
+comparisons that matter to a fixed expert and pays for them at
+the enclosing exit. Appendix~\ref{tapes} gives the access costs.
+
+\subsection{Sharing work across label queries}
+One query may request many cofactor lists, and the next list can
+depend on the answers already given. The query price stays fixed.
+We preprocess its coordinates together along a chain of sublattices.
+At each drop in rank we record the digits required to compare two
+coordinates. A determinant estimate bounds the sum of the digit
+lengths across drops. A failed comparison augments the common list
+of ratio proxies and interrupts the trial. The analysis charges
+an interruption once for the whole search, independently of the
+number of output positions.
+
+\subsection{Balancing depth and work}
+Suppose a row has per-probe exponent $P_i$ and cumulative width
+$X_i$, so that the number of probes through this row is of order
+$N^{X_i}$ per trial. With a quartic trial budget its cost has
+exponent $4+X_i+P_i$. Choosing $X_i=t-4-P_i-2\nu$ leaves the same
+reserve $2\nu$ at every row. Reducing $P_i$ by one permits one
+more unit of width. This explains the descending order of the
+auxiliary sizes. If $V_i$ is the growth rate per unit of width,
+the terminal error estimate takes the form
+\[
+  O\left(N^{-8000(\sum_i(X_i-X_{i-1})V_i-1)}\right).
+\]
+Only strict positivity of the expression in parentheses is needed.
+The calculated margin is small, so the asymptotic result gives
+little guidance about practical input sizes.
 \section{Related work}\label{s4}
-\input{paper/literature.tex}
-\section{The common price problem}\label{s5}
-\input{paper/common.tex}
-\section{Experts and adaptive feedback}\label{s6}
-\input{paper/adaptive.tex}
-\input{paper/witness.tex}
-\input{paper/feedback.tex}
-\section{Progress of the recursive search}\label{s7}
-\input{paper/transition.tex}
-\input{paper/ranks.tex}
-\input{paper/joins.tex}
-\input{paper/ordinary.tex}
-\section{Signed rank weights and calibrated gains}\label{s8}
-\input{paper/arities.tex}
-\input{paper/coupling.tex}
-\input{paper/calibration.tex}
-\input{paper/signbound.tex}
-\input{paper/markloss.tex}
-\section{Accelerated pricing}\label{s9}
-\input{paper/exchange.tex}
-\input{paper/trajectory.tex}
-\input{paper/descent.tex}
-\input{paper/alignment.tex}
-\input{paper/jumps.tex}
-\input{paper/amortized.tex}
-\input{paper/selection.tex}
-\input{paper/fill.tex}
-\input{paper/compact.tex}
-\input{paper/smallpricing.tex}
-\input{paper/terminal.tex}
-\section{Maintaining price histories}\label{s10}
-\input{paper/transfer.tex}
-\input{paper/marked.tex}
-\input{paper/caps.tex}
-\input{paper/implementation.tex}
-\input{paper/registration.tex}
-\input{paper/carry.tex}
-\input{paper/expenses.tex}
-\input{paper/suffix.tex}
-\input{paper/blocks.tex}
-\input{paper/events.tex}
-\input{paper/rounds.tex}
-\section{Complementary transfer operators}\label{s11}
-\input{paper/product.tex}
-\input{paper/schedule.tex}
-\input{paper/price.tex}
-\input{paper/suffix_rates.tex}
-\section{Efficient label computation}\label{s12}
-\input{paper/labels.tex}
-\input{paper/lattice.tex}
-\section{Signature searches and exact LP recovery}\label{s13}\label{sec:recover}
-\input{paper/reduction.tex}
-\input{paper/recovery.tex}
-\section{Proof of the main theorem}\label{s14}
-\input{paper/majority.tex}
-\input{paper/conclusion.tex}
-\input{paper/execution.tex}
-\input{paper/composition.tex}
+\paragraph{Linear programming.}
+Khachiyan's ellipsoid analysis \cite{khachiyan} gives a polynomial
+bound in the encoded input size. Tardos \cite{tardos} separated
+the dependence on the constraint matrix from the numerical sizes
+of the objective and right-hand side. For a different structural
+restriction, Dadush, Koh, Natura, Olver and V\'egh \cite{dadush}
+treat matrices with at most two nonzero entries per row or column.
+Our input is an explicit dense matrix. We use the strict
+complementarity theorem of Goldman and Tucker \cite{gt} when
+recovering an optimal primal--dual pair.
+
+\paragraph{The price search.}
+We follow the reduction and learning framework of \cite{openai2026,hm}.
+Our direct comparison is with Version 2 of Hajiaghayi and Mittal
+\cite{hm}. We use their conventions for oriented lists and their
+compatibility result for scaled bases. We give the reduction in
+Section~\ref{s13} to make the output requirements explicit. The
+changes concern the comparison center, the shared computation of
+labels, retention on long runs of equal decisions, the signed
+pricing computation and the joint estimate for complementary words.
+We do not extend the fixed-point results of \cite{hm}.
+
+\paragraph{Numerical compression and learning.}
+The work of Frank and Tardos \cite{ft} concerns preservation of
+signs of bounded integer combinations. Here ratios of minors
+become available as the search proceeds. The comparison box must
+continue to preserve earlier tests when a new ratio is added.
+We use the reduction inequalities of Lenstra, Lenstra and Lov\'asz
+\cite{lll} in controlling the rank drops. The auxiliary learner
+uses multiplicative updates of the type surveyed by Arora, Hazan
+and Kale \cite{mw}. Its comparator may be chosen after a sequence
+of rounds, provided a single distribution serves the whole sequence.
+
+\paragraph{Arithmetic and memory.}
+The exponent for a wide input uses the rational multiplication
+construction in \cite{hm}. For the underlying exponent see
+Williams, Xu, Xu and Zhou \cite{mm}. The ability to multiply large
+integers in one scalar operation does not provide unit-cost access
+to their digits. We use explicit comparisons for extracting fields
+and distinguish sequential batches from addressed lookups.
+\input{paper/adaptive_pricing.tex}
+\input{paper/progress.tex}
+\input{paper/pricing.tex}
+\input{paper/histories.tex}
+\input{paper/operators.tex}
+\input{paper/labels_and_recovery.tex}
+\input{paper/main_proof.tex}
 \section{Computational verification}\label{s15}
-\input{paper/verification.tex}
+\subsection{Reproducing the finite calculations}
+Run these commands at the repository root with Python 3.12.
+\begin{verbatim}
+python -I -B -X utf8 certificates/round87_pricing/ledger87.py
+python -I -B -X utf8 paper/schedule.py
+python -I -B -X utf8 paper/check_interfaces.py
+python -I -B -X utf8 paper/check_feedback.py
+python -I -B -X utf8 certificates/round65_sign/test_auction.py
+python -I -B -X utf8 paper/check_signed.py
+python -I -B -X utf8 paper/check_progress.py
+python -I -B -X utf8 paper/check_terminal_progress.py
+python -I -B -X utf8 paper/rebuild_marked.py
+python -I -B -X utf8 paper/rebuild_suffix.py
+python -I -B -X utf8 paper/check_suffix_rates.py
+python -I -B -X utf8 paper/check_tapes.py
+python -I -B -X utf8 paper/check_disclosure.py
+\end{verbatim}
+The first command checks the witnesses and the operation table.
+The second checks the edge ranges, regenerates all twenty rows
+from the supplied rate data and compares them with the typeset table.
+It sums the widths independently at both grid points. Both programs
+use the same underlying data and rate code. Keep assertions enabled.
+
+The third command runs the local pricing tests, including one
+extra candidate of arity 25 outside the schedule. The thirteen
+selected early rows each have $79^2\cdot6=37\,446$ cells.
+It checks the shape of the failure polynomial, verifies the retention
+bounds and runs discrete tests for the quantile routine. The profile
+and marked mass tables are inputs. These tests do not reconstruct
+their underlying reference laws.
+The fourth checks finite feedback and packed arithmetic examples.
+The fifth compares assignment routines with direct small instances.
+The sixth tests the signed search. It uses the five smaller rows
+from \texttt{signed\_rows.json} and the active \texttt{shrink}
+coefficients for $12\le k\le24$, including the replacements at
+12 and 16. It checks prefix positivity, the derivative bounds,
+binomial inversion, positivity of the log arguments for the
+stated weights, and the Bernstein comparison with both the
+original and upward-rounded reduced fees. The smallest gap
+between the original fee and the computed prefix requirement
+exceeds $1.611656\cdot10^{-6}$ at $k=10$. The finite tests
+also compare the field formula with enumeration and check small
+alignment certificates. They do not simulate the asymptotic step
+budget or generate the LP histories.
+
+Programs seven and eight reconstruct the numerator and mark loss
+controls of Theorem~\ref{thm:calibrated}. The last seven stages
+are checked against the supplied history charges by a rational
+ramp minimization and a dyadic success test. Together with the
+third program the checks cover the following cells.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Rows & True draws & States & Parts per band & Total cells\\
+\midrule
+$24$ through $12$ &6&79&6&486798\\
+\texttt{t10\_11} through \texttt{c7}&6&27&24&87480\\
+S7&5&12&24&3456\\
+S5&4&12&96&13824\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each scaled failure margin $\alpha(r\,\mathrm{value}-c_i)$
+exceeds $10^{-4}$. This tests the local inequalities at fixed
+inputs. Programs nine and ten rebuild the within-run history
+tables as derived in Section~\ref{app:expenses}. The first rebuild
+uses three grids with $49\cdot79$ entries each and can take several
+minutes. The second recomputes the three 27-state and two 12-state
+expense vectors, including two uses of a larger probe cap.
+The eleventh program checks the seven remaining rates at order 8000
+directly from the bands without using the older logged rates.
+The twelfth compares the archive bounds of Appendix~\ref{tapes}
+with each service budget, including the decay margins for delayed
+disclosure. It tests inequalities only. The thirteenth checks the
+box factorization on 512 small partitions, compares 1,280
+counter services with full sorting and enumerates 32,805 nested
+exit and prefix inequalities. These tests use exact rational
+weights and ordinary lists. They do not measure head movements.
+
+See Appendix~\ref{fees} for the twenty activation fees.
+
+\paragraph{Constructing the arrays.}
+On a rank interval $(l,h]$ use the density cap
+$f=F_{ij}U/g_i$ from the supplied transition table $F$ and
+normalization $U$. These are inputs to the calculation.
+Round $f(h-l)$ upwards on the $10^{-14}$ grid to get $M'_{ij}$.
+In Appendix~\ref{moment} take $a=m_e$, $c=(B-1)/(1-l)$ and $h=W_j$.
+The denominator $1-w\le1-l$ gives the required lower bound for $q$.
+Round the integral upper bound outwards and take its minimum with
+the raw mass cap. Increase it if necessary to at least
+$M'_{ij}/\gamma$, with $\gamma$ a lower approximation to
+$1.001^{8000}$, and round up to obtain $D_{ij}$. Round
+$(u/u_{ij})^{8000}$ upwards to obtain an upper bound $H_{ij}$.
+The power routine rounds a positive denominator down when bounding
+its reciprocal from above. For a subtracted reciprocal the direction
+is reversed. This distinction is necessary in the integral of
+Appendix~\ref{moment}.
+
+\paragraph{Testing the witnesses.}
+For each memory length the input is a positive integer matrix in
+\texttt{bound20.json} or \texttt{bound21.json}. The low operator has
+denominator $10^{14}$ and the high operator uses a mass and a
+discount with joint denominator $10^{28}$. Both composition orders
+therefore admit the common denominator $10^{42}$. Greedy sorting
+is by integer products, so ties introduce no approximation.
+Taking the smaller numerator at each entry and comparing against
+the corresponding witness entry tests Theorem~\ref{th:product}. The decimal upper
+bound on the maximum quotient is rounded upwards. No numerical
+eigenvector routine is needed to check the proposed matrices.
+
+\subsection{Why density control matters}
+The rate table alone cannot prove a claim about an adaptive execution.
+For example, a total mass cap of one on a rank interval permits a
+point mass at its upper endpoint. There $q=1$, so the low inverse
+moment is one. A uniform density on a nontrivial interval with the
+same total mass has strictly smaller inverse moment whenever $m_e>0$.
+This is why the proof needs conditional density control even after
+the history is fixed.
+
+\subsection{Dependency check for Theorem~\ref{th:main}}
+
+\paragraph{Adaptive pricing.}
+Theorem~\ref{thm:attempt} reduces the correction to two exits.
+The exchange proof verifies the reference comparison under the
+axis movement and bin conditions. Section~\ref{part:trajectory} proves the negative
+learner mean at the energy threshold. Section~\ref{sec:slow}
+proves termination by full scans. Theorem~\ref{thm:fast} and
+Section~\ref{part:compact} treat the two endpoint representations.
+Section~\ref{app:events} uses full bins for the signed rows,
+including S7. This avoids using the perturbed compact-menu
+argument in the application. Only S5 uses compact witnesses.
+Section~\ref{sec:small} covers the signed six-position search
+for S7 and the winner comparison for S5.
+Theorem~\ref{thm:calibrated} supplies the integral, including
+the success term, marks and log denominator, on the specified
+nominal reference. Its use requires that the local reference
+at each actual probe has this law.
+
+\paragraph{Reference transport.}
+The proof of Section~\ref{sec:history} charges losses against a mass
+cap $U$. At a transition that merges descriptors referring to a
+common atom, let $\mathcal T$ be the positive transport operator,
+$V$ the child measure and $K$ the atom cap. If
+$\mathcal T V\le V'$ and $\mathcal T K\le K'$ then
+\[
+ \mathcal T(V\wedge K)\le(\mathcal T V)\wedge(\mathcal T K)
+                         \le V'\wedge K'.
+\]
+The first inequality follows by applying positivity to both
+pointwise upper bounds. This argument requires domination after
+coincident descriptors are merged. Separate bounds on each copy
+can fail to control the sum. Section~\ref{s10} supplies the caps for one
+birth with persistent names. Section~\ref{app:expenses} derives
+the within-run bounds for the specified rank kernels.
+Section~\ref{app:carry} proves the change of encoding estimate
+for Cartesian experts. Section~\ref{app:joins} derives the
+common root gap from local event hypotheses, the specified
+recursion and a sufficiently small uniform modification deficit.
+Theorem~\ref{th:blocks} gives that budget and the replay identity
+under its event assumptions.
+
+\paragraph{Implementation.}
+Section~\ref{cost:defer} shows how to defer registration in a
+fixed-bin ascent. Theorem~\ref{thm:winner} handles the correlated
+winner subproblem. For the signed stages, selection, field
+evaluation, alignment and filling fit the stage exponents once
+the original rows and comparison data are available.
+Section~\ref{app:events} constructs the tables and bounds
+denominator growth across attempts. Section~\ref{s14} charges retries.
+
+\paragraph{Simultaneous execution check.}
+For every adaptive auxiliary law $P_t$, the actual selected
+table, the full menu and the true cells must give the following
+tests in the same round. An ordinary witness must pass
+$\mathbb E_{P_t}\ell\le\beta_{\rm a}$ on the full menu.
+At a crossing or terminal rejection, the one-sided fill and
+the registered fees must satisfy all three inequalities
+of \eqref{eq:fill} with the same comparison distribution
+throughout the attempt. At S5 there is only the ordinary test.
+The required work per round is $\soft(N^k)$, including at
+$k=6$ with the faster alignment and at $k=5$ with only the
+selected test registered. Lemma~\ref{lem:round} gives the joint
+argument. This step and the induction over the record algorithm
+are mathematical arguments outside the finite sweeps.
+
+\paragraph{Fixed tapes.}
+For Theorem~\ref{th:sequential} the additional finite tests
+verify the decay bounds and the exponents in
+Proposition~\ref{tape:budget}. Lemma~\ref{lem:runprice} supplies
+the order of reads and updates. Lemma~\ref{lem:runlabel}
+accounts for the comparison streams. Section~\ref{sec:runproof}
+applies the progress inequalities to the resulting transcript.
+These mathematical arguments have not been independently certified.
 \section*{Disclosure of AI assistance}
 ChatGPT and Codex (OpenAI) assisted with algorithm design,
 proof development, manuscript preparation and the implementation
@@ -96,12 +541,39 @@ of the exact arithmetic checks. These programs verify the finite
 inequalities described in Section~\ref{s15}. They do not formally
 verify the proofs. The complete argument has not been independently
 verified.
-\input{paper/references.tex}
+\begin{thebibliography}{10}
+\bibitem{mw} S. Arora, E. Hazan and S. Kale.
+\href{https://theoryofcomputing.org/articles/v008a006/}{The multiplicative weights update method: A meta-algorithm and applications}.
+\emph{Theory of Computing} 8 (2012), 121--164.
+\bibitem{dadush} D. Dadush, Z. K. Koh, B. Natura, N. Olver and L. A. V\'egh.
+\href{https://personal.lse.ac.uk/veghl/papers/dadush-koh-natura-olver-vegh-stoc.pdf}{A strongly polynomial algorithm for linear programs with at most two nonzero entries per row or column}. In \emph{STOC}, 2024.
+\bibitem{ft} A. Frank and \'E. Tardos.
+\href{https://doi.org/10.1007/BF02579200}{An application of simultaneous Diophantine approximation in combinatorial optimization}.
+\emph{Combinatorica} 7 (1987), 49--65.
+\bibitem{gt} A. J. Goldman and A. W. Tucker.
+Theory of linear programming. In H. W. Kuhn and A. W. Tucker, eds.,
+\emph{Linear Inequalities and Related Systems}, Annals of Mathematics
+Studies 38, Princeton University Press, 1956, pp. 53--97.
+\bibitem{hm} M. Hajiaghayi and D. Mittal.
+\href{https://github.com/TlatoaniHJ/linear-programming-bounds/tree/73884e7a15c983e6c65dac9df0dd232d86292212}{Explicit Polynomial Bounds for Linear Programming and Maximum-Norm Fixed Points}.
+Version 2, 2026. \href{https://hexagonmath.org/2612.00833v2}{Hexagon 2612.00833}.
+\bibitem{khachiyan} L. G. Khachiyan.
+\href{https://doi.org/10.1016/0041-5553(80)90061-0}{Polynomial algorithms in linear programming}.
+\emph{USSR Computational Mathematics and Mathematical Physics} 20 (1980), 53--72.
+\bibitem{lll} A. K. Lenstra, H. W. Lenstra Jr. and L. Lov\'asz.
+\href{https://doi.org/10.1007/BF01457454}{Factoring polynomials with rational coefficients}.
+\emph{Mathematische Annalen} 261 (1982), 515--534.
+\bibitem{openai2026} OpenAI.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Strongly-polynomial-linear-programming-November-24-2026}{Strongly polynomial linear programming}.
+November 24, 2026 edition, cited in \cite{hm}.
+\bibitem{tardos} \'E. Tardos.
+\href{https://www.jstor.org/stable/170819}{A strongly polynomial algorithm to solve combinatorial linear programs}.
+\emph{Operations Research} 34 (1986), 250--256.
+\bibitem{mm} V. Vassilevska Williams, Y. Xu, Z. Xu and R. Zhou.
+\href{https://arxiv.org/abs/2307.07970}{New bounds for matrix multiplication: From alpha to omega}.
+arXiv:2307.07970, 2023.
+\end{thebibliography}
 \appendix
-\input{paper/center.tex}
-\input{paper/moment.tex}
-\input{paper/fees.tex}
-\input{paper/proofs.tex}
-\input{paper/shorter.tex}
+\input{paper/appendices.tex}
 \input{paper/tapes.tex}
 \end{document}

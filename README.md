@@ -2,7 +2,7 @@
 
 **Shuyan Ge and Rujun Jiang** | 16 December 2026
 
-[Paper (PDF)](bounds.pdf) | [LaTeX source](paper/bounds.tex) | [BibTeX](citation.bib) | [Arithmetic checker](certificates/round87_pricing/ledger87.py) | [Expected output](expected.txt)
+[Paper (PDF)](bounds.pdf) | [LaTeX source](paper/bounds.tex) | [Hexagon source package](hexagon-source.zip) | [BibTeX](citation.bib) | [Arithmetic checker](certificates/round87_pricing/ledger87.py) | [Expected output](expected.txt)
 
 The paper derives **28.70257390** for the full trial schedule. Theorem 2.1 treats indexed access. Theorem 2.2 states the same exponent for general linear programming on a fixed number of sequential tapes. The argument allows fallback on every input and uses no conjecture about shorter runs. AI tools assisted with the research and writing. The complete proof has not been independently verified.
 
@@ -14,7 +14,7 @@ $$\widetilde O\left(nM^{1.373}+M^{28.70257390}\right).$$
 
 The sequential model charges exact scalar operations, comparisons, copying, head movements and discrete control. Sections 5–8 develop the feedback and progress bounds. Sections 9–11 give the accelerated pricing, history and transfer arguments. Sections 12–14 construct labels, recover certificates and assemble the proof. Section 15 describes the scope of the calculations.
 
-**Fixed-tape argument.** [Proposition E.6](paper/disclosure.tex) gives an archive bound for all twenty stages under the event and ancestor hypotheses. Two simpler constructions fit 14 and 17 rows. The last three rows use delayed disclosure, with full bins at c7 and S7 and shared coordinates at S5. The archive exponents including construction are 6.995, 6 and 5 respectively. [Section E.4](paper/sequential.tex) covers pivot pullbacks, online comparison summaries, synchronized projector reads, sequential balancing and alignment. The [execution proof](paper/execution.tex) and [composition argument](paper/composition.tex) appear in Sections 14.8 and 14.9.
+**Fixed-tape argument.** [Proposition E.6](paper/tapes.tex#L387) gives an archive bound for all twenty stages under the event and ancestor hypotheses. Two simpler constructions fit 14 and 17 rows. The last three rows use delayed disclosure, with full bins at c7 and S7 and shared coordinates at S5. The archive exponents including construction are 6.995, 6 and 5 respectively. [Section E.4](paper/tapes.tex#L262) covers pivot pullbacks, online comparison summaries, synchronized projector reads, sequential balancing and alignment. The [execution proof](paper/main_proof.tex#L248) and [composition argument](paper/main_proof.tex#L434) appear in Sections 14.8 and 14.9.
 
 [Dependency map and proof audit](paper/audit.md)
 

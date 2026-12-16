@@ -1,0 +1,834 @@
+\section{Progress of the recursive search}\label{s7}
+\input{paper/transition.tex}
+\subsection{Rank selection under a density cap}\label{part:ranks}
+Fix a state and split each of its 79 bands into six cells.
+Write $f_C$ for the density cap on cell $C$, $y_C$ for an endpoint
+value, $l_C>0$ for a slope and $Q(w)\in[0,1]$ for a step function.
+Set $d(w)=y_C-l_C(1-Q(w))$ on $Q(w)>0$ and $d(w)=0$
+otherwise. We never request a child score at zero failure. Maximize $\int p d$ over densities
+$0\le p\le f_C$, $\int p\le1$. Fill positive values in decreasing
+order, breaking ties by rank. Then
+\[
+ \int p d=\min_{v\ge0}\left(v+\sum_C f_C\int_C(d(w)-v)_+\,dw\right).
+\]
+Indeed the right side bounds every feasible integral from above.
+If all positive values fit take $v=0$. Otherwise fill to mass one
+and set $v$ to the last value used. This attains equality including
+on the tie set. Truncating the final interval preserves the cap.
+This constructs a conditional subprobability without renormalizing.
+It occurs after fixing the physical quote and may depend on that quote.
+
+\paragraph{Computing the cell credit.}
+Let $S$ be the degree-six Bernstein polynomial stored as
+\texttt{step} in the pricing profile. For its controls $s_i$,
+the derivative controls are $6(s_{i+1}-s_i)$ and those of
+$-S''$ are $30(2s_{i+1}-s_i-s_{i+2})$.
+Restricting each polynomial to the nineteen intervals
+$[j/100,(j+1)/100]$, $0\le j<19$, gives positive controls for both.
+The additional verification script checks this with rational arithmetic.
+
+Suppose $Q$ is nondecreasing within a band $I=(u,h]$. Since
+$S'$ decreases, integrating
+$(S'(x)-S'(y))(Q(x)-Q(y))\le0$ over $I^2$ gives
+\[
+ M_i\int_I S'(w)(1-Q(w))\,dw
+ \ge M_i(S(h)-S(u))(1-\overline Q_I).
+\]
+For the six equal cells of the band the right side equals
+$\sum_{C\subset I} A_C(1-\overline Q_C)$ with
+$A_C=M_i(S(h)-S(u))/6$. This averaging takes place over the
+whole band before subdivision. It requires a monotone failure
+profile and an integral lower bound from the original feedback.
+
+\begin{lemma}\label{lem:ramp}
+Suppose the remaining failure credit is at least
+$B_0+\sum_C A_C(1-\overline Q_C)$, with $\overline Q_C$ the uniform
+cell mean and $A_C\ge0$. For any $0\le m_C\le
+\min\{f_C|C|,A_C/l_C\}$ the combined contribution is at least
+\[
+ B_0+\min_{v\ge0}\left[v+\sum_C
+ \min\{A_C,m_C(y_C-v)_+\}\right].
+\]
+\end{lemma}
+\begin{proof}
+Fix $v\ge0$ and write $m=m_C$, $A=A_C$, $l=l_C$ and $y=y_C$.
+At a point with $Q>0$,
+\[
+ A(1-Q)+m(d-v)_+
+ \ge (A-ml)(1-Q)+m(y-v)_+\ge m(y-v)_+ .
+\]
+At a point with $Q=0$ the left side is $A$. Thus on the whole
+cell the left side dominates $\min\{A,m(y-v)_+\}$. Average over
+the cell, increase the coefficient of the average positive part
+to $f_C|C|$, sum over cells and then minimize over $v$.
+\end{proof}
+For $m_C>0$ the only possible breaks are $y_C$ and $y_C-A_C/m_C$.
+Rounding $A_C$ down to a multiple of $m_C$ preserves the lower bound.
+Start at zero and integrate the slope up to each nonnegative break.
+Beyond the last break the slope is one. This proves the finite
+minimization used by \texttt{ramp} in \texttt{round70\_pricing/verify.py}.
+Theorem~\ref{thm:calibrated} derives the external credit.
+
+\subsection{Paying negative intercepts with the same selection}\label{part:ranks2}
+Let $a_C=y_C-l_C$, $\Xi=\max_C(-a_C)_+$. If $\Xi=0$ there is no
+loss. Otherwise write $b_*=\max_{a_C<0} y_C$. Suppose a nonnegative
+success credit covers $\Xi$ whenever active mass is at least $z_0$.
+For smaller active mass suppose $Q(w)=1$ for $w>z_0$. Put
+\[
+ t_C=\mathbf1_{y_C>b_*} f_C |C\cap(z_0,1]|,\quad
+ M_+=\sum_C t_C,\quad P_+=\sum_C t_C a_C .
+\]
+If $M_+>1$ or $P_+\ge\Xi(1-M_+)$, the success credit plus
+$\sum_C a_C\int_C p(w)\,dw$ is nonnegative. For large active mass
+use $\int p\le1$. Otherwise, if a negative intercept is selected
+with positive mass, its ordering value is at most $b_*$. Every
+interval counted by $t_C$ has strictly greater value, so all are
+filled, forcing $M_+\le1$. Their credit is $P_+$ and the remaining
+loss is at most $\Xi(1-M_+)$. For failure fraction $p_0>0$ the
+decomposition $p_0d(w)+(1-p_0)a_C$ therefore uses a single measure
+for both terms. When $p_0=0$ choose zero transfer.
+\subsection{Boundary repetitions with integrated errors}\label{app:joins}
+We specialize Boundary frames and Joining runs in \cite{hm},
+\texttt{progress.tex}, to executed child measures and additive
+deficits. We state the exact local hypotheses so that a proof for
+a different row or for error-free leaves is not silently imported.
+
+Take the odd list length $J=1000000001$ used in the charge tests.
+Use Oriented lists of \cite{hm} with the row's $\alpha$, taking
+the coordinate ranks
+$\lceil rJ[\alpha+(1-2\alpha)(m-1/2)/J]\rceil$,
+$1\le m\le J$, in the pool of child lists.
+The middle member of a failing scalar output witnesses failure
+fraction exceeding $1/2$. For state $i$ and incoming mark bound $p$
+use the positive-failure target
+\[
+ T_i(t;p)=\Gamma_i(p)[\alpha+(1-2\alpha)t]-P_i+M_i H_i(p),
+ \qquad \Gamma_i(p)=c_i+rM_i[L(\bar p_i)-L(p)] .
+\]
+Here $H_i$ is the rebate of Section~\ref{part:markloss}, $H_i(0)=0$.
+At $t=0$ use only the floor and the zero-selection convention.
+At entry the mark bound is zero, and a failed middle member has
+target at least $B_0=\Gamma_0(0)/2-P_0$. The entry test is
+\[
+                    B_0-2\mathcal M\bar L>0 ,
+\]
+where $\mathcal M$ bounds nominal mass of the run and $\bar L$
+is its largest single-exit log loss bound. The thirteen early tests
+in \texttt{audit.py} use the finite-memory mass of Section~\ref{app:expenses},
+before substituting the fees into the local sweep. For the other
+rows the following lower bounds are obtained by rounding down
+in \texttt{rebuild\_suffix.py} with the actual targets.
+\begin{center}\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+&\texttt{t10\_11}&\texttt{t10}&\texttt{c9}&\texttt{c7\_8}&\texttt{c7}&S7&S5\\
+\midrule
+Gap above &1226&1192&1063&1015&488&1.031&.633\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}\label{lem:join}
+Suppose the ordinary score implication holds for each selected row
+under the kernels and Cartesian references of Section~\ref{app:carry}, Section~\ref{app:expenses},
+with positive uniform slack for modifications and additional
+expenses. More precisely, assume that on a positive failure fraction
+the executed score is at least the target less a deficit obtained by
+summing the transported child shortfalls as in
+Section~\ref{sec:majority}. On every outcome require the stated
+single-exit floors. Suppose the deficit from record modifications
+at each call, including frames, can be made smaller than any fixed
+positive constant on its nominal reference. Then the rows admit
+fixed repetition counts, a bounded root measure depending only on
+$S$ and the schedule, and a strictly positive root gap before
+charging the transported leaf errors. The extra coefficients
+on the errors change the composed estimate by only a constant.
+\end{lemma}
+\begin{proof}
+Proceed upwards from the last run. At a boundary insert an upper
+market with $r$ probes and no boost, pivot birth or local reference.
+In each probe run $m$ successive lower entries with the same
+incoming law and threshold, resetting the lower state, streaks
+and marks to zero and keeping the expert weights. Return the
+coordinatewise median of their middle members. Take the median
+over probes, orient it by its labels and repeat it $J$ times.
+Neither frame contributes to the ordinary price record. The
+lower-class return in the repetition frame is $(1+P)/2$, with
+$P$ the product of the lower entries' returns. Use the upper far
+exit on the product over probes.
+
+Let $V$ be the lower nominal entry measure including previously
+chosen reserves. Its mass is bounded by $U$, and write $L'$ for
+the lower single-exit bound. By induction the lower gap
+$\Delta'=B'_0-2UL'$ is positive. The same $V$ works for every
+probe and repetition since the entry coefficients and caps use
+only the common incoming data. Passing from a dominated executed
+measure to $V$ adds log score at least $-UL'$ by the floor.
+A failing middle member thus earns at least $B'_0-UL'$ less its
+error, and every member earns at least $-UL'$.
+
+Use reference $\zeta V$ at the boundary with rational
+$0<\zeta\le1$. Transport these extra components up the ordinary
+edges by the product bounds of Section~\ref{sec:history}, with
+one possible birth, maximizing over compatible state sequences.
+At a lower entry the incoming law occurs only in product factors
+of at most $q_c+1$ slots, with any cap applied afterwards.
+An upper arity $v\ge q_c$ therefore gives the same relative
+and absolute bounds there. At distance $n$ above the boundary
+the added mass is bounded by $C\zeta(1+n)\rho^n$, with $C$
+depending only on the lower rows and finitely many boundary
+choices already made. Indeed the lower offsets have summable
+coefficients by geometric decay, and a pivot can be born at
+only one of the $n$ upper levels or below. The state ratios
+telescope on both sides of a birth. Use the uncapped product
+majorants for this estimate and propagate the absolute caps
+separately. The maximum in $n$ is finite. Thus the extra expense,
+at most this mass times $r\bar L+\log(1/s_\infty)$, can be made
+less than half the upper slack. Choose $\zeta$ also small enough
+to leave the upper entry gap positive after adding this mass.
+This choice is independent of $m$.
+
+If the boundary median fails in a slot, at least half the probe
+medians fail there, each with at least half its middle members
+failing there. This holds for either sign since signed negation
+commutes with odd medians. For each such probe the integrated
+$\log P$ is at least $m\Delta'/2$ less the sum of entry errors.
+Always $\log((1+P)/2)\ge-\log 2$, and also it is at least
+$\log P-\log 2$. Consequently the boundary score on failure
+is at least
+\[
+ \zeta\left(\frac{rm\Delta'}4-U(r\log 2+\log(1/s_\infty))\right)
+ -(r+1)\delta_0-\zeta\sum_{p,a}E_{pa},
+\]
+where $E_{pa}$ are the entry errors and $\delta_0$ bounds the
+modification deficit of each frame. Choose odd $m$ large enough
+that the part preceding the errors exceeds the largest upper
+target. The integrated errors may be subtracted even when they
+exceed the ideal gains because the unconditional floor still holds.
+There are finitely many boundaries, so one positive $\delta_0$
+suffices. All added factors and multiplicities are constants.
+
+At the root the construction starts with the uniform law on $S$.
+Neither the incoming law nor the nominal coefficients, birth
+indices or caps use the demands, analysis ranks or realized
+probe maxima. Set the measure to zero on classes discarded at the
+root whose recorded return is one, charging the omission in the
+assumed deficit. This is a public choice. Passing to this nominal
+measure on a failure uses the same floor argument as at a lower
+entry. Writing $U_*,L_*$ for the full root mass bound and floor,
+one gets $c_0=B_0-U_*L_*$ and $a=U_*L_*$, with $c_0>a$.
+This proves the lemma.
+\end{proof}
+
+This argument uses the ordinary score implication on the actual
+child returns. In particular it does not infer a bound on changed
+learner weights merely from the sign tests on nominal draws.
+\subsection{The ordinary score implication}
+Here we deduce the ordinary implication of Lemma~\ref{lem:join}
+under the event hypotheses of Theorem~\ref{thm:calibrated},
+the laws of Section~\ref{app:expenses} and the prescribed list recursion. In
+particular, the sign and score comparisons have to hold on the
+actual transcript. No independence of the child score and its
+incoming rank is assumed.
+
+At one probe with posted price $Y$ and incoming threshold $t$,
+let $p_0$ be the child list's failure fraction at $t$. Use the
+rank order of decreasing surplus $d_s(Y)=A_s-Y_s$. At rank $w$
+take the child threshold $\max(t,d_Y(w))$. If the threshold
+increases, take the rank slot as pivot, otherwise retain the old
+threshold description. The Coupled signs lemma of \cite{hm} gives
+exactly the $Q$ required by Section~\ref{part:ranks}. Indeed, writing $p(t')$
+for the child failure fraction at threshold $t'$, use a single
+uniform variable for all slot signs. Conditional on its being at
+most $p_0>0$, the probability that the protected prefix ends before
+$w$ is
+\[
+ Q(w)=p(\max(t,d_Y(w)))/p_0 .
+\]
+This is nondecreasing and equals one above the active mass.
+For $p_0=0$ use empty transfer. The sign test sees an independent
+product law on the ordered slots before the mark divisor since
+the local part of the reference is never cut down. This independence
+is in the analysis and does not constrain how the physical price
+was found. The rank selection sorts finitely many cells split at
+the slot endpoints, and truncates a last interval. All endpoints
+and choices are measurable by finite comparisons and arithmetic
+on the incoming masses. In particular the conditional density
+required in Appendix~\ref{moment} holds for every past, even when the
+chosen intervals themselves depend on the past.
+
+For $p_0 Q(w)>0$ the child target after multiplication by $\lambda$
+is bounded below by
+\[
+ p_0[y_C-l_C(1-Q(w))]+(1-p_0)(y_C-l_C).
+\]
+This is the affine identity of Section~\ref{part:markloss} at the upper endpoint
+of the mark bound. The coefficient of the child $\Gamma$ is at
+least $\alpha$, so the endpoint substitution is conservative.
+Select positive values of the first bracket by Section~\ref{part:ranks}, taking
+no weight at $Q=0$. The failure integral of
+Theorem~\ref{thm:calibrated} and Lemma~\ref{lem:ramp} pay for the
+first bracket. The success integral and Section~\ref{part:ranks2} pay any
+negative intercept of the second bracket with that same selection.
+Thus the integrated log numerator plus the selected ideal targets
+at this probe is at least
+\[
+ p_0\left[\frac{c_i+d_i}{r}
+              +M_i\{L(\bar p_i)-L(u)\}\right],
+\]
+where $u$ is the actual incoming mark probability and $d_i$ the
+strict surplus in the failure sweep. If the implementation ends
+a probe by exhaustion with no child and a fabricated list, its
+$3M_i$ credit must cover the failure part directly. It suffices
+to charge the local failure integral at $Q=0$ and the local success
+credit without using a child, as in Theorem~\ref{thm:calibrated}.
+There is then no error branch for this probe.
+
+Write $t_{\rm out}>0$ for the parent list failure fraction. By
+Oriented lists the average $\bar p_0$ over probes satisfies
+\[
+ \bar p_0\ge\alpha+(1-2\alpha)(t_{\rm out}-1/(2J))
+ \ge\alpha
+\]
+since $t_{\rm out}\ge1/J$. With $u\le p\le\bar p_i$, sum the probe
+bounds, subtract the charge in Section~\ref{app:expenses} and keep the saving
+$M_i J_0(1-\mathbb E[1/T_K])$ on local mass. Here $K$ is binomial
+with parameters $q,u$ and $J_0$ is the rounded upper exit cost.
+The saving uses this same rounded cost because the remaining
+mass times the rounded cost still bounds the true bill. By the
+rebate inequality of Section~\ref{part:markloss},
+\[
+ J_0(1-\mathbb E[1/T_K])+r\alpha[L(p)-L(u)]\ge H_i(p).
+\]
+The target follows with spare terms $\alpha d_i$ and
+$.002-\Gamma_i(0)(1-2\alpha)/(2J)$ before modifications and
+further reserves. Each exceeds $10^{-4}$ in the rational tests.
+The algebra applies only on positive failure. On zero failure
+the unconditional floor suffices. By Section~\ref{app:expenses} and positivity,
+an error in a selected child is charged at most its integral
+against $\lambda\,d\pi$, without multiplying by $p_0$ again.
+
+At the bottom take the oriented price of Section~\ref{price}, copied
+$J$ times, with return one. Its deficit is at most a fixed upper
+bound for the positive target times the scalar violation indicator.
+Section~\ref{sec:majority} therefore applies to the expanded error
+sum. This reduces the ordinary hypothesis to the local event and
+list hypotheses and the composed moment estimate, with the
+modification budget supplied by Theorem~\ref{th:blocks}.
+\section{Signed rank weights and calibrated gains}\label{s8}
+\subsection{Comparison of arities}\label{part:arities}
+Fix the past and a slot law. Break ties by fixed priority and
+represent a draw by a uniform rank on $[0,1]$ in decreasing order
+of utility. Subdivide an atom uniformly, keeping the same feedback
+on each copy. Let the active ranks be $[0,a]$ up to endpoints and
+let $|F|\le1$ be the feedback. For $b_{i,n}(x)=\binom ni x^i(1-x)^{n-i}$ put
+\[
+ P(x)=6\sum_{i=0}^5 w_{i+1}b_{i,5}(x),\qquad
+ D(x)=k\sum_{i=0}^{k-1}u_{i+1}b_{i,k-1}(x).
+\]
+The real score uses six ordered independent draws with weights $w$
+and subtracts $\psi$ if any draw is active. The auxiliary score uses
+$k$ ordered independent draws with weights $u$. Inactive draws score zero.
+
+\begin{lemma}
+The expected real score is at most the expected auxiliary score
+for all bounded feedback as above if
+$\int_0^a |P-D|\,dx\le\psi[1-(1-a)^6]$ for every $a\in[0,1]$.
+\end{lemma}
+\begin{proof}
+Condition on a distinguished draw at rank $x$. Exactly $i$ other
+draws precede it with probability $b_{i,n-1}(x)$ for sample size $n$.
+Sum over distinguished positions. The expected difference equals
+$\int_0^a F(P-D)\,dx-\psi[1-(1-a)^6]$, which is nonpositive.
+\end{proof}
+The test in \texttt{fee.py} elevates the difference to degree $k-1$
+and restricts it to intervals of length $1/n$. Replace the local
+Bernstein controls $e_i$ by $|e_i|$ to majorize the absolute
+difference by positivity. The antiderivative has controls
+$C_j=C_0+\sum_{i<j}|e_i|/(nk)$ by differentiation. Carry $C_k$
+to the next interval. The chord of $1-(1-a)^6$ is a lower bound
+by concavity. Its controls interpolate the endpoint values linearly.
+Comparing corresponding controls proves the inequality on the
+continuum. At the origin both sides vanish. Conditioning permits a
+different valid choice in each round. The calculation alone gives
+no comparison for a correlated temporary table.
+\subsection{From observed feedback to a rank integral}\label{part:coupling}
+Fix the quote $Y$, the demand vector $a$, the oriented child lists
+$X_s^m$ with weights $\omega_m$ summing to one, and slot masses $\mu_s$
+summing to one. Use the lexicographic label convention of \cite{hm}
+in which a child label never ties the query label zero. Write
+\[
+ d_s=a_s-Y_s,\quad
+ p(t)=\max_s\sum_m\omega_m{\bf1}_{X_s^m<(a_s-t,0)},\qquad
+ \pi_s=\sum_m\omega_m{\bf1}_{X_s^m<(Y_s,0)} .
+\]
+Then $p$ is nonincreasing and $\pi_s\le p(d_s)$ by substitution.
+The observed feedback $f_s=1-2\pi_s$ has the following joint
+representation (the coupled signs of \cite{hm}). For a single
+uniform $U$ on $(0,1)$ set $Z_s=1-2{\bf1}_{U\le\pi_s}$.
+On $U>p(t)$ every slot with $d_s\ge t$ has positive sign.
+On $U\le p(t)$ denote by $\zeta$ the mass of slots with $d_s>t$
+and $p(d_s)<U$. These slots also have positive sign. They form a
+prefix in decreasing surplus order including entire tie classes.
+
+Let $d(w)$ be the surplus at rank $w$ in this order. For $p_0=p(t)>0$
+and almost every $w$,
+\[
+ Q(w)=\Pr(\zeta<w\mid U\le p_0)=p(\max(t,d(w)))/p_0.
+\]
+Indeed, above the threshold, missing the slot containing $w$ means
+$U\le p(d(w))$. At or below the threshold it is always missed.
+This proves monotonicity on the full rank interval and identifies
+the child failure fraction even on a plateau. If $p_0=0$ only the
+success event is needed.
+
+Let $R$ be the reference integral of the log numerators at this quote.
+For gains concave on the full slot cube with positive factors there,
+$R(f)\ge\mathbb E R(Z)$ by composition and Jensen's inequality.
+A restriction to antisymmetric feedback alone would not justify
+this step, since opposite slots need not have opposite coupled signs.
+Suppose the deterministic sign estimates are $R(Z)\ge B$ on success
+and $R(Z)\ge M_i[S(\min(\zeta,h))-L(u)]$ otherwise,
+where $h$ is the largest transferred rank and here $S$ includes
+any constant fee and profile shifts. Integrating
+$S'(w){\bf1}_{w\le\zeta}$ gives
+\[
+ R(f)\ge(1-p_0)B+p_0M_i\left[S(0)-L(u)
+                 +\int_0^h S'(w)(1-Q(w))\,dw\right].
+\]
+Thus Section~\ref{part:ranks} applies even when the quote depends on all previous
+feedback. Theorem~\ref{thm:calibrated} derives both estimates
+and subtracts the common posting denominator separately.
+
+\paragraph{Interpolation of the mark saving.}
+Write $T,L,H$ in degree six Bernstein form, with $T_0=1$,
+nondecreasing $T_j,L_j$ and
+$H_j=\min_{t\le j}\{J(1-1/T_t)+r\alpha(L_j-L_t)\}$ for
+$J,r\alpha\ge0$. The choice $t=j$ gives $0\le H_j\le J(1-1/T_j)$.
+The sequence $r\alpha L_j-H_j$ is a running maximum, hence
+nondecreasing. The derivative formula for Bernstein polynomials
+preserves this ordering as monotonicity of the interpolant.
+For six independent marks of probability $u$, the reweighted mass
+is $m=M\sum_j b_{j,6}(u)/T_j$. Consequently for $u\le x\le1$,
+\[
+ M H(x)\le M H(u)+r\alpha M(L(x)-L(u))
+ \le (M-m)J+r\alpha M(L(x)-L(u)).
+\]
+The reciprocal is taken before averaging. This justifies the
+controls in \texttt{verify.py} whenever
+the transition supplies the indicated order of mark probabilities.
+\subsection{Calibration and the protected prefix}\label{part:calibration}\label{sec:calibration}
+We now derive the sign estimates used in Section~\ref{part:coupling}. The
+pointwise statement is for each fixed coupled sign vector, integrated
+over the reference draws. Individual ordered tuples may have
+negative gain. Throughout, $q$ counts true draws and $k$ counts
+auxiliary positions. The signed stages through \texttt{c7} have
+$q=6$, S7 has $q=5$, and S5 has $q=4$.
+Here calibration refers to the posting and gain parameters.
+Theorem~\ref{th:labels} supplies consistent demands for these quotes.
+
+\paragraph{Keeping comparisons when posting.}
+For completeness we give the grid argument of \cite{hm}
+(Posting a grid price) and its indexed cost. Suppose the comparisons
+are $w^\top y\le\kappa+z$ where $z$ ranges over the integers in
+$[-4R,4R]$, $R$ integral. Binary comparisons have $w=e_a-e_b$
+for signed unit vectors and $\kappa=0$. Unary ones have $w=e_a$
+and offset zero or a signed historical price on the grid
+$(2k_0)^{-1}\mathbb Z$. Put $\vartheta=1/(16Nk_0)$.
+For each direction and offset take the least such right side
+$c\ge w^\top y-2\vartheta$, skipping an empty choice.
+Every comparison true anywhere in the perturbation box then
+holds weakly at any solution of $w^\top Y\le c$ for these choices.
+
+On signed slots add the arc $b\to a$ of length $c$ and its
+reflection $-a\to-b$ for binary comparisons. A unary comparison
+uses $-a\to a$ of length $2c$. Zero directions are automatic.
+All lengths are multiples of $1/k_0$. Subtract the test potential
+difference from each length. The reduced lengths are at least
+$-4\vartheta$, so each simple cycle has length at least
+$-8N\vartheta=-1/(2k_0)$ and hence nonnegative length. Take
+shortest distances $\pi$ from a new zero source and set
+$Y_a=(\pi(a)-\pi(-a))/2$. Averaging the two reflected inequalities
+proves feasibility, including the self-reflected arcs.
+This grid quote is determined before feedback and works for all
+subsequent choices of test index.
+
+The bound $4R$ applies to the integer comparison, whereas historical
+offsets enter the posted price too. If the largest absolute offset
+on the ancestor path is $H$, every arc has length at most
+$2(4R+H)$ in absolute value. The distances lie between
+$-2(2N-1)(4R+H)$ and zero by simple paths, so
+$|Y_i|\le (2N-1)(4R+H)$. Start with $H=0$ and use only ancestor
+postings as offsets. There are $O(\log(2N))$ levels and $k_0$
+is common to the tree. Thus the integer parts have
+$O(\log R+\log^2(2N))=O(\mathfrak b)$ bits and all coordinates
+lie on the same grid. Selecting coordinates, orienting signs and
+taking odd medians preserve both bounds. Interrupted prefixes
+obey the same argument.
+
+For the indexed cost suppose the quote and offset integer parts
+have $\soft(N^4)$ bits, and there are $\soft(N)$ historical
+coordinates used as offsets and $\soft(N^2)$ directions including
+offset choices. Extract integer parts once per coordinate by the
+ladder of Section~\ref{cost:reg}. Computing $\lceil w^\top y-2\vartheta-\kappa\rceil$
+then needs only a bounded carry from fractional parts. Clip
+to the allowed range, discarding overflows above it. Shortest
+paths on the resulting graph cost $\soft(N^3)$, so the posting
+cost is $\soft(N^5)$ under these input bounds.
+
+\paragraph{Retention under arbitrary choice of test index.}
+Assume true comparisons are the surplus comparisons against each
+other and threshold $t$. If $d_s(Y)>t$, ground cannot weakly beat
+$s$ at the chosen test price, or it would also do so at $Y$.
+Likewise a strict posted ordering of two slots holds at the test
+price. A test-active slot has posted surplus at least $t$.
+Consequently on the failure event of Section~\ref{part:coupling} the protected
+whole classes occupy an active initial interval in test order.
+On success all test-active slots have positive sign and their
+mass is at least $z_t=\mu\{d_s(Y)>t\}$. Neither inference requires
+that ties at $Y$ persist at the test point.
+
+\paragraph{The reference and the two fees.}
+Fix the history, test price, marks rule and coupled signs.
+Draw $q$ independent copies of a jointly distributed slot and
+mark, ordering the copies by test utility with ground winning
+zero ties. Split atoms by independent uniform ranks within each
+slot. Let $u$ be the marginal mark probability and $J$ the count.
+The reference has density $M_i/T_J$ relative to this draw law,
+with $1=T_0\le\cdots\le T_q=\chi_i\le\chi=16$. Use the
+row maximum $\chi_i$ for the logarithmic estimates and the
+common upper bound $\chi$ for the learner. The unmarked score is
+\[
+ G=\sum_{j=1}^{m}w_j s_j-\psi'{\bf1}_{m>0},
+ \qquad W_j=\sum_{a=1}^j w_a,\quad W_0=0,\quad W_q=1 ,
+\]
+where $m$ is the active count. Use the actual affine weights
+without adding a further perturbation. Write $\psi\ge\psi'>0$
+for the original fee and $S_*=\sum|w_j|+\psi$.
+The reference log numerator divided by $M_i$ is
+$\mathbb E[T_J^{-1}\log(1+\eta T_JG)]$.
+We check $\eta\chi_i S_*<1$ in each row.
+
+On failure fill the inactive zeros with independent fair signs,
+even for repeated occurrences in the same slot. Charge $\psi'$
+on the completed tuple whether or not a draw is active. Its
+conditional mean equals $G$ when $m>0$ and is $-\psi'\le G$
+otherwise. Concavity and monotonicity of the logarithm therefore
+give a lower bound by averaging the completed log numerator.
+The completed data can be sampled as independent marked points
+with signs before sorting, since the ground comparison is
+pointwise in each draw.
+
+Write $X=w^\top s-\psi$ on the completed word. By integrating
+the logarithmic derivative between $X$ and $X+\psi-\psi'$,
+the improvement after division by $T_J$ is at least
+$\eta(\psi-\psi')/(1+\eta S_*T_J)$. If $u\le\bar p_i$ let
+\[
+ \Theta=\sum_{j=0}^q T_j b_{j,q}(\max_i\bar p_i),\qquad
+ \Delta=\left\lfloor\frac{\eta(\psi-\psi')}{1+\eta S_*\Theta}
+                  \right\rfloor_{10^{-14}} .
+\]
+The floor is to the indicated mesh. Jensen's inequality for the
+decreasing convex reciprocal gives mean improvement at least
+$\Delta$, since $J$ has the binomial marginal and the multipliers
+are nondecreasing. No independence of sign and mark is used.
+The improvement is relative to the completed old-fee lower bound.
+On an all-inactive actual tuple the two actual gains are both zero.
+
+For a transition of rank $w$ let the incoming high set have
+mass $a\le w$. Its multiplier in Section~\ref{s7} is at most $b$,
+including the discount on a long high run. With the mark
+indicating membership in this set, the next mark probability is
+at most $ba\le bw\le bW_j^{\rm band}\le\bar p_j$, where
+$W_j^{\rm band}$ denotes the band upper endpoint. In fact
+$bW_j^{\rm band}=(B-b)/(B-1)$ and
+$\bar p_j=(B-\beta g_j/g_{\max})/(B-1)$. This also covers
+the strict unmodified boost. A new entry with no marks starts
+at zero. The argument concerns the nominal independent local
+draws. It makes no product assumption on a capped deep measure.
+
+\paragraph{Success.}
+The prefix sums satisfy $W_j>\psi$ for $j\ge1$. Put
+$W_*=\max_jW_j$ and take
+$c_+\le\log(1+\eta\chi_i W_*)/(\chi_i W_*)$ rounded down.
+The chord from zero gives normalized gain at least
+$c_+(W_m-\psi)$ for $m>0$, and zero for $m=0$.
+For $a$ the actual test-active mass, $m$ is binomial with
+parameter $a$. Set $V_0=0$ and $V_j=W_j-\psi$ otherwise.
+For any $z\le z_t$ use
+\[
+ B_+(z)=c_+\min_j\{\text{Bernstein controls of }
+              \textstyle\sum V_j b_{j,q}\text{ on }[z,1]\}.
+\]
+This lower bound follows by positivity of the basis since
+$a\ge z_t$. It is nonnegative and nondecreasing because
+restriction takes convex combinations. Monotonicity of the
+individual prefix sums is unnecessary.
+\subsection{A quadratic lower bound for each protected sign law}\label{part:signbound}
+\label{sec:quadratic}
+For the completed word define
+\[
+ C\ge\frac{-\log(1-\eta S_*)-\eta S_*}{S_*^2},\quad
+ U(X)=\eta X-CX^2,\qquad
+ L_j(X)=T_j^{-1}\log(1+\eta T_j X).
+\]
+Truncate the numerator series at degree 32. Bound the remainder
+by $(\eta S_*)^{33}/[33(1-\eta S_*)]$ and round the quotient up
+on a $10^{-14}$ mesh. The series bounds $U(X)\le L_0(X)$ on the
+whole range. We first bound $\mathbb E U$ for arbitrary signs
+on the unprotected tail, then pay for $U-L_J$.
+
+\begin{lemma}\label{lem:psd}
+For the weights of every actual row, conditional on $\ell$ draws
+in a protected prefix, the expected off-diagonal quadratic form
+of the remaining ordered weights is negative semidefinite as a
+form on functions of tail rank.
+\end{lemma}
+\begin{proof}
+For $n=q-\ell<2$ there is no cross term. Otherwise distinguish
+two of the $n$ independent uniform tail ranks and condition on
+the other $n-2$. They cut the unit interval into intervals indexed
+by the number $a=0,\ldots,n-2$ of preceding points. For a function
+$f$ let $v_a$ be its integral over interval $a$. In two intervals
+$a\le b$ the ordered weight product is
+$w_{\ell+a+1}w_{\ell+b+2}$, including when $a=b$.
+Thus after dividing by $n(n-1)$ the negative cross form is
+\[
+ \sum_{a,b} r_{\max(a,b)}
+       (w_{\ell+a+1}v_a)(w_{\ell+b+1}v_b)
+ =\sum_{j=0}^{n-2}(r_j-r_{j+1})
+          \left(\sum_{a\le j}w_{\ell+a+1}v_a\right)^2 ,
+\]
+where $r_j=-w_{\ell+j+2}/w_{\ell+j+1}$ and $r_{n-1}=0$.
+The exact weight checks give $r_j\ge r_{j+1}$. Averaging preserves
+the sign. The same argument applies to any reweighted point law
+after splitting its atoms into uniform ranks.
+\end{proof}
+
+\paragraph{Supporting affine functions.}
+Fix $0\le z\le h_*$ with positive signs throughout the first
+$z$ of the rank interval. The checked range is $h_*=0.19$ except
+for S5, where $h_*=0.23$. Conditional on $\ell$ protected draws,
+rescale the remaining interval to $[0,1]$. Let $f(x)$ denote
+the conditional mean of one plus the completed sign at rank $x$.
+Thus $0\le f\le2$ and the second moment of one plus the sign
+is $2f$. Conditional on the ordered ranks the individual signs
+are independent under the fixed coupled vector. With
+$X_\ell=2W_\ell-1-\psi$, $v_j=w_{\ell+j}$, and ordered tail
+ranks $x_j$, the exact conditional expectation is
+\[
+ U(X_\ell)+
+ \mathbb E\sum_{j=1}^n v_j(\eta-2C(X_\ell+v_j))f(x_j)
+ -C K_\ell(f,f),
+\quad
+ K_\ell(f,f)=\mathbb E\sum_{j\ne b}v_jv_b f(x_j)f(x_b).
+\]
+For any anchor $d$, Lemma~\ref{lem:psd} gives
+$-K_\ell(f,f)\ge K_\ell(d,d)-2K_\ell(d,f)$ by polarization.
+The resulting lower bound has constant
+$U(X_\ell)+C K_\ell(d,d)$ and a linear integral with density
+\[
+ g_\ell(x)=n\,\mathbb E\left[
+ v_j\left(\eta-2C\left(X_\ell+v_j+
+            \sum_{b\ne j}v_b d(x_b)\right)\right)\right],
+\]
+where $x$ is a distinguished tail draw, $j$ its random rank
+among the $n$ points, and expectation is over the other $n-1$.
+For $n=0$ use zero density and cross term.
+
+\paragraph{Why a different anchor per control is legitimate.}
+The mixture weights for $\ell$ are $b_{\ell,q}(z)$.
+With $t=z/h_*$,
+\[
+ b_{\ell,q}(h_*t)=\sum_{i=\ell}^q b_{i,q}(t)b_{\ell,i}(h_*)
+\]
+by binomial thinning. For a fixed $z$ keep the same rescaled $f$
+in all terms. Each control $i$ is a positive mixture of the
+conditional functionals with weights $b_{\ell,i}(h_*)$.
+Apply the tangent bound separately to that mixture with the
+anchor for $i$. This argument imposes no common tail function
+across different $z$.
+
+The anchors alternate between zero and two on the consecutive
+intervals in the supplied knot lists. Compute $K_\ell(d,d)$ by
+multinomial counts of the $n$ draws in those intervals.
+For $g_\ell$ condition on the interval counts of $n-1$ draws.
+If $r$ of them are in the interval containing $x$, the number
+of these preceding $x$ is binomial with parameter its relative
+position in the interval. Thus the density on that interval is
+a Bernstein polynomial of degree at most $q-1$, elevated to five.
+Form the mixed density $g^{(i)}$ using the same mixture as for
+the constant. On each of 64 equal subintervals $I$ of each
+anchor interval, let $e_{Ij}$ be its six controls. Then
+\[
+ \int g^{(i)}f\ge-2\int(-g^{(i)})_+
+ \ge-2\sum_I\frac{|I|}{6}\sum_{j=0}^5(-e_{Ij})_+ .
+\]
+Subtract this last penalty from the mixed constant, rounding
+the net loss upward to $10^{-19}$ on the six-draw rows.
+This constructs the lower controls from the weights alone.
+
+Write $S$ for the stored prefix polynomial and $c_0$ for the
+constant convention in the certificate. For six draws $c_0=0$.
+For S7 and S5 the files shift the computed lower controls up by
+$c_0=\eta\,\texttt{DELTA}$ and subtract it in the cell calculation.
+The checker restricts the stored $S$ back to $[0,h_*]$ and
+verifies exact equality of every control after this shift.
+Consequently $\mathbb E U(X)\ge S(z)-c_0$. Subdivision checks
+$S'\ge0$ and $S''\le0$ on this entire interval.
+\subsection{Loss from marks and integration of the feedback}\label{part:markloss}
+\label{sec:markloss}
+\paragraph{Six draws.}
+For each sign word $s$ put $h_j(s)=U(X)-\underline L_j(X)$,
+using a downward logarithm bound. The checker reduces positive
+arguments by powers of two and uses the first twenty odd terms
+of $2\operatorname{arctanh}((x-1)/(x+1))$ on $[1,2]$ with a
+geometric remainder. Below one it negates the upper bound for
+the reciprocal. With $\delta=0.15$ for \texttt{p0} and $0.175$
+otherwise, take
+\[
+ A(s)=\max(0,\max_{j<6}\delta^{j-6}h_j(s)),\qquad
+ B(s)=h_6(s)-A(s).
+\]
+Thus $U-L_J\le\delta^{6-J}A+{\bf1}_{J=6}B$ word by word.
+The second table may contain negative entries. Multiplication
+by $\delta^{6-J}$ weights each unmarked draw by $\delta$.
+After normalization the draws are again independent with the
+same tilted law. Conditioning on all marks also leaves an
+independent sample. The two factors outside the expectations
+are $(u+(1-u)\delta)^6$ and $u^6$. Omit a zero-probability term.
+
+To bound either expectation under any such law, take a row of
+the supplied square certificate. Choose disjoint sets of $a,j,j$
+sample indices uniformly, the first set serving as anchors.
+Sort the anchors by rank and require their specified sign word.
+For each of the two other groups compute the same integer function
+of its signs and its interleaving with the anchors. Conditional
+on the complete anchor data, the two function values are independent
+and identically distributed. Their product times the anchor
+indicator has nonnegative expectation. Given a sorted six-letter
+word the index sets have uniform placements by exchangeability
+of the original indices. The code averages the product over
+$\binom6a\binom{6-a}j\binom{6-a-j}j$ placements, multiplies by
+the positive first column divided by $10^{23}$, and adds it to
+the word table. This increases its expectation even if some
+individual entries decrease.
+
+Round the adjusted values up on the $10^{-19}$ mesh. For either
+table let $D_6$ be these integer numerators. For $n>6$ define
+\[
+ D_n(s)=\frac{1}{n-6}\sum_{i=1}^n D_{n-1}(s\setminus i).
+\]
+Each six-position subword is counted exactly $n-6$ times.
+A uniformly chosen subword of a sorted independent sample has
+the original sorted six-draw law. Hence the maximum of $D_{16}$
+divided by $10^{19}\binom{16}6$ bounds the expectation.
+Call the two bounds $a_0,b_0$. The reconstructed loss is
+\[
+ L(u)=a_0\big(u+(1-u)\delta\big)^6+b_0u^6 .
+\]
+Its controls $a_0\delta^{6-j}+{\bf1}_{j=6}b_0$ match the stored
+values exactly. This is a bound on the joint expectation for
+each coupled sign vector. It is not a bound conditional on a
+particular sorted mark pattern.
+
+\paragraph{Four and five draws.}
+Here $T_j=1$ through $q-2$, so only the last two counts require
+payment. For $t=T_{q-1},T_q$ round
+$U(X)-t^{-1}\log(1+\eta tX)$ upward on a $10^{-16}$ mesh.
+The checker may further enlarge the first term to an upper
+bound on $\log(1+\eta X)$, valid by the definition of $C$.
+For $q-1$ marks generate fourteen marked draws and a single
+unmarked outsider. Sort them and retain the outsider and
+$q-1$ uniformly chosen others. This has the required conditional
+law. Enumerate the $2^{15}$ sign words and all outsider positions.
+Subtract the subword sum after deleting the outsider from the
+total subword sum, and divide by $\binom{14}{q-1}$ and the
+mesh denominator. The recurrence above uses $q$ instead of six.
+
+For all marks use ordinary $q$-subwords of fifteen marked draws.
+On S7 the checker can improve this bound by subtracting
+$m\lfloor10^{12}X^2\rfloor$ from the integer loss numerator
+before maximizing, for $0\le m\le200$. Restore the expectation
+by adding $mV/10^4$ where
+\[
+ V=\sum_j w_j^2+2\psi\cdot1.004+\psi^2 .
+\]
+Indeed the cross term in the mean square of the signed sum is
+nonpositive by Lemma~\ref{lem:psd} at $\ell=0$. Its mean has
+absolute value at most the integral of the absolute rank density.
+That density integrates to one and its negative part has integral
+below $0.002$ by the Bernstein upper controls on 256 intervals.
+Thus $\mathbb E X^2\le V$. Minimizing over the finite choices
+is valid for every marked law. On S5 use $m=0$. These two
+conditional bounds are exactly the last two controls of $L$,
+with earlier controls zero.
+
+\begin{theorem}\label{thm:calibrated}
+Assume the true comparisons, feedback and nominal local reference
+of Section~\ref{sec:calibration}. For each of the twenty scheduled
+rows and every fixed coupled sign realization, the reference
+log numerator is at least $M_i B_+(z_t)$ on success and
+\[
+ M_i\left[S(\min(\zeta,h_i))+\Delta-c_0-L(u)\right]
+\]
+on failure, where $h_i$ is the highest transferred rank.
+For observed feedback the log of the normalized update integrated
+against this reference is therefore bounded below by
+\begin{align*}
+ &M_i(1-p_0)B_+(z_t)-M_i\eta\varepsilon\\
+ &\quad+M_i p_0\left[
+ S(0)+\Delta-c_0-L(u)+
+ \int_0^{h_i}S'(w)(1-Q(w))\,dw\right].
+\end{align*}
+When $p_0=0$ the entire last term is zero.
+\end{theorem}
+\begin{proof}
+Use the fee comparison, quadratic bound and mark loss just
+proved at the protected length truncated to $h_i$. The sign
+law is fixed before integrating the draws. The true score is
+affine on the full slot cube, so Section~\ref{part:coupling} applies even if
+the test index was selected after feedback. On ambiguous records
+the upper gain only raises the numerator. Integrating the prefix
+derivative against the conditional tail of $\zeta$ gives the
+display. The reference mass is at most $M_i$, hence the cost
+of the posting denominator is at most $M_i\log(1+\eta\varepsilon)
+\le M_i\eta\varepsilon$. It is included in the local expense
+for $r$ probes as $rM_i\eta\varepsilon$ and must be paid once.
+Corrections before a post have nonnegative integrated log gain.
+An exhausted probe gives $3M_i$ by Section~\ref{part:feedback}, sufficient since
+the maximum restricted control plus $\Delta$ is below three
+and $B_+\le\eta W_*<1$.
+\end{proof}
+
+\paragraph{Passage to the finite certificate.}
+On a band $(a,b]$ subdivided into $n$ parts the integral supplies
+$A_C=M_i(S(b)-S(a))/n$ per cell multiplying $1-\overline Q_C$,
+by Section~\ref{part:ranks}. The shifts are constant. Replace $L(u)$ by
+$L(\bar p_i)$ for a uniform lower bound, or retain the difference
+as mark credit. For a child cell with right endpoint $v$, put
+$x=b_{ij}v$ and define
+\[
+ \Gamma(x)=c_j+rM_j[L(\bar p_j)-L(x)],\qquad
+ \lambda=\frac{\rho}{\beta b_{ij}^q}.
+\]
+With the supplied child expense $P_j$ and the interpolated saving
+$H$ of Section~\ref{part:coupling}, the endpoint and slope used by the check are
+\[
+ y_C=\lambda[(1-\alpha)\Gamma(x)-P_j+M_jH(x)],
+ \qquad l_C=\lambda(1-2\alpha)\Gamma(x).
+\]
+For $0\le Q\le1$ the coefficient of $\Gamma$ in
+$(y_C-l_C(1-Q))/\lambda$ is
+$\alpha+(1-2\alpha)Q\ge\alpha$. Since $r\alpha L-H$ is
+nondecreasing, replacing an actual mark probability at most $x$
+by $x$ can only lower that expression. This proves the direction
+of the endpoint substitution, including the slope. At $Q=0$
+take no child payment as in Section~\ref{part:ranks}. For the older rows
+the success check also uses dyadic intervals $[a,b]$ for $z_t$.
+The lower credit at $a$ suffices if it pays
+$\Xi(1-M_+(b))_+$, since the eligible capacity decreases with
+$z_t$. This is Section~\ref{part:ranks2} with the extra positive intercept
+credit discarded. The rank estimates establish the local side
+of these tests. Section~\ref{app:expenses}, Section~\ref{app:joins} supply the expense and
+transport arguments for deeper histories.

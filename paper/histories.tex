@@ -1,0 +1,1437 @@
+\section{Maintaining price histories}\label{s10}
+\input{paper/transfer.tex}
+\subsection{A marked six-draw comparison}\label{hist:mark}
+Fix a transition of Section~\ref{sec:transition}. Let $m$ denote
+the actual mass multiplier for one draw and $m_0$ the baseline
+multiplier, equal to $b$ on a high draw and $l$ otherwise. A mark
+denotes a high draw. The update ensures equal mean one and
+\[
+ ub/\theta\le m\le b\quad\text{on high draws},\qquad
+ l\le m\le H_0l\quad\text{on low draws}.
+\]
+Use six conditionally independent draws. Let $T_j$ be the positive
+nondecreasing mark multipliers and put
+\[
+ c_j=1+(1-T_j/T_{j+1})(H_0-1)\quad(0\le j\le4),\quad
+ c_5=H_0,\quad c_6=1 .
+\]
+The tests in \texttt{audit.py} and \texttt{reserve.py} give
+$c_0\le\cdots\le c_5$ and $(T_j/T_{j+1})ub/\theta\ge H_0$
+for $0\le j\le4$. For total mark count $K$ and any $t\ge0$,
+\[
+ \mathbb E\left(\frac{\prod m}{T_K}-t\right)_+
+ \le\mathbb E\left(c_K^{6-K}\frac{\prod m_0}{T_K}-t\right)_+ .
+\]
+\begin{proof}
+Replace one factor at a time, accumulating $c_K$ for each replaced
+low draw. Condition on the other five draws with $j$ marks and
+$s$ already replaced low draws. For $j=5$ the comparison follows
+pointwise from the multiplier bounds. Otherwise divide by the
+common positive prefactor for a low draw. A high draw now carries
+the additional coefficient
+$A=(T_j/T_{j+1})(c_{j+1}/c_j)^s$. The comparison replaces the
+low value $m$ by $c_j l$ and the high value $Am$ by $Ab$.
+All the high values are at least $H_0\ge H_0l$.
+
+For a threshold up to $c_j l$ the difference between the old and
+new expected positive parts is nondecreasing, since all new
+values exceed the threshold up to that endpoint. At $c_j l$ the
+low excess satisfies
+\[
+ (m-c_j l)_+\le \frac{H_0-c_j}{H_0-1}(m-l)
+               =\frac{T_j}{T_{j+1}}(m-l)
+\]
+by the chord on $[l,H_0l]$. Its expectation on low draws is at
+most the expected high saving $A(b-m)$ on high draws by equality
+of the means. From $c_j l$ to $Ab$ the old positive part is convex
+in the threshold and the new one affine. At $Ab$ both vanish,
+so the inequality holds throughout and beyond. Iterating proves
+the claim. The comparison changes the positive-part estimate only.
+The actual mark weights used by the algorithm stay unchanged.
+\end{proof}
+
+\subsection{Changing from nominal to executed returns}\label{hist:exec}
+For one descriptor on a finite refined space, write $N_u$ for its
+nominal measure at node $u$. Let $T_{up}$ be a positive transport
+for physical probe $p$, including the rank integration, and assume
+$T_{up}N_{\rm child}\le N_u$ for every allowed probe. Set
+$V_u^{(0)}=N_u$ and recursively
+\[
+ V_u^{(j+1)}=\bigvee_p T_{up} V_{\rm child}^{(j)},
+\]
+where the maximum is pointwise on common atoms and boundary values
+are held fixed. By positivity $V^{(1)}\le V^{(0)}$, and induction
+gives $V^{(j+1)}\le V^{(j)}$. Thus for any fixed truncation depth
+$j$ one has $T_{up}V_{\rm child}^{(j)}\le V_u^{(j)}$. A different
+depth on each node is allowed when the child depth is at least
+the parent depth minus one. The maximum must be taken before
+projecting to a coarser space. Positive projection preserves each
+of the resulting dominations.
+
+If a child log return $f$ pulled back to the common space is bounded
+below by $-L$, domination applies to $f+L$. Consequently
+\[
+ \int f\,dV_u\ge\int f\,d(T_{up}V_{\rm child})-L\|V_u\| .
+\]
+The same argument after capping requires transport of the cap
+itself. It does not follow from a comparison of total masses.
+\subsection{One pivot and coincident descriptors}\label{hist:birth}
+We specialize the transport in \cite{hm} to a fixed activation
+and a single possible pivot birth. Keep the birth level (or absence),
+copy index and ordered slot names in the atom. Store marks as
+deterministic functions of these data and the fixed history, or
+split the mass among their possible values by a probability kernel.
+This last convention requires that later merges sum the portions
+of a split atom. For an activation of arity $q_c$ the number of
+unmarked names per level and copy is at most $(2N)^{q_c+1}$.
+
+Suppose a rank subprobability has density bounded by $F$, and
+at an edge of arity $v\ge q_c$ with parent and child states $i,j$
+the child slot law is bounded coordinatewise by $b\mu$ for parent
+law $\mu$, with
+\[
+ b=\beta g_j/g_i,\qquad
+ \lambda\le(\rho/\beta)b^{-v},\qquad \beta\ge1.
+\]
+Here $\lambda$ is the return coefficient and $1\le g_i\le G$.
+Assume the names persist except at birth. For $k$ persistent draws,
+a product envelope at the child transfers with coefficient at most
+$(\rho/\beta)b^{k-v}$ relative to the parent product.
+Indeed bound the $k$ factors separately before rank integration.
+At birth a specified new name $s$ is selected on ranks of length
+$\mu_s$, so its integral is bounded by $F\mu_s$. Use $k$ equal
+to the number of other draws and multiply the coefficient by $F$.
+This argument also covers a rank partition into multiple pieces
+naming the same slot, since their lengths add.
+
+For an absolute bound per named atom discard the rank restriction
+and use $\rho\beta^{-v-1}(g_i/g_j)^v$ on every edge, including
+birth. This uses a unique preimage of the named persistent tuple
+at each rank for a given birth level. If several child states are
+selected on disjoint rank sets, bound the integrand by the maximum
+over compatible paths before integration. Simultaneous additive
+copies must retain their copy indices. Starting with bounded local
+product coefficients and atom caps, both bounds telescope on each
+stretch with fixed row and draw count. For fixed many rows, bounded
+copy counts and depth $d$ the resulting mass is bounded by
+\[
+ C(1+d)\min\left\{
+ \prod_e\rho_e\beta_e^{q_c-v_e},\
+ (2N)^{q_c+1}\prod_e\rho_e\beta_e^{-v_e-1}
+ \right\}.
+\]
+Indeed $k\le q_c+1$, birth splits at most one stretch, and $C$
+absorbs bounded scale ratios, birth density and boundary factors.
+Only the number of possible birth levels grows with depth.
+
+On projection to stored records assign each record the sum of
+its preimage caps. For a positive transport $T$, child mass $V$
+and cap $K$, $T(V\wedge K)\le TV\wedge TK$ pointwise. Apply this
+before projection, then sum both inequalities over each fiber.
+This permits arbitrary collisions without granting a fresh cap
+per occurrence. It requires tracking the split through the next
+transport or proving that the transport factors through projection.
+In particular the argument alone gives no envelope for a mark
+change that replicates the entire mass into several copies.
+\subsection{Registration and quantiles}
+\label{sec:index}
+We charge each addressed access to a scalar and all operations on
+the $O(\log N)$ address bits. The next construction avoids taking
+the floor of a long rational independently in every direction.
+
+\subsection{Registration}\label{cost:reg}
+Let $k_0$ be the required original quantile count, $k=2k_0$ and
+$S$ the smallest power of two at least $4k$. For each retained
+signed coordinate write
+\[
+ x=S Q+r+f,\qquad Q\in\mathbb Z,\quad 0\le r<S,\quad
+ r\in\mathbb Z,\quad 0\le f<1 .
+\]
+For $|x|<2^b$, a ladder of powers of two and comparisons computes
+$Q$ in $O(b)$ operations, starting at $-2^b$ and accepting successive
+increments in decreasing order whenever the candidate times $S$
+does not exceed $x$. The remaining integer $r$ takes $O(\log S)$
+comparisons. For $b=\soft(N^4)$ and $\soft(N)$ retained coordinates,
+registration costs $\soft(N^5)$. Trial points that are never retained
+are excluded from this count.
+
+A signed sum of a bounded number of coordinates with bounded
+integer coefficients uses only a bounded carry from its fractional
+parts. Each integer residue is obtained by reducing a short sum
+modulo $S$. A correction $\pm m2^a$ with $32\le m<64$ and integer
+$a$ has zero residue for $a\ge\log_2 S$, short integer part for
+$0\le a<\log_2 S$, and magnitude below 64 otherwise. This handles
+both strict and weak integer cuts. It assumes the correction is
+already specified by mantissa and exponent.
+
+\subsection{Clipping before quantization}\label{cost:clip}
+Let $c_0\le\cdots\le c_M$ be sorted integer cuts, including the
+walls. Assign mass one to each gap, uniformly over the integers
+in $(c_{i-1},c_i]$ for a positive gap and as an atom at $c_i$
+otherwise. Let $F$ be cumulative mass. For a fresh cell $(L,R]$
+of mass $m=F(R)-F(L)>0$ use the targets
+$t_a=F(L)+(a+1/2)m/k$, $0\le a<k$. Find $i=\lceil t_a\rceil$
+by binary search on $[1,M]$. Return $c_i$ for an atom.
+Otherwise put $x=\max(L,c_{i-1})$, $y=\min(R,c_i)$ and
+\[
+ u=\frac{(t_a-i+1)(c_i-c_{i-1})-(x-c_{i-1})}{y-x},
+ \quad j=\lceil Su\rceil,\qquad z=x+\lceil j(y-x)/S\rceil .
+\]
+Because $F(L)<t_a<F(R)$ the clipped segment is nonempty and
+$0<u\le1$. With $d=r_y-r_x$, the computation becomes
+\[
+ z=x+j(y-x-d)/S+\lceil jd/S\rceil .
+\]
+The first division is exact and the only ceiling lies in $[-S,S]$.
+The sample is temporary. It never supplies an endpoint for a
+later sample, so its own residue is unnecessary.
+
+\begin{lemma}
+For every integer prefix the empirical frequency differs from its
+conditional probability by at most $1/(2k)+1/S\le1/(2k_0)$.
+\end{lemma}
+\begin{proof}
+On a nonempty gap the returned sample is the exact discrete inverse
+at a target displaced upwards by
+$(j/S-u)(y-x)/(c_i-c_{i-1})$. The last ratio is the mass of the
+intersection, at most $m$. Thus normalized targets move by at most
+$1/S$. Atoms incur no shift. For a prefix of probability $p$ the
+empirical count lies between the numbers of original midpoint
+targets at most $p-1/S$ and at most $p$. The midpoint frequency
+differs from the length of either clipped prefix by at most $1/(2k)$.
+This proves the claim even at repeated cuts.
+\end{proof}
+
+\subsection{Retention and aggregate charges}\label{cost:agg}
+Let $h$ be the minimum decay slope among the first eighteen stages
+and $h_7,h_5$ the final two slopes. The checker verifies
+$0<h_5<h_7<h<1$. For arities at most six in the prefix, five
+in S7 and four in S5, respectively, Section~\ref{sec:history} gives
+the following upper bounds on $L_*$:
+\[
+ \frac{11}{h},\qquad 1+\frac{10-h_7}{h},\qquad
+ 2+\frac{9-h_7-h_5}{h}.
+\]
+Indeed each final stage has width one. Replacing earlier slopes by
+$h$ and extending a partial terminal stage to full width can only
+decrease the accumulated decay for a fixed distance. All three
+bounds are below $12.264$, so an additional exponent $10^{-7}$
+still permits $\mu=8.265$. In particular a class born in either
+terminal stage cannot survive to the root under the stated cap,
+since the preceding width is already greater than 13.
+
+A sorted batch supports a rank count by binary search. For selection
+in a union of a polylogarithmic number of sorted batches, use the
+weighted median of their middle keys, weighted by current lengths.
+Break ties by distinct indices. Counting the keys below the pivot
+determines the surviving side. At least a quarter of all keys are
+discarded unless the pivot is returned, since at least half the
+weight has middle key on the discarded side including the pivot.
+Thus selection costs polylogarithmically many indexed operations.
+A binary merge creates at most one new copy of a record per level,
+so total merge work is linear up to logarithms in the number of
+generated entries. This bounds queries and merges separately from
+the cost of producing the entries.
+
+For stage $i$ with $\soft(N^{X_i})$ probes per trial and service
+cost $\soft(N^{P_i+2\nu})$ per probe, summing over $\soft(N^4)$
+attempts gives $\soft(N^t)$ since $4+X_i+P_i+2\nu=t$.
+The fixed number of stages changes only the constant. The service
+bound must cover true and auxiliary price computation as well as
+the indexed work proved here. Counting $N^5$ possible auxiliary
+tuples does not by itself prove an $N^5$ service bound.
+\subsection{Deferring the registration of tentative prices}\label{cost:defer}
+Consider the four-draw stage. Assume each attempt fixes its bins
+before the ascent and the pre-ascent list has $\soft(N^5)$ entries.
+Each entry specifies four signed coordinates, a pivot, a bounded
+mark type and a comparison bin for each ordered pair including
+ground. For each pivot separately, pull the thresholds back using
+its historical price and compute the exact mass of each resulting
+piece. Only after this operation drop the pivot from the grouping
+key. The original entry remains available for the final update.
+
+Write $K(e)$ for the remaining key and $w_e$ for the mass. For a
+binned ascent oracle whose score $F_{K(e)}(y,v)$ is determined by
+that key and the query, form $W_K=\sum_{e:K(e)=K}w_e$. The equality
+\[
+ \sum_e w_e F_{K(e)}(y,v)=\sum_K W_K F_K(y,v)
+\]
+holds simultaneously for all queries and for each component of any
+key-dependent selected slope. The ambiguity test uses membership
+of the query in a stored bin. It needs no integer part of the query.
+The number of keys is $\soft(N^4)$ since the number of pairs is
+constant and the menu per pair is polylogarithmic. Sorting once
+costs $\soft(N^5)$. At most $O(N)$ adaptive steps on this table
+cost $\soft(N^5)$, including sparse slope aggregation by coordinate.
+The tentative iterates need no registration. After selecting a
+witness, register its coordinates once and scan the original list
+to compute the actual comparisons and penalties. This gives
+$\soft(N^5)$ per round and hence the same bound for logarithmically
+many rounds. It would fail if a query changed the bins before the
+ascent finished or if an exact historical comparison were required
+at every tentative iterate.
+\subsection{Changing the encoding at a rejected request}\label{app:carry}
+We apply the proof of Carrying progress to the next stage of
+\cite{hm}, \texttt{lp\_search.tex}, to a sequence of multi-event
+probes. Here an epoch is a stage in that lemma. A change of depth
+range inside a trial never changes the encoding.
+
+\subsubsection{What has to persist}
+Use the full Cartesian expert set in Definitions
+\texttt{ex:descriptor} and \texttt{ex:true} of \cite{hm}.
+For actual arity $q\in\{4,5,6\}$ there are $\binom{q+1}2\le21$
+independently guessed integer axes in $I=[-4R,4R]\cap\mathbb Z$.
+The larger tuples of the auxiliary search are temporary. A true
+expert has $z_{il}=z_i-z_l$, with $z_0=0$ and $z_i=A_{s_i}$
+or $A_{s_i}-A_{\hat s}$ according as the threshold is zero or
+has pivot $\hat s$. In particular, a nonground axis cancels the
+pivot and every axis is one of the projections in
+Theorem~\ref{th:labels}, including the identically zero difference.
+The historical price is part of an event, never part of an axis
+guess. Root descriptors retain their names and any fixed copy
+indices. A pivot born at a deeper level is identified by its
+level and slot, independently of the prices at that level.
+
+For each recorded comparison pull its threshold back to the integer
+axis, including the historical price and any offset used by a mark.
+Store the cuts immediately after $\lceil x\rceil-1$ and $\lfloor
+x\rfloor$ for every finite endpoint $x$, omitting cuts outside the
+interior of $I$. These two cuts distinguish less, equal and greater,
+also for integral endpoints. Hence flags for open and closed ends,
+ties, mark tests and the set of possible orders are constant on each
+gap. For an ambiguous widened event allow the public minimum factor,
+using the original factor if all required signs are determined.
+Assume every realized event is a function of these comparisons and
+fixed transcript data. This includes a list of corrections followed
+by a posting, provided each correction has its own recorded tests.
+Once the transcript is fixed, products, constant discounts and
+nonnegative affine exits preserve constancy on products of final gaps.
+This is a pointwise statement about the return multiplier. The
+starting prior need not be constant there.
+
+For each direction take initial centers $Z=\{-4R,4R\}$, and set
+\[
+ r_Z(y)=1+\min_{u\in Z}|y-u|,\quad
+ w_Z(y)=2^{-\lfloor\log_2 r_Z(y)\rfloor},\qquad
+ \pi_Z(y)=w_Z(y)/\sum_{x\in I}w_Z(x).
+\]
+Use the product of these priors per descriptor at epoch entry.
+The static prior cuts affect pricing only. A nearest center has
+at most $2^{k+1}$ integers at distances $2^k\le r_Z<2^{k+1}$.
+Consequently, writing $B_R=1+\lfloor\log_2(8R+1)\rfloor$,
+\[
+ (2|Z|B_R r_Z(y))^{-1}\le\pi_Z(y)\le2/r_Z(y).
+\]
+At epoch exit use the final recorded cuts $K$ of completed trials,
+including any incomplete group. Set
+$Z'=\{-4R,4R\}\cup\Psi_j(Z\cup K)$, where $\Psi_j$ is the map
+of Moving an integer comparison in \cite{hm}. Only one image per
+old center or cut is needed. The number of centers per direction
+is at most $2J+\sum_j|K_j|$ through $J$ epochs. The static prior
+can be formed by sorting the nearest-center midpoints and dyadic
+distances and summing lengths times dyadic values. This uses
+$O(|Z|B_R)$ cuts. Its normalization has polynomial bit length for
+polynomially many centers.
+
+\begin{lemma}\label{lem:carry}
+Suppose the total number of recorded cuts is polynomial, the expert
+set is as above, returns are positive and constant on products of
+final gaps, and the total exit weight in each class is polynomial.
+For each fixed supported circuit $S$ there is one choice of demands
+per epoch consistent with every completed trial there such that on
+every supported retained descriptor
+\[
+ \log W^{\rm out}_j-\log W^{\rm in}_{j+1}\le O(D_*).
+\]
+The statement includes epochs with no votes.
+\end{lemma}
+\begin{proof}
+For an axis projection $p$ let $\Delta_p$ be the width of
+$p(\mathcal Q_j)$. For each of the polynomially many pairs $(p,u)$
+of positive width and a center or recorded cut in its direction,
+avoid the strip $|p(x)-u|<\Delta_p/(4h_0 M)$, where $M$ is the
+number of pairs and $h_0$ is the affine dimension. A uniform point
+in $\mathcal Q_j$ has projected density at most $h_0/\Delta_p$.
+Indeed cones from a maximal section to both extremes give a volume
+lower bound of its area times the width divided by $h_0$, in
+orthonormal coordinates along the projection. The coordinate scale
+cancels in the density. Thus all strips together have probability
+at most $1/2$. If $M=0$ take any point. Floor the chosen point to
+$A$, giving consistent demands with
+$\Delta_p\le N^{O(1)}(1+|p(A)-u|)$ for all relevant pairs.
+
+Write $y=p(A)$ and $y'=p(A')$ for the next choice. If the gap
+containing $y$ has $g$ integers, put $s=\min(g,r_Z(y))$.
+A nearest center or the right cut of the gap has
+$1+|y-u|\le s$, using the right wall center for a final gap.
+The cited map gives
+\[
+ r_{Z'}(y')\le 1+|y'-\Psi_j(u)|
+ \le 2^{O(D_*)}(1+|y-u|+\Delta_p)\le 2^{O(D_*)}s .
+\]
+Thus $\pi_{Z'}(y')\ge2^{-O(D_*)}/s$. Take $s$ consecutive
+integers in the old gap including $y$. On them $r_Z$ at most
+doubles and $\pi_Z$ is at least $\pi_Z(y)/4$. Multiply these sets
+over the axes. Their combined exit weight is at least
+$W^{\rm out}_j\prod_i(s_i/4)$, since their return is identical.
+The class bound and the product lower bound on the new prior
+give the assertion. Restricting the expert pool to additive guesses
+would invalidate this product argument.
+\end{proof}
+
+\subsubsection{Application to the majority test}
+Suppose a measure on supported retained descriptors is fixed by
+$S$ and the schedule alone and has bounded total mass. Assume the
+within-trial integrated score against this measure is at least $c$
+on failure and at least $-a$ always, $c>a\ge0$. A wrong sign vote
+implies failure since $A_s\ge1$ on the true side, with a zero
+coordinate counted as a negative vote. The lower score bound of
+Section~\ref{sec:majority} therefore follows if the trial merges
+cost at most $\delta T$ in aggregate and group discounts use
+Section~\ref{sec:history} with polynomial $\Gamma$. Indeed each
+group costs at most the reference mass times $\log\Gamma$ per class.
+There are $O(1+\mathcal D)$ classes and at most $J+T/L_b$ groups
+per class, giving $H=O(\log^2(2N))$. An interruption restores the
+last committed trial before closing the current group. Its discount
+depends only on the public envelope, so the prefix estimate in
+Section~\ref{sec:history} applies. If widening only decreases returns,
+the same block estimate gives the polynomial class bound by induction
+from the number of descriptors.
+
+For the upper bound integrate Lemma~\ref{lem:carry} against that same
+measure. The initial product prior costs $O(\log R)$ per descriptor
+in negative log weight, and final log weight is at most $O(\log N)$.
+Thus one can take $U=O(\mathfrak b+\log(2N))$ and $V=O(D_*)$ in
+Lemma~\ref{lem:majority}. The demands may change because the measure
+on names does not. In particular no common demand across encodings
+is required. Lemma~\ref{lem:join} constructs the single bounded
+measure for the specified recursion.
+
+\paragraph{Heights of stored products.}
+For a fixed expert expand the recorded return as an expression tree
+with each realized factor used once, counting repeated occurrences
+separately. If the factor heights in bits are $b_e$, then the
+height of the product is at most $\sum_e b_e+O(1)$ by using the
+product denominator. An exit $x\mapsto a+bx$ adds at most the
+heights of its coefficients plus a constant, by putting the two
+summands over a common denominator. Thus a polynomial number of
+polynomial-height recorded factors, discounts and exits gives
+polynomial height, also after replay from the stored events.
+Replaying replaces the old expression. It never multiplies the old
+return by its own replay. Section~\ref{app:events} bounds the
+heights of the factors produced by the adaptive learner.
+\subsection{The six-draw history expenses at 79 states}\label{app:expenses}
+Here we derive the inputs of the expense calculation for the
+first thirteen rows. The derivation is for a fixed physical tree
+and the following conditional rank laws. At a probe in state $i$
+use a subprobability on the bands of Section~\ref{sec:transition}
+with density bounded by $f_{ij}=UF_{ij}/g_i$, $U=78$ and
+$0<F_{ij}\le1$ from \texttt{nova.row}. Marks record strict highs
+at the preceding step. The only new name is the slot at the
+rank of a pivot birth. On a tie assign consecutive intervals in
+a fixed slot order. Each slot receives its own mass in interval
+length, even though the entire threshold tie stays low.
+A retained pivot persists. The six ordered draws, including
+repetitions, have product law before division by the mark
+multiplier. All statements below are uniform in earlier choices
+of the subprobabilities. They also apply to fewer than $r$ probes
+by inserting zero transports.
+
+\subsubsection{Domination before the cap}
+Let $x=\rho/\beta$, $b=\beta g_j/g_i$ and $\lambda=x/b^6$.
+Write
+\[
+ o=\max_{i,j,k}\frac{M_j}{T_k b^{6-k}},\qquad
+ o'=\max_{i,j,k}\frac{F_{ij} M_j}{T_k b^{6-k}},
+ \quad 0\le k\le6.
+\]
+At offset zero use the local law $M_i/T_k$ times the six draws.
+At a positive offset retain separate components by pivot status,
+birth level and class. For an inherited threshold at offset
+$l+1$ use coefficient $x^{l+1}o$ on the six draws. For a pivot
+born after $d$ preceding edges and followed by $l$ more edges,
+at offset $l+1+d$, use coefficient
+\[
+ x^{l+1}\frac{U}{g_i}\rho^d
+ \begin{cases}o'& l=0,\\o& l>0\end{cases}
+\]
+on seven draws. A pointwise improvement for these seven draws
+is given below. For the first pullback the high multipliers are
+at most $b$ and low multipliers at most one. With $k$ marks
+the density is bounded by $xM_j/(T_k b^{6-k})$. A birth at
+that edge also contributes $UF_{ij}/g_i$ by integrating the
+pivot interval. On later pullbacks six persistent names cost
+at most $\lambda b^6=x$, and a birth from the inherited component
+costs at most $xU/g_i$. A future pivot incurs the seventh factor
+$b$ and $xb/g_j=\rho/g_i$. This proves the asserted bounds.
+
+For a slot with current capped high streak $s\in[0,L]$ set
+$D_m(s)=\theta^{-(m-L+s)_+}$. With multiplier $m_e$ and updated
+streak $s'$,
+\[
+ (m_e/b)D_{m-1}(s')\le D_m(s),\qquad m\ge1 .
+\]
+On a high step the two exponents agree before saturation, and
+at saturation the extra $1/\theta$ pays the difference. On a low
+step $s'=0$, $m_e\le1$, and the difference is at most $L+1$,
+covered by $b\ge\beta/Z\ge\theta^{L+1}$. Multiply the future
+coefficient by $\prod_{a=1}^7D_d(s_a)$, even on repeated names.
+The inequality proves domination recursively before taking maxima.
+At entry all streaks reset to zero. With $A_*=\theta^7$ and
+$o'\le o\le72$ the sum of the entry masses is at most
+\[
+ \mathcal M=M_0+\frac{72x}{1-x}
+ \left[1+U\left(\sum_{j=0}^{L-1}\rho^j+
+                   \frac{\rho^L}{1-\rho/A_*}\right)\right]
+\]
+since $g_0=1$. This nominal measure at entry depends on the incoming
+law and public parameters alone. In particular the first run with
+uniform law on $S$ has demand-independent within-run coefficients.
+
+At each node use the actual local law, and for each deep component
+take the pointwise maximum over probes of the integrals of the
+child's executed component times $\lambda$. Induct from the bottom.
+The preceding bounds dominate the maximum, which in turn dominates
+each individual integral. Mark information is evaluated on the
+actual history. At a fixed rank it gives one outcome per ordered
+tuple. A forgotten mark is summed out, never replicated. The birth
+intervals partition the rank line. These facts justify the
+single-birth hypotheses of Section~\ref{sec:history} for this law.
+With bounded measurable kernels this construction uses only finite
+maxima and bounded integrals. Capping by the transported named caps
+of Section~\ref{sec:history} preserves domination. On any projection
+sum the preimage caps as there. Upper bounds on mass can be computed
+before capping.
+
+\subsubsection{A budget for selections of the largest densities}
+Divide the executed density by its undamped nominal coefficient.
+The result $Y$ relative to the parent product law is in $[0,1]$.
+Define
+\[
+ C_Y(t)=\sup\{\mathbb E[JY]:0\le J\le1,\ \mathbb E J\le t\}.
+\]
+A projection cannot increase this bound since a test after projection
+pulls back to an admissible test. We store global upper lines on
+$[0,1]$. For any $v\ge0$ a valid one is $vt+\mathbb E(Y-v)_+$.
+For maxima of $r$ densities bound the positive part of their maximum
+by the sum of the positive parts.
+
+\paragraph{First pullback.}
+On an edge write $a$ for the high mass and $D_k=c_k^{6-k}$ for
+the multipliers of Section~\ref{sec:history}, with $D_6=1$.
+That comparison bounds the expected positive part by
+\[
+ \sum_{k=0}^6\binom6k\left[
+ \frac{\gamma D_k}{T_k}a^k(1/b-a)^{6-k}
+       -v a^k(1-a)^{6-k}\right]_+ .
+\]
+For inheritance take $\gamma=M_j/o$ and integrate against
+$f_{ij}\,dw$. Jensen applies to the subprobability by adding zero.
+For birth take $\gamma=F_{ij}M_j/o'$ and integrate against $dw$,
+since the pivot slot under the parent law is the image of uniform
+rank. Conditional averaging on the slot can only reduce the positive
+part. Sum over bands and multiply by the probe cap. Replacing every
+$D_k$ by one and multiplying the resulting total mass bound once
+by $\sigma\ge\max_k D_k$ is also valid by applying the preceding
+argument to the density divided by $\sigma$. The unmodified
+$T_k$ define $o,o'$ and the score in either computation.
+
+To integrate uniformly over $a\le w$, partition $[0,w_{\min}]$
+and the rank band $(w_{\min},w_{\max}]$ separately. In a piece
+$[l,h]$ write $a=(1-z)l+zh$. For each of six positions independently
+choose the right endpoint with probability $z$. For $d=1,1/b$
+the coefficients of $\prod_i(d-a_i+a_i X)$ average to the respective
+binomial terms above. Convexity permits taking positive parts
+before averaging. Replace the value at $j$ right endpoints by
+the running maximum over earlier pieces and counts up to $j$ in
+the current piece. This nondecreasing sequence, averaged against
+the binomial count at the rank $w$ in its piece, bounds every
+$a\le w$. Integration gives each count exactly one seventh of
+the piece width. Earlier pieces below the band affect only the
+running maximum. These are the operations in \texttt{strict\_profile}.
+
+\paragraph{Further pullbacks.}
+For $a'=6$ or $7$ let $X$ be the product of the actual slot
+multipliers divided individually by $b$. On a rank piece ending
+at $h$, each multiplier lies between $(1-bh)/(1-h)$ and $b$
+and has mean one. Split each draw independently between these
+endpoints preserving its conditional mean. The probability of the
+upper endpoint is $h$. Write $B_h$ for the largest-mass curve of
+the resulting normalized product. It is obtained by taking the
+binomial atoms in descending order of the number of upper endpoints.
+For any parent test $J$ of mass $t$, $\mathbb E[JX]\le B_h(t)$
+by lifting $J$ unchanged to the split draws. Changing first to the
+actual child product distribution gives
+\[
+ \mathbb E[J k X Y]\le k b^{-a'} C_Y(b^{a'}B_h(t)),
+\]
+with $k=1$ for persistent draws and $k=F_{ij}$ at birth.
+Indeed the child test has mass $b^{a'}\mathbb E[JX]$.
+This proof allows arbitrary correlation of $Y$ with the slots.
+
+For persistent draws assign each atom of a test to the first
+maximizing probe. If its part has mass $t_p$, the preceding bound
+applies with $t=t_p$ at every rank of that probe. On the enlarged
+domain $u\in[0,r]$ upper bound
+$r k b^{-a'} C_Y(b^{a'}B_h(u/r))$ on each rank piece.
+Maximize the sum with capacities $f_{ij}$ times piece width and
+total at most one, then use a nondecreasing concave majorant $H$.
+The sum over probes is bounded by
+$\sum_p H(rt_p)/r\le H(\sum_p t_p)$.
+At birth the parent test depends on the pivot. Pull it back to
+uniform rank as well. Its conditional mass can now vary with rank.
+Use the displayed bound at each rank for the six other draws,
+and allow the slope segments of each piece to be filled independently
+in descending order with capacities $r$ times piece width times
+segment length. The budgets of the maximizing probe parts still
+sum to at most $t$. No additional density factor is charged at birth.
+
+\paragraph{Rounding proof for \texttt{envelopes.py}.}
+In \texttt{branch} choose any segment of the concave binomial
+curve and any child upper line $st+c$. Their extensions give the
+upper line $k s r' B_h(u/r')+r' k c/b^{a'}$ with $B_h$ replaced
+by that segment and $r'=r$ or one. The argument of the actual
+child curve is at most one since $B_h(1)=b^{-a'}$. Therefore
+a larger argument in the affine bound is harmless. The first
+interval uses the bound $u$ directly. In \texttt{transfer} each
+shared endpoint takes the larger adjacent bound. On a fixed
+interval every feasible allocation is bounded by an affine function,
+so the chord between endpoint maxima bounds the whole interval.
+This justifies \texttt{fill} followed by the upper concave hull.
+For \texttt{convolve} the sorted segments give a concave function.
+Use the extension of a supporting segment at the right endpoint,
+even when a breakpoint lies inside the interval. Taking a minimum
+of valid lines or retaining just one of them in \texttt{intersect}
+is safe. Fixed-point operations use unit $2^{-100}$. Probabilities
+in the subtracted term are rounded down. Positive terms, line
+coefficients, widths and capacities are rounded up. Grid points
+and choices among globally valid lines need no one-sided rounding.
+
+\subsubsection{Offsets and the two truncation depths}
+For $l\ge3$ start with the bound one and perform three inheritance
+pullbacks for the inherited component, or two followed by birth
+for the pivot component. This applies to every longer suffix since
+its normalized density is at most one. For future pivots start
+again from one and iterate the seven-draw estimate, taking the
+minimum with the previous bound at every step. Induction bounds
+all components with at least that many preceding edges.
+The first few iterations may use a finer grid, since only the
+validity of their upper lines matters. Grouping $l\ge3$ and
+$d>D_0$ in \texttt{bound} uses respectively the geometric weights
+$(1-x)x^{l-3}$ and $(1-\rho)\rho^{d-D_0-1}$. Expanding these weights
+recovers the individual coefficients above. Offsets 1 through 48
+are kept separate and the rest are summed in bucket 49.
+
+Let $\rho_0=.94$. At offset $k\le48$ a table computed at $\rho_0$
+scales by $(\rho/\rho_0)^k$ because $k=l+1+d$ and the normalized
+bounds do not involve $\rho$. For $k\ge19$ another estimate uses
+$D_0=9$ or $12$. The inherited part and the terms $d\le D_0$ cost
+at most
+\[
+ 72x^{k-D_0}\left(1+\frac{U}{g_i}\sum_{j=0}^{D_0}\rho^j\right).
+\]
+For $d>D_0$ apply the streak bound only below the first $D_0$
+pullbacks. The normalized starting density for those pullbacks
+is at most $A_*^{-(d-D_0-L)_+}$. Factor this number out before
+applying the universal seven-draw bound $Y_i$ at depth $D_0$.
+The undamped infinite coefficient divided by $\rho^k$ is
+\[
+ C_i=Y_i\frac{U}{g_i\beta}
+           \left(o'+\frac{o}{\beta-1}\right).
+\]
+The corresponding undamped table at offset 48 includes the terms
+$0\le l\le46-D_0$ with this same universal bound. They contribute
+at least $\rho_0^{48}(1-\beta^{D_0-46})C_i$. This extraction uses
+only the universal part of that table, so even the unmarked
+table requires no $\sigma$ here.
+
+Weight $l=0$ by $o'$ and $l\ge1$ by $o\beta^{-l}$.
+With $m=(k-1-D_0-L)_+$ the weighted average of
+$A_*^{-(m-l)_+}$ on the infinite series is
+\[
+ K(m)=c A_*^{-m}-(c-1)\beta^{-m},\qquad
+ c=\frac{o'+oA_*/(\beta-A_*)}{o'+o/(\beta-1)} .
+\]
+This follows by splitting at $l=m$ and summing each geometric
+series. Extending the nonnegative sum to infinity gives the
+upper bound $\rho^k C_i K(m)$. Raising $c$ increases it since
+$1<A_*<\beta$. The code uses $o'\ge16.39$, $o\le71.23$.
+From $k=49$ onward sum the two terms separately by dividing by
+$1-\rho/A_*$ and $1-\rho/\beta$, keeping the minus sign, and
+divide the short part by $1-x$. This proves the comparisons and
+minima in \texttt{round72\_pricing/audit.py} for the prescribed
+within-run law.
+
+\subsubsection{From mass to a charge}
+Put $s_k=a_k/r$ for the exit schedule. With no internal group
+discount at offsets through 48 use
+\[
+ L_0\ge s_0/(1-s_0),\quad p_j=\max(0,\sum_{t=0}^{61}(-rL_{j-1})^t/t!),
+ \quad L_j\ge s_j(1-p_j)/(1-s_j(1-p_j)).
+\]
+Taylor's remainder gives $p_j\le\exp(-rL_{j-1})$.
+A positive local product gives the first floor. A product of
+$r$ child returns then gives the next one by the affine exit
+and $-\log(1-v)\le v/(1-v)$. For the final bucket take the
+maximum of $L_{48}$ and $s_\infty/(1-s_\infty)$ as child floor.
+A block size exceeding the number of probes of this class in
+any subtree of height 48 prevents an internal group discount
+there, when blocks are aligned at enclosing calls as in \cite{hm}.
+This is a constant lower bound on block size.
+
+For each probe the executed parent dominates the transported
+executed child. Apply this to $\log R_{\rm child}+L_{k-1}\ge0$
+on each deep component and discard the nonnegative transported
+floor on the right. The cost on the left is at most the parent
+component mass times $L_{k-1}$. The affine exit costs at most
+$\log(1/s_k)$ pointwise. This is the argument of Accounting of a
+call in \cite{hm}, applied directly to executed measures.
+Writing $Z_{ik}$ for the proved offset bounds, the resulting charge
+including the posting normalization and a modification allowance is
+\[
+ P_i=M_i\left(\log(1/s_0)+r\eta\,10^{-8}\right)+.002+
+ \sum_{k=1}^{49}Z_{ik}\left(\log(1/s_k)+r L_{k-1}\right).
+\]
+Use upper rounding as in \texttt{floors.py}. When the local mass
+is smaller than $M_i$, the saving on its log exit cost is available
+as in Section~\ref{part:markloss}. The $.002$ allowance must still cover the
+claimed perturbations in the assembled implementation. This
+calculation does not charge the additional reserves transported
+from other runs.
+\subsection{The seven remaining rows}\label{sec:suffixexpenses}
+Use the same construction with $q=6,5,4$ actual draws and
+$q+1$ before a future birth. The ordinary updates here have
+multipliers $b$ and $(1-ba)/(1-a)$, with high mass $a\le w$.
+Set $\lambda=x/b^q$, use $q$ in the exponents defining $o,o'$,
+and put all $D_k=1$ in the first-pullback comparison. No streak
+discount is used. The preceding support proof uses only the number
+of independent factors and hence applies with these substitutions.
+In the last bucket the two geometric series are summed directly.
+The nominal entry bound is
+$M_0+ox(1+U/(1-\rho))/(1-x)$ for $g_0=1$.
+
+There is a second bound on each of the first two offsets.
+For weighted heights $(h_j,m_j)$ put
+\[
+ E=\min_{v\ge0}\{v+r\sum_j m_j(h_j-v)_+\}.
+\]
+This bounds the mean of a maximum over probes whenever each probe's
+expected positive part is bounded by the sum. The piecewise linear
+objective attains its minimum at zero or at the first height in
+decreasing order where cumulative mass reaches $1/r$.
+This is \texttt{envelope} in \texttt{frontier/check.py}.
+
+\paragraph{First offset.}
+Couple high counts at all probabilities by $q$ independent uniforms,
+writing $K(a)$ for the count at $a$. For rank $w$ in a band $(u,H]$
+the provisional height of the first pullback divided by $x$ is
+\[
+ h_{K(a)}(a)=\frac{M_j}{T_{K(a)}}
+       \left(\frac{1/b-a}{1-a}\right)^{q-K(a)}.
+\]
+Each $h_k$ is nonincreasing and $K(a)\le K(w)$. Condition the
+integration on $K(w)=l$. If $K(a)<l$, use
+$\max_{k<l}h_k(0)$, taking an empty maximum as zero. Otherwise
+$a$ is at least the $l$th smallest uniform $U_l$, with $U_0=0$.
+For any grid value $z$, the integrated mass on which $K(w)=l$
+and $U_l\le z$ is at most
+\[
+ \min\left\{\int_u^H\Pr(K(w)=l)\,dw,\
+        \int_u^H\Pr(K(\min(w,z))\ge l)\,dw\right\}.
+\]
+This follows from event inclusion and covers $a<u$ as well.
+Use the increments of this cumulative upper bound at
+$z=jH/6$, $1\le j\le6$, starting from zero mass before the first
+bin. Assign each increment the larger of the constant bound for
+$k<l$ and $h_l$ at the preceding grid value. This nonincreasing
+sequence bounds the positive-part integral by summation by parts,
+since the last cumulative value is the full mass.
+The binomial integrals use
+$\int_0^z\Pr(K(w)=l)\,dw=\Pr(\mathrm{Bin}(q+1,z)>l)/(q+1)$,
+obtained by differentiation. Multiply masses by $f_{ij}$ for
+inheritance and heights by $f_{ij}$ for birth. These give
+$E_4,E_5$ and the upper bound $x(E_4+E_5)$ in
+\texttt{rebuild\_suffix.py}.
+
+\paragraph{Second offset.}
+Let $O_j,D_j$ denote the maxima defining $o,o'$ with parent state
+fixed at $j$. For a band out of state $i$ into $j$ take
+$t=(1/b-u)/(1-u)$ and for $a'=q,q+1$ use the binomial atoms
+of mass $p_k=\int_u^H\Pr(\mathrm{Bin}(a',w)=k)\,dw$.
+First bound the child density by its state cap. At fixed $w$,
+each multiplier divided by $b$ has mean $1/b$ and lies in
+$[t_w,1]$, $t_w=(1/b-w)/(1-w)$. Split each independently to
+these endpoints preserving its conditional mean. The upper
+endpoint then has probability $w$. Conditional Jensen for a
+positive part of the product permits the split, since the product
+of the conditional means is the original product. With $k=K(w)$
+the split product is $t_w^{a'-k}\le t^{a'-k}$. This is a bound
+after averaging. A pointwise substitution on the original draws
+can fail when $a<u$. For $q$ draws
+use the two lists of heights and masses
+$(t^{q-k}O_j,f_{ij}p_k)$ and $(f_{ij}t^{q-k}O_j,p_k)$ for
+inheritance and birth. For $q+1$ use
+$(t^{q+1-k}D_j,f_{ij}p_k)$ for the still future pivot.
+The three envelopes give $x^2(E_0+E_1)+xU\rho E_2/g_i$.
+Take the smaller estimate separately at each of the two offsets.
+The estimates are for the same unprojected sums, so no subtraction
+of different upper bounds occurs.
+
+For the variants of \texttt{c7} and \texttt{t10} with fewer probes,
+retain the original exit fractions $s_k$ and use the original
+probe count as an upper bound. Zero transports and unit returns
+pad missing probes in the estimates only. This preserves the
+bounds on maxima, the floors, and the normalization charge.
+The child target test uses the actual branch count.
+\subsection{An indexed implementation of the history blocks}\label{app:blocks}
+The following variant uses the indexed model throughout. Keep all
+raw cuts of the current epoch. Only at the end of an epoch do we
+need fewer cuts for carrying weights to a new encoding. This
+separates the work of answering old cut queries from the work of
+mapping centers. We give the exact event assumptions.
+
+\begin{theorem}\label{th:blocks}
+Use the Cartesian descriptors in Section~\ref{app:carry} and the tree in
+Section~\ref{app:joins}. Suppose a probe at actual arity $q$ produces
+polylogarithmically many updates. For a fixed transcript suppose
+each event is determined on each descriptor by polylogarithmically
+many integer cuts per axis and direction, including all mark keys.
+Assume there are $\soft(N^2)$ shared directions per class,
+with $\soft(1)$ cuts per event per direction. Assume a factor lies
+in $[\Lambda^{-1},\Lambda]$ for a common $\Lambda$ with
+$\log\Lambda=\operatorname{polylog}(N)$, and that each update
+has mean at most one on the current virtual weights. Suppose all
+cuts, including the residues used in Section~\ref{cost:reg}, can be generated
+within the stage budget, with a factor on a specified cell
+evaluated in polylogarithmic work once the event data are registered.
+Then the additional history work fits the quartic budget,
+the class and gap hypotheses of Lemma~\ref{lem:carry} hold,
+and the history deficits in Section~\ref{app:joins} and at the subsequent
+trial merges can be made arbitrarily small. This assertion concerns
+the number of operations. It does not include the generation of
+the event data themselves.
+\end{theorem}
+
+\begin{proof}
+\textbf{Blocks.}
+Use Blocks and Short-block restarts of \cite{hm},
+\texttt{experts.tex}. For each class partition by the deepest
+ancestor depth having at least $L_b$ potential probes of the class
+per call. Use the full scheduled count, treating unused probes as
+identities for accounting. If even one trial has fewer, form groups
+of $L_b$ trials within the epoch. At most $r_{\max}L_b$ probes
+occur in a call block and at most $L_b^2$ in a trial group,
+where $r_{\max}$ includes the fixed frame sizes. A block's old cuts
+are the static prior cuts and all its class cuts completed before
+the block. The old weight is constant on every product of old gaps.
+Give each old axis gap one unit as in Section~\ref{cost:clip}, and take products.
+On a nonempty box of cardinality $b$ this gives each point at
+least $1/b$. Thus the virtual entry measure dominates actual
+weight divided by the class total. Repeated cuts can add mass.
+Its total over all descriptors is at most a fixed polynomial
+$\Gamma$ since each of the at most 21 axes has polynomially many
+cuts and there are $\soft(N^{q+1})$ descriptors. Choose a public
+upper bound independent of the realized cuts.
+
+Start the virtual process on this product measure. The stated
+mean inequality is needed separately after every correction.
+Induct over the nested calls in the block. If the total before a
+subcall is $W$ and after its internal factors it is $W'\le W$,
+the exit gives total $(1-s)W+sW'\le W$ for this class.
+Products over siblings telescope in time order. Hence the block
+product $P$ has integral at most $\Gamma$ over the virtual entry
+measure, also for a stopped prefix. At a call block's outermost
+exit use $1-s+sP/\Gamma$ with $P$ the product before this exit,
+as in Section~\ref{hist:block}. This preserves the floor $1-s$. For a trial
+group divide its product by $\Gamma$ outside the trials.
+This proves the class bound even when a probe ends in multiple
+corrections. No stored cut is changed inside a block.
+
+\textbf{Discounts and omissions.}
+Let $\rho_{\max}<1$ bound all ordinary retention parameters.
+A call block starts at least $\log_{r_{\max}} L_b-O(1)$ ordinary
+edges above activation since only constantly many frame edges
+can intervene. By the relative bound the sum of its integrated
+discounts at any one call is at most
+\[
+ C(1+\mathcal D)^{a+1}
+     \rho_{\max}^{\log_{r_{\max}}L_b-O(1)}\log\Gamma .
+\]
+This tends to zero for a sufficiently large fixed power of
+$\log(2N)$ as $L_b$. Increase its prefactor to exclude all close
+offsets of Section~\ref{app:expenses}. Trial group discounts instead use Section~\ref{app:carry}.
+
+Write $l$ for the logarithm to base $N$ of the number of potential
+probes of a given class per trial. The ordinary edge count gives
+the same exponent up to $O(1/\log N)$ by fixed branching and
+fixed frame multiplicities. Write
+\[
+ U=\soft(N^{q+1-J(l)})
+\]
+for the public absolute cap of that class at the root, where
+$J(l)$ sums the actual preceding widths times their downward
+history slopes. Discard the class at the root when $l>12.264$,
+restarting it with a uniform product prior in each trial.
+By Section~\ref{cost:agg} the solutions of $J(l)=q+5$ are bounded strictly
+below $12.264$ for all three arities. The slopes are bounded
+away from zero. Thus $U=\soft(N^{-4-\epsilon_0})$ on discarded
+classes for some fixed $\epsilon_0>0$. These classes have call
+blocks. Before discarding, the trial log return of any expert is
+bounded above by $O(\log R+\log N)$, since its initial weight
+is $(8R+1)^{-\binom{q+1}2}$ and its exit weight is polynomial.
+Replacing the return by one therefore costs $o(1)$ in aggregate
+over the logarithmically many classes at a trial root.
+All surviving classes belong to the first eighteen stages and
+have $q=6$, by the widths in Appendix~\ref{data}.
+
+\textbf{Only one widening per epoch.}
+In a surviving class all preceding slopes are at least $.897$.
+For $n$ completed trials of the epoch the raw list per direction
+has length $\soft(n N^l)$. If $n=0$ there is no record to widen.
+Otherwise allow an integrated loss $\epsilon n/(1+\mathcal D)$
+per class. Apply Section~\ref{hist:cover} to the endpoint occurrences at
+epoch end with
+\[
+ k=\left\lfloor \frac{\epsilon n}
+ {4 C_w(1+\mathcal D)U}\right\rfloor,\qquad
+ C_w=21\log(\Lambda^2).
+\]
+Apply the covering separately per direction. For $k>0$ keep
+every $k$th sorted cut, counting multiplicity. For a test
+$z\le c$ use the preceding and following retained cuts as lower
+and upper bounds on $c$, with the gap walls as sentinels. At
+a fixed $z$ only the run straddling the cut below $z$ can
+be indeterminate, of length less than $k$. Retain the event
+identifier as a pointer. Repeat the charge on each of a descriptor's
+axes even if two axes use the same direction. If one event has
+several changed tests, their count upper bounds the one factor
+loss of at most $\log(\Lambda^2)$. Use a constant lower factor on ambiguous
+tests, as in Section~\ref{app:carry}. The widening never raises the weight
+and Section~\ref{hist:loss} gives the claimed loss. Keep everything for
+$k=0$ and skip constant factors. When every list is shorter than
+$k$ one may widen to the two walls. The number of surviving
+endpoints per direction is
+\[
+ \soft(1+N^l U)\le\soft(1+N^{7+(1-.897)12.264})
+ \le\soft(N^{8.265}).
+\]
+For $k=0$ or one the same bound follows from $n=O(C_w(1+\mathcal
+D)U/\epsilon)$. The conservative event value is still determined
+by the resulting cuts, so the product-gap argument in Section~\ref{app:carry}
+applies to the final exit weight. Widening at the very end changes
+no earlier pricing query. There are no intermediate widening
+debits in this implementation.
+
+\textbf{Mapping and storage.}
+After $O(D_*)$ epochs each direction has at most
+$\soft(N^{10.265})$ centers, since the update of Section~\ref{app:carry} takes
+one image per prior center or retained cut. With $\soft(N^2)$
+directions, $\soft(N^2)$ changes and $\soft(D_*^5)$ operations
+per map evaluation as in \cite{hm}, the total is
+$\soft(N^{24.265})$. To see the latter per-map charge, use the
+precomputed bases at $\soft(D_*^2)$ scales, with $O(D_*)$ rounded
+coefficients per scale of $\soft(D_*^2)$ bits on a successful
+bounded target path, or stop a scale as soon as its partial
+orthogonal error exceeds the allowed radius. The detailed
+bound is given below. Building all static cuts and sorting them
+costs $\soft(N^{18.265})$, using a ladder of dyadic distances.
+Centers need not be recomputed for every trial.
+
+Maintain immutable sorted batches by direction in a binary merge
+structure. Appending a block pays a logarithmic number of scans
+per cut over the epoch. If a trial can be interrupted, postpone
+merging its batches into the committed lists until completion.
+At any query, use the union of the two lists of batches. On
+interruption drop the temporary lists and restore any changed
+state as in Section~\ref{s14}. One unsuccessful trial cannot force a
+scan of all previously committed cuts. Each epoch's final covering
+and sorting is charged to the cuts generated in it. Total raw cut
+work is at most $\soft(N^{4+19.7025737+2})$. These exponents
+use the quartic trial count.
+
+\textbf{Producing the current distribution.}
+Use $-4R-1,4R$ as the two gap walls, excluding extra copies of
+the left wall. For each descriptor partition each axis by all fresh cuts from
+the current block. The block has only polylogarithmically many
+events, so the Cartesian product has polylogarithmically many
+cells at fixed arity. On a fresh cell the virtual weight is the
+old entry measure times a constant found by replaying those
+events and exits alone, since no old actual weight is used in
+virtual pricing. Its mass is the product of the old gap measures
+of the axis intervals times that constant. Prefix mass in the
+old measure uses a rank count, the lengths of the adjacent gaps
+and at most one fractional gap. Empty gaps contribute their
+whole atoms. Conditioning on a nonempty cell still gives a
+product of the restricted axis measures.
+
+More precisely, project the chronological transcript to the
+activation class being queried. At a block start put one on
+the stack as the scalar multiplier on each fresh cell. On
+entering a call push one. At an event multiply the top by its
+factor. On returning pop $u$ and multiply the parent by
+$1-s+su$, including the repetition frame with $s=1/2$.
+Read the product of all open stack entries before an event.
+Induction on this projected word proves exact agreement with
+the forward virtual weights. The entry and event cases follow
+by multiplication. The exit replaces precisely the factor of
+the completed subcall. Descending below activation creates no
+event of that class, so the posting after the child reads the
+same law as the accepted attempt. An exhausted probe has only
+its corrections. A skipped subtree has multiplier one at every
+undiscounted exit. Scheduled empty blocks can be processed as
+identities with no discount. The outer block discount occurs
+after its last read. Open calls above a block do not enter its
+new virtual prior. In a trial group keep the preceding completed
+trial factors on the bottom entry. Discarding an interrupted
+suffix restores this product and all cut lists to the same
+prefix. No operation in replay calls the auxiliary search.
+Only ancestors of relevant events and exits need be retained,
+of logarithmic depth per event. This proves the replay identity
+even for a partition further refined after an earlier read.
+
+For a fixed position pair, pool the conditional axis samples of
+Section~\ref{cost:clip} with their exact cell masses, shifting by the relevant
+pivot price before pooling for a ground comparison. The shift
+is fixed per descriptor and preserves the uniform CDF error.
+Any weighted mixture preserves the same error, including at
+left limits. Isolate heavy sample atoms and partition at the
+successive multiples of the allowed pooled mass using their
+sample quantiles as singleton endpoints. Every open bin has the
+required mass, and the number of endpoints is polylogarithmic.
+Pool all occurrences of the same oriented slot pair with their
+multiplicities, using the same partition also for all auxiliary
+tuples. Use reflected endpoints for the opposite orientation.
+Where needed include the union of the two endpoint lists, which
+only refines the bins. A pair with zero virtual mass requires
+no marginal approximation. The bins may be frozen for an attempt
+because virtual weights change only after its exit.
+
+Pull the endpoints back through each pivot and subdivide each
+fresh cell again, using both integer cuts at equality. Exact
+masses are computed as before. Since a sample is an integer plus
+a grid offset, its integral and fractional parts for these cuts
+are available from the sample and the registered offset. The
+number of descriptors, cells and samples processed at one probe
+is $\soft(N^{q+1})$. Each count and selection uses the sorted
+batches of Section~\ref{cost:agg}. This proves the asserted additional work
+and the pooled CDF hypothesis for the stated cuts.
+\end{proof}
+
+\textbf{Size of the rounding arguments in the comparison map.}
+A lattice basis in the map is reduced after common scaling, with
+ambient dimension $O(D_*)$ and input bits $\soft(D_*^2)$.
+In the unscaled graph metric every nonzero vector has length
+at least the reciprocal of the largest coefficient bound of
+Moving an integer comparison, hence at least
+$2^{-\soft(D_*^2)}$. Consecutive reduced orthogonal lengths
+then have this same lower bound up to $2^{O(D_*)}$. The maximum
+length is $2^{\soft(D_*^2)}$ by the independent input vectors
+and the LLL inequalities. In backward substitution the target
+coordinate in each orthogonal direction is thus at most
+$2^{\soft(D_*^2)}$ in magnitude, and the size coefficients are
+at most $1/2$. By induction, subtracting the later rounded terms
+increases the maximum by at most a factor $2^{O(D_*)}$.
+This bounds all rounding arguments even at scales that fail.
+Exact projection coefficients are precomputed, so each direction
+takes $O(D_*)$ scalar operations plus the indicated bounded floor.
+\subsection{From Cartesian cells to pricing events}\label{app:events}
+
+\begin{lemma}\label{lem:events}
+On the virtual cells of Theorem~\ref{th:blocks} one can construct
+the fixed true table, the pooled bins and a menu supporting a
+common comparison distribution for each attempt. Use full bins
+for $k\ge6$ and compact deterministic tests only at S5.
+Provided the signed
+and winner routines give the trajectory and exit tests in Section~\ref{s9},
+the resulting updates have the cut counts, evaluation costs,
+positivity and mean required by Theorem~\ref{th:blocks}.
+\end{lemma}
+\begin{proof}
+\textbf{Descriptors and marks.}
+Allow all ordered tuples of either single sign, including
+repetitions. A pivot, if present, has that sign too. This restriction
+removes no supported descriptor by Theorem~\ref{th:labels}. It
+does not restrict the integer guesses on any retained descriptor.
+For a zero threshold put $h=0$. Otherwise let $h$ be the price
+of the pivot at its birth. Compare the ground axis $z_{i0}+h$
+with the test price of slot $s_i$ and the other axes $z_{ij}$
+with the corresponding price differences. On true guesses this
+compares utilities with threshold and with one another. To mark
+a draw compare $z_{i0}+h$ strictly against the price of $s_i$
+at the preceding ordinary probe on the path. Indeed the
+\emph{current} threshold is precisely the one defining the
+preceding strict high set, even when no new pivot was born.
+Reset marks at each run entry. These same tests define the marks
+of all other experts. Subdivide at the mark cuts before pooling.
+This uses only one unary direction per slot and pivot, including
+its level, or per slot with no pivot.
+
+\textbf{One distribution.}
+Take $G=2k_0$ for the menu of Section~\ref{part:witness}. After translating the
+ground axes as in Section~\ref{app:blocks} all samples, true differences and
+bin endpoints belong to $G^{-1}\mathbb Z$. Include repeated-name
+comparisons with their actual zero differences on true tuples.
+For each ordered auxiliary tuple of a single sign identify
+identical names. Normalize ground to zero.
+A tuple has only a fixed number of pairs and polylogarithmically
+many requests per pair. Neither a pivot index nor a mark is
+needed in the auxiliary menu. The translated bins are shared
+across pivots. Take all rows and fix a global priority with ground first.
+Use that ordering throughout, breaking repeated copies by position.
+
+Fix one nominal history, threshold and slot law. Give each auxiliary
+tuple its product probability \emph{before} the mark divisor.
+Its true bids are the slot demands minus the same threshold.
+For $k\ge6$ enumerate every feasible bin pattern. Multiply by
+$G$, enforce strict bounds by one integer unit, encode equalities
+in both directions and omit missing bounds. Discard a pattern
+exactly when it has a negative cycle. Otherwise take shortest
+paths from a new zero source and subtract the ground potential.
+There are constantly many vertices and edges per pattern.
+The true vector proves feasibility of its pattern. Assign its
+mass to the chosen representative. This map is fixed even before
+the first round. It preserves every bin and every singleton.
+At S5 enumerate the menu of Section~\ref{part:witness} instead.
+Apply the insertion proof of Section~\ref{part:witness} and Section~\ref{part:compact} once to the
+union of all its deterministic uncharged tests during the attempt.
+There are finitely many, and the proof uses only the strongest request of each
+orientation. Identical copies have the same direction and bid.
+Assign the tuple probability to this one menu row, summing at
+collisions. This defines a probability independent of the round.
+For every one- or two-name charge the marginal is the corresponding
+marginal on the actual draws before sorting. Thus the penalties
+used in Section~\ref{part:feedback} and Section~\ref{part:exchange} apply to this same distribution on
+the signed rows. At S5 only Section~\ref{part:compact}'s deterministic ordinary
+witness is used. In particular the signed searches here never
+use an estimate for bad compressed perturbation keys.
+The current virtual distribution need not have any product
+structure. Neither it nor the menu is changed during the attempt.
+
+\textbf{Evaluation.}
+Freeze a bin index for each occurrence. On a tentative key use
+the upper score on ambiguity, otherwise compare the bins to the
+key, resolve singleton equalities by priority and use zero for
+a cycle. The upper rule includes ambiguous cycles. All comparisons
+are fixed for a fixed query. Hence the score and a selected
+supergradient are functions only of the ordered names, mark bits
+and bin indices. Apply Section~\ref{cost:defer} with $q$ in place of four.
+There are $\soft(N^q)$ keys. Each ascent costs $\soft(N^{q+1})$
+including the initial grouping. Register only the retained test.
+On a signed ordinary witness use $G_e-C\theta_eD_e$ with $D_e$
+counting open bins whose closures contain the key, as in
+Section~\ref{part:feedback}. Use the upper gain on the union of those ambiguities.
+At S5 evaluate exact comparisons on the original
+cells refined at its keys, using zero for a cycle. Penalize each
+rounded inner interval as in Section~\ref{part:compact}. Off ambiguity the
+scores agree, and on ambiguity the exact score never exceeds
+the upper score. On posting use the upper rule, which dominates
+the true numerator gain on supported experts. The tests then
+depend only on the frozen bins and the selected index. The
+feedback coordinates are antisymmetric because the two oriented
+lists are negatives and no label ties zero.
+
+For a signed filled exit precompute the total fee of each open bin,
+summing the endpoint probabilities before rounding the charge.
+Charge this fee on the entire bin, including the last-bin
+fee where applicable. There is no cut at a switch time.
+After registering the anchors the tests use only original endpoints,
+rounded endpoints and deterministic keys, each with both equality
+flags. There are $\soft(N^2)$ directions and $\soft(1)$ tests
+per direction per update. In particular a nonground test never
+introduces a pivot index. Each cut can be pulled back by an
+integer subtraction and a bounded carry using Section~\ref{cost:reg}.
+The mantissa of Section~\ref{part:compact} may have more than six bits. With
+$O(\log N)$ bits use binary shifts and reduction modulo the
+short power of two in Section~\ref{cost:reg}, retaining the fractional
+part for the final carry. For a rounded offset in units of $1/G$
+choose $k_0$ a power of two and absorb its denominator into the
+exponent. A negative exponent larger in magnitude than the mantissa
+length gives integer part zero in absolute value. Samples used
+as endpoints need no residues until a derived cut is retained.
+For a frozen bin with a sample endpoint used as a stored cut,
+compute its residue once by the long ladder per direction at
+$k\ge6$. This costs $\soft(N^2 N^4)=\soft(N^6)$, including
+S7. The next paragraph gives the cheaper alternative at S5.
+
+At S5 use exact comparisons also on posting, retaining only the
+selected deterministic key. It is bounded above by the ascent
+score, so the same mean proof works. The ordinary witness retains
+only its anchor and rounded intervals. No sample endpoint is then
+stored as a cut. In Section~\ref{part:compact} the signed integer $G(E_0-X_0)$
+is available exactly from the sample and anchor, and Section~\ref{part:smallpricing}
+obtains the mantissa in polylogarithmic work. For an infinite
+endpoint no cut is needed. This avoids $\soft(N^6)$ work.
+When comparing a temporary sample with a fresh cell boundary,
+or computing the mass of a bin subdivision, only order, integer
+lengths and fractional carries are needed. Sampling was done
+before this subdivision.
+
+\textbf{Ranges.}
+The endpoints have $O(\mathfrak b)$ integer bits by the posting
+bound. The menu uses a fixed number of additions, minima and
+grid offsets per tuple, so the bids have this bound too. For
+signed pricing $h_0=1+\max|b_s|$. Initialization starts at zero,
+takes a bounded number of normalized steps by Section~\ref{part:descent},
+and each step has maximum norm at most one in those units.
+Subsequent displacements sum to at most $4PLh_0\cdot64/63$
+by Section~\ref{part:trajectory}. Perturbing a center adds at most $h_0+\vartheta$.
+This verifies the polynomial log width range and gives
+$\soft(N^4)$ integer bits. For S5 pad the dimension by a
+polylogarithmic factor if needed for the number of rows in
+Theorem~\ref{thm:winner}, giving dummy names no occurrences.
+Its $\soft(N^3)$ insertions increase the integer length by at
+most $O(\log N)$ each. Hence all retained coordinates can be
+registered in $\soft(N^5)$ operations. A scan of the original
+refined cells costs $\soft(N^{q+1})$, within every service budget.
+
+With the tests in the statement, the mean conclusion now follows
+from Section~\ref{part:feedback} at each correction and posting. The numerator
+test in Section~\ref{part:calibration} gives a fixed positive lower bound for
+posted factors on every ordering, including spurious ones.
+A correction lies between $1/2$ and three by Section~\ref{part:witness}.
+One common constant $\Lambda>1$ therefore suffices.
+\end{proof}
+
+\subsubsection{Preventing growth of the learner denominators}
+Here is a finite precision choice that leaves all original witness
+inequalities unchanged. In the auxiliary update only, round
+$\ell$ down to a multiple $a$ of $\beta_{\rm a}/4$. Let $L'$
+be an integer at least $L+1$, of polylogarithmic size, and put
+$\lambda=\beta_{\rm a}/(2L')$. Multiply by $1+\lambda a/L'$.
+The exact score test gives current mean of $a$ at most
+$\beta_{\rm a}$ for either exit. After $R$ rounds the total
+weight is at most $K_{\rm rows}\exp(R\lambda\beta_{\rm a}/L')$.
+Taking the lower log bound of Section~\ref{part:witness} on each row gives
+\[
+ \frac1R\sum_t\ell_{bt}
+ \le \frac{\beta_{\rm a}}4+\beta_{\rm a}+\lambda L'
+       +\frac{L'\log K_{\rm rows}}{\lambda R}
+ \le \frac94\beta_{\rm a}
+ \quad\text{for }R\ge\max(1,\log K_{\rm rows}/\lambda^2).
+\]
+Use the ceiling of the base-two bound to schedule these rounds.
+This suffices for the original $3\beta_{\rm a}$ comparison.
+The current witness $V$ is never rounded by this operation.
+
+The auxiliary products now have a common denominator of
+polylogarithmic bit length. Normalization sums polynomially
+many such numerators. The recorded ordinary scores use the
+dyadic ascent mesh and the filled fees use the fixed upward
+mesh. A posting uses feedback of denominator dividing the
+fixed list size. Averaging witnesses, forming $R_X$ with the
+public denominator $1-\alpha\tau$ and applying an affine exit
+therefore do not store denominators from the current mass
+normalization. Section~\ref{app:carry} bounds the resulting products.
+Each new virtual mass is a product of at most 21 interval masses
+and a replay of polylogarithmically many factors. Summing over
+polynomially many cells adds at most the sum of their bit
+lengths plus a logarithmic term by using a product denominator.
+These sums are temporary. Projected ascent rounds to its fixed
+mesh before using the next iterate. This proves a polynomial
+height bound across attempts and restarts for the learner state,
+separately from the arithmetic inside a single search.
+
+\subsubsection{Internal heights and scheduling}
+Fix one auxiliary round. The selected game probabilities are
+normalized integer counts with polynomial length by Section~\ref{part:selection}.
+The winners and switch tests use comparisons only. For fixed
+$B,W$ in a signed search all computed gradients have denominators
+dividing a common product of the count denominator, $B^k$ and
+the fixed coefficient denominator. Include the numerators of
+all nonzero diagonal entries of $W$ in a common multiple to allow
+division by them. The ordinary iteration now adds only the
+bit length of this multiple and the dyadic step denominator
+per iteration. Directions start at zero at each ordinary step.
+Widths are $h_0$ times powers of two, with polynomial exponents
+by the log width bound. The step and label budgets can be tested
+by squaring rational inequalities and doubling integers.
+
+Radius weights multiply by rationals of polynomial height
+depending on integer indices. In the alignment subroutine the
+length multipliers are ratios of fixed observation weights plus
+one. Their products over polynomially many iterations, and
+path lengths and volumes computed from them, have polynomial
+height. For the returned shift choose a rational point of the
+common interval, for instance its left endpoint, or the midpoint
+in Section~\ref{part:smallpricing}. All path potentials and interval endpoints are
+sums of input walls, center coordinates and multiples of the
+width. Thus a common denominator for the centers gains at most
+a polynomial number of bits per jump. It is never necessary to
+multiply two successive center denominators. The energy tests use
+quadratics without feeding their values into the centers.
+The packed products and the equal-copy computation are covered
+by Section~\ref{part:fill} and Section~\ref{cost:winner}. These estimates bound temporary
+heights uniformly for each call with the specified arithmetic.
+
+For the history procedure choose rational upper bounds for
+$C_w$ and the class caps, enlarging the fixed constants. Products
+of the rational edge factors give the caps before converting to
+exponents. The discard test is a comparison of integer powers
+after clearing the denominator of $12.264$. Clip the covering
+stride to one more than the largest list length and find it by
+binary search. The total number of stored scalars is at most
+the number of writes. Indices thus use $O(\log(2N))$ bits.
+Logging writes as in Section~\ref{s14} covers interrupted prefixes too.
+Combining these bounds with Section~\ref{app:labels}, Section~\ref{app:carry} and the integer
+gap computations gives polynomial rational heights under the
+stated event implementation.
+
+\paragraph{Order of calls.}
+Start a trial with threshold zero in the analysis. Physically,
+start a probe with the current virtual law, prior to the choice
+of any rank. Form a fresh menu after each correction. On a post
+recurse once and compute feedback from the oriented child list
+before selecting the index of the post. The correction events
+precede the child and the posting event follows it. Only the
+quoted vector, its depth and the ancestor path are needed by the
+child. On exhaustion use a constant list of zero prices oriented
+by a label query, with no child, and use the exhaustion credit.
+At leaves query the price in Section~\ref{price} and repeat it. Apply
+the list operations of Section~\ref{app:joins} and query the labels of the
+resulting vectors anew. A vector assembled from several children
+need not inherit their labels. The number of extra queries per
+call is bounded by a fixed constant. Vote positive at coordinate
+$i$ precisely when the scalar price of the root middle member
+is positive there. A wrong vote has $x_s\le0$ on the true slot,
+so $A_s-x_s\ge1$ proves failure at threshold zero.
+Labels orient the comparisons inside the tree. A wrong label at
+a nonmaximizing slot by itself would imply no such failure.
+All decisions use only physical
+data and fixed tie breaking. Rank selection and the choice of
+consistent demands can therefore be deferred until after the
+transcript is fixed.
+\subsection{Simultaneous tests for the executed round}\label{app:rounds}
+
+\begin{lemma}\label{lem:round}
+Use the cells, menus and order of Section~\ref{app:events}, with full bins on
+all signed rows. In every attempt the ordinary and filled witness
+tests in Theorem~\ref{thm:attempt} hold with one comparison
+distribution for each fixed nominal history. The work per round
+on row $k$ is $\soft(N^k)$.
+\end{lemma}
+\begin{proof}
+Fix the entrance law $p$ of the attempt. Its cell construction
+in Section~\ref{app:blocks} uses only data already recorded. In particular the
+new comparison endpoints do not depend on the subsequent auxiliary
+laws. Choose the bin precision of Section~\ref{part:compact} with $J_q=q(q+1)/2$,
+using the maximum requirements of the twenty rows and rounding
+$k_0$ up to a power of two. Use the sum of absolute coefficients
+plus the fee for the unmarked bound $S$. For every signed round
+fix the complete current law $P_t$ before selection. Put
+$\ell_b(v)=-g_b(y+\vartheta v)^\top v$ for its ordinary test,
+using the rank gradient and tie rule on the \emph{full} menu.
+Ground contributes zero. The following choices give a deterministic
+implementation, with a fixed first index whenever choices tie.
+
+\textbf{Signed trajectory.}
+Use Section~\ref{part:fill} to choose the protection points and search law
+$\widehat P$ from $P_t$. Both remain fixed for this trajectory.
+The shortest-path representatives have identical bids for repeated
+names. They have one sign per tuple and all their comparisons
+respect their original bins. Their count, grid width and bit
+bounds are those of Section~\ref{app:events}. The prefix and derivative
+conditions are checked in Section~\ref{part:smallpricing} and Section~\ref{s15}. Use the grid
+large enough for both descent and filling. The termination,
+movement and jump estimates of Section~\ref{part:trajectory} through Section~\ref{part:amortized} therefore
+apply with observation weights from $\widehat P$. In particular
+a deleted comparison of a selected row stays strict, and a
+selected row cannot be exceptional. Selection is used only for
+the trajectory. The comparison law from Section~\ref{app:events} is a
+distribution on the full menu even when all its rows are absent
+from $\widehat P$.
+
+\textbf{Energy crossing.}
+Use only completed ordinary segments, including when a jump
+caused the crossing. The upper bound on the selected mean of
+$H$ is $-\theta/2$. Section~\ref{part:fill} controls the truncated switch
+sum on the full law, charges exceptions and rounds upwards.
+In units of $\theta$ the resulting upper bound is
+\[
+ -1/2+2/64+2/128+1/64+2/128=-27/64<-1/4 .
+\]
+This proves the first inequality of \eqref{eq:fill} for
+$b_0=\theta/8$. On a true tuple and its representative, a
+difference in a last bin pays $2C$ from that bin. Outside all
+last bins no inactive comparison can reverse. An active inversion
+between the two orders costs at most the corresponding endpoint
+fee by Section~\ref{part:exchange}. This comparison is pointwise in the tuple
+after averaging labels. Integrate over the fixed product of true
+draws. The expected retained exchange sum is nonnegative by
+Section~\ref{part:exchange}, since the active sets and perturbation laws have
+already been fixed. Each of the $J_k$ expected pair payments
+is bounded by the expected sum on the $J_q$ true pairs.
+Thus with $Q_e$ equal to $J_k$ times the true sum, rounded
+up per scaled pair, the third inequality of \eqref{eq:fill}
+holds. For the second inequality, the actual current cell law
+gives
+\[
+ \chi\mathbb E_p Q_e\le
+ \chi(B_{\rm fee} A_{\rm bins}+J_q h_{\rm fee})\le b_0/4
+\]
+by the pooled occurrence bound. All three estimates use the
+same trajectory, although the expectations use different laws.
+
+\textbf{Terminal width.}
+If there was no crossing, the smoothed gradient on the full
+menu has one-norm at most
+$(1/\sqrt{32}+1/16)\beta_{\rm a}<\beta_{\rm a}/4$ by the
+single-winner estimate. Run projected ascent on the actual
+binned law $p$ at this center. If it finds no witness, post
+the common grid price. Otherwise, for its returned $v$, scan
+the full menu once. Accept the ordinary witness exactly when
+$\mathbb E_{P_t}\ell(v)\le\beta_{\rm a}$. On rejection take
+the terminal segment of Section~\ref{part:exchange}. Compute the smoothed
+gradient in each row by the label count of Section~\ref{part:amortized} and
+the other endpoint directly. Adding $2Uh/\vartheta$ and rounding
+up by at most $\beta_{\rm a}/16$ gives full mean at most
+\[
+ (-1+1/4+1/32+1/16)\beta_{\rm a}<-\beta_{\rm a}/2
+ \le -2b_0 .
+\]
+All axes are active, $|\Delta v|\le2$ and there is no last-bin
+charge. The two other estimates above apply with the same bins
+and the same representative. In particular rejection of an
+ordinary witness does not require another ascent.
+
+\textbf{Ordinary exit and S5.}
+For an accepted signed witness the comparison uses the very
+same full-menu score that was tested. At S5 use the winner
+oracle on $P_t$ before ascent, with tolerance
+$\beta_{\rm a}/1.00238$. Its conclusion is uniform in the
+direction, so the returned witness passes after scaling.
+No filled exit can occur at S5. For every ordinary exit the
+true gain on independent draws is bounded in mean by the
+auxiliary gain on the true bids by Section~\ref{part:arities}. On signed rows
+the representative can disagree only on a charged open bin.
+At S5 use the one choice for all deterministic keys in the
+attempt from Section~\ref{app:events}. Each discrepancy loses at most $2U$,
+with the S5 multiplier incorporated in $U$. Counting true pairs
+as above, the penalty of Section~\ref{part:feedback} pays this loss and the
+possible ambiguity increase. The current mean test follows
+from the same $A_{\rm bins}$. This proves both ordinary tests.
+
+\textbf{Work and iteration.}
+For $k\ge7$ apply Theorem~\ref{thm:fast}. For S7 the two-center
+split is $2+2$ and the one-center split $2+3$, leaving at least
+two positions on each side. The proof of Lemma~\ref{lem:switch}
+uses only this restriction on $k$. The batch exponents are
+$2+\max(3,3,4)=6$ and $1+\max(3,4,5)=6$. Section~\ref{part:smallpricing}
+bounds alignment, and the $\soft(N^4)$ selected rows cost
+$\soft(N^6)$ for all field evaluations. At S5 apply
+Theorem~\ref{thm:winner}. In each case grouping, registration
+and the final scan fit by Section~\ref{app:events}. Auxiliary normalization
+is a linear scan of the full menu.
+
+All estimates hold for arbitrary $P_t$ at a fixed entrance law.
+Thus the rounded updates of Section~\ref{app:events} may generate $P_{t+1}$
+adaptively. They preserve positive weights. Their regret estimate
+holds for every row and therefore also for the S5 distribution
+chosen at the end. At a correction restart with the new law
+$p$ and recompute the bins. The same nominal product before
+division by the mark multiplier is used throughout the probe.
+The published index is selected after feedback, which is
+antisymmetric by orientation. Its current law is unchanged by
+the deeper calls by the replay identity in Section~\ref{app:blocks}. Hence
+each correction and each posting has current mean at most one,
+closing the induction on the chronological event sequence.
+\end{proof}

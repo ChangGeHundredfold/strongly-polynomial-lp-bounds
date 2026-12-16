@@ -1,6 +1,6 @@
 # Proof audit for the quartic schedule
 
-[Theorems 2.1 and 2.2](model.tex) on page 3 of the [paper](../bounds.pdf) state the same exponent for indexed and fixed-tape arithmetic. [Section 14.7](conclusion.tex) treats the indexed implementation. [Section 14.8](execution.tex) specifies a different physical execution for sequential tapes. [Section 14.9](composition.tex) gives the general LP proof for the latter. Neither statement assumes success of a shortened schedule. AI tools assisted with the proof. No independent verification of the complete theorem is claimed.
+[Theorems 2.1 and 2.2](bounds.tex#L108) on page 3 of the [paper](../bounds.pdf) state the same exponent for indexed and fixed-tape arithmetic. [Section 14.7](main_proof.tex#L207) treats the indexed implementation. [Section 14.8](main_proof.tex#L248) specifies a different physical execution for sequential tapes. [Section 14.9](main_proof.tex#L434) gives the general LP proof for the latter. Neither statement assumes success of a shortened schedule. AI tools assisted with the proof. No independent verification of the complete theorem is claimed.
 
 ## Reading backwards from the output
 
@@ -8,19 +8,19 @@ Each row identifies a proof obligation and the part of the argument to inspect. 
 
 | Result | Obligation | Argument and scope |
 |---|---|---|
-| 13.1, 13.2 | Recover all three exact LP outputs | [Image reduction](reduction.tex) preserves the objective and constraint image even at deficient rank. [Skew lift](recovery.tex) and the three feasibility tests use a correct signature. |
-| 14.1 | Obtain simultaneous correct votes | [Majority](majority.tex) compares upper and lower bounds for each position using the same completed trials. Interruptions consume proxies and cast no vote. |
-| 12.1, 12.2, A.1 | Maintain consistent labels | [Label service](labels.tex), [lattice comparisons](lattice.tex) and [center](center.tex) require common scaling, exclusion on rejection and bounded heights over adaptive prefixes. The first implementation uses indexed columns. Section E.4 synchronizes requests within one physical price. |
-| 11.4 | Turn local bounds into uniform leaf control | [Composition](suffix_rates.tex) uses a single public price and [a fixed maximizing slot](leaf.tex) before rank integration. The order-8000 checks cover the final seven rows. |
-| 11.1, 11.2, 11.3 | Control arbitrary complementary histories | [Positive operators](product.tex) propagate both orders. [Price selection](price.tex) uses monotonicity. [Schedule](schedule.tex) uses strict growth at the upper grid point. |
-| 7.1, 7.2, 7.3 | Preserve mass and a positive root gap | [Updates](transition.tex) use prefix bounds. [Rank allocation](ranks.tex) pays success and failure with the same selection. [Boundary repetitions](joins.tex) use the [ordinary implication](ordinary.tex) with fixed entrance data. |
-| 8.1, 8.2, 8.3 | Integrate the pointwise gain | [Coupling](coupling.tex), [calibration](calibration.tex), [signs](signbound.tex) and [marks](markloss.tex) use independent nominal draws at each fixed history. The finite sweep checks row constants. |
-| 10.1, 10.2, 10.3 | Preserve reference mass across encodings | [Covering](transfer.tex) counts multiplicities. [Clipping](implementation.tex) includes atoms. [Transport](carry.tex) retains a Cartesian grid. [Caps](caps.tex), [early expenses](expenses.tex) and [later expenses](suffix.tex) require persistent names and one pivot birth. |
-| 10.4, 10.5, 10.6 | Pay for actual transcript and replay | [Blocks](blocks.tex) freeze old gaps. [Events](events.tex) round auxiliary scores. [Rounds](rounds.tex) enforce simultaneous tests under one comparator. This induction is outside the finite sweeps. |
-| 6.1, 6.2 | Obtain price or correction | [Menu](witness.tex) and [feedback](feedback.tex) require publication before the update, positivity, bounded precision and the product comparison. |
-| 9.1, 9.2, 9.3 | Validate the signed search | [Exchange](exchange.tex), [trajectory](trajectory.tex), [descent](descent.tex) and [alignment](alignment.tex) require fixed bins and a fixed trajectory before fresh draws. Small tests cover examples only. |
-| 9.4, 9.5, 9.6 | Accelerate without losing the joint guarantee | [Selection](selection.tex) controls switch tests. [Fill](fill.tex) returns to full rows. [Compact pricing](compact.tex) and the [winner oracle](terminal.tex) distinguish the terminal cases. |
-| E.1, E.2, E.3 | Charge sequential access | [Appendix E](tapes.tex) gives component bounds. The shorter archive changes virtual priors and requires the ancestor caps. Neither archive estimate covers arbitrary adaptive requests. |
+| 13.1, 13.2 | Recover all three exact LP outputs | [Image reduction](labels_and_recovery.tex#L564) preserves the objective and constraint image even at deficient rank. [Skew lift](labels_and_recovery.tex#L613) and the three feasibility tests use a correct signature. |
+| 14.1 | Obtain simultaneous correct votes | [Majority](main_proof.tex#L2) compares upper and lower bounds for each position using the same completed trials. Interruptions consume proxies and cast no vote. |
+| 12.1, 12.2, A.1 | Maintain consistent labels | [Label service](labels_and_recovery.tex#L2), [lattice comparisons](labels_and_recovery.tex#L210) and [center](appendices.tex#L1) require common scaling, exclusion on rejection and bounded heights over adaptive prefixes. The first implementation uses indexed columns. Section E.4 synchronizes requests within one physical price. |
+| 11.4 | Turn local bounds into uniform leaf control | [Composition](operators.tex#L156) uses a single public price and [a fixed maximizing slot](main_proof.tex#L66) before rank integration. The order-8000 checks cover the final seven rows. |
+| 11.1, 11.2, 11.3 | Control arbitrary complementary histories | [Positive operators](operators.tex#L2) propagate both orders. [Price selection](operators.tex#L99) uses monotonicity. [Schedule](operators.tex#L55) uses strict growth at the upper grid point. |
+| 7.1, 7.2, 7.3 | Preserve mass and a positive root gap | [Updates](transition.tex#L1) use prefix bounds. [Rank allocation](progress.tex#L3) pays success and failure with the same selection. [Boundary repetitions](progress.tex#L90) use the [ordinary implication](progress.tex#L226) with fixed entrance data. |
+| 8.1, 8.2, 8.3 | Integrate the pointwise gain | [Coupling](progress.tex#L355), [calibration](progress.tex#L420), [signs](progress.tex#L567) and [marks](progress.tex#L679) use independent nominal draws at each fixed history. The finite sweep checks row constants. |
+| 10.1, 10.2, 10.3 | Preserve reference mass across encodings | [Covering](transfer.tex#L1) counts multiplicities. [Clipping](histories.tex#L136) includes atoms. [Transport](histories.tex#L273) retains a Cartesian grid. [Caps](histories.tex#L78), [early expenses](histories.tex#L423) and [later expenses](histories.tex#L701) require persistent names and one pivot birth. |
+| 10.4, 10.5, 10.6 | Pay for actual transcript and replay | [Blocks](histories.tex#L786) freeze old gaps. [Events](histories.tex#L1037) round auxiliary scores. [Rounds](histories.tex#L1303) enforce simultaneous tests under one comparator. This induction is outside the finite sweeps. |
+| 6.1, 6.2 | Obtain price or correction | [Menu](adaptive_pricing.tex#L50) and [feedback](adaptive_pricing.tex#L147) require publication before the update, positivity, bounded precision and the product comparison. |
+| 9.1, 9.2, 9.3 | Validate the signed search | [Exchange](pricing.tex#L2), [trajectory](pricing.tex#L87), [descent](pricing.tex#L186) and [alignment](pricing.tex#L290) require fixed bins and a fixed trajectory before fresh draws. Small tests cover examples only. |
+| 9.4, 9.5, 9.6 | Accelerate without losing the joint guarantee | [Selection](pricing.tex#L558) controls switch tests. [Fill](pricing.tex#L680) returns to full rows. [Compact pricing](pricing.tex#L835) and the [winner oracle](pricing.tex#L1061) distinguish the terminal cases. |
+| E.1, E.2, E.3 | Charge sequential access | [Appendix E](tapes.tex#L1) gives component bounds. The shorter archive changes virtual priors and requires the ancestor caps. Neither archive estimate covers arbitrary adaptive requests. |
 
 ## Prior results used
 
@@ -30,7 +30,7 @@ The reference is Hajiaghayi and Mittal, [Version 2](https://hexagonmath.org/2612
 * [Leading data, Compressed logarithms and Moving an integer comparison](https://github.com/TlatoaniHJ/linear-programming-bounds/blob/73884e7a15c983e6c65dac9df0dd232d86292212/paper/lp_search.tex#L283) supply symbolic minor bounds, sign preservation and endpoint transport. Appendix A changes the center computation.
 * [Oriented lists and Coupled signs](https://github.com/TlatoaniHJ/linear-programming-bounds/blob/73884e7a15c983e6c65dac9df0dd232d86292212/paper/progress.tex#L57) apply after checking label consistency. Section 7.8 repeats the boundary accounting with integrated errors.
 * [Cartesian descriptors and grid posting](https://github.com/TlatoaniHJ/linear-programming-bounds/blob/73884e7a15c983e6c65dac9df0dd232d86292212/paper/experts.tex#L67) are specialized to single-sign supported tuples and the indexed implementation.
-* [Simultaneous selection](https://github.com/TlatoaniHJ/linear-programming-bounds/blob/73884e7a15c983e6c65dac9df0dd232d86292212/paper/pricing.tex) is used for the winner oracle. The [two-winner proof](selection.tex) handles signed ranks.
+* [Simultaneous selection](https://github.com/TlatoaniHJ/linear-programming-bounds/blob/73884e7a15c983e6c65dac9df0dd232d86292212/paper/pricing.tex) is used for the winner oracle. The [two-winner proof](pricing.tex#L558) handles signed ranks.
 
 ## Checks and corrections
 
@@ -52,10 +52,10 @@ The local source names below document provenance. The linked English proofs and 
 
 | ID | Location | Earlier issue | Current argument and scope |
 |---|---|---|---|
-| T1 | [E.5–E.6](disclosure.tex) | Simpler archives exceed three budgets. | Lemma E.5 adapts the paired restart argument. S5 uses the two original levels. For full bins at c7 and S7 the new parameters, frozen counter directory and working list replace the earlier compressed representation. Proposition E.6 is conditional on the event and reference bounds. |
-| T2 | [E.4](sequential.tex) | Pullbacks could duplicate requests. | A ground direction already includes the pivot and birth level. Nonground keys cancel the shift. Descriptor expansion follows the batched lookup. |
-| T3 | [E.4](sequential.tex) | A projector scan per coordinate costs degree six. | The method from `round73_sign/label.md` synchronizes independent tests of one matrix. The online lattice summary can be rescanned per request. |
-| T4 | [E.4](sequential.tex) | Insertion changes later requests. | Lemma E.4 restores the two recursive prefix constructions of `round65_sign/auction.md`. The alignment proof separately counts exact-length joins and ball scans. |
+| T1 | [E.5–E.6](tapes.tex#L387) | Simpler archives exceed three budgets. | Lemma E.5 adapts the paired restart argument. S5 uses the two original levels. For full bins at c7 and S7 the new parameters, frozen counter directory and working list replace the earlier compressed representation. Proposition E.6 is conditional on the event and reference bounds. |
+| T2 | [E.4](tapes.tex#L262) | Pullbacks could duplicate requests. | A ground direction already includes the pivot and birth level. Nonground keys cancel the shift. Descriptor expansion follows the batched lookup. |
+| T3 | [E.4](tapes.tex#L262) | A projector scan per coordinate costs degree six. | The method from `round73_sign/label.md` synchronizes independent tests of one matrix. The online lattice summary can be rescanned per request. |
+| T4 | [E.4](tapes.tex#L262) | Insertion changes later requests. | Lemma E.4 restores the two recursive prefix constructions of `round65_sign/auction.md`. The alignment proof separately counts exact-length joins and ball scans. |
 
 The older paired scheme uses the result of the contiguous packet service on later blocks. It changes the law used for pricing. Its guarantee does not speed up arbitrary online queries to a prescribed full archive. The new c7 and S7 estimates use the total field count even when disclosures are unevenly distributed across directions.
 
@@ -63,8 +63,8 @@ The older paired scheme uses the result of the contiguous packet service on late
 
 | ID | Location | Severity | Type | Issue | Argument supplied |
 |---|---|---|---|---|---|
-| T5 | 12, 14.8, E.6 | major | Setup | Repeated reads of per-seed data could exceed the online charge. | [Lemma 14.3](execution.tex) evaluates each lift once and updates powered prefixes by digits. A full comparison scan uses only the scalar summaries. The floor ladder runs after its arguments are fetched. |
-| T6 | 10, 14.8–14.9, E.5–E.6 | major | Composition | The visible partition changes the pricing trajectory. | [Lemma 14.2](execution.tex) inducts on virtual reads. [Section 14.9](composition.tex) applies mass domination at the outer exit and fixes demands on the resulting transcript before rank integration. |
+| T5 | 12, 14.8, E.6 | major | Setup | Repeated reads of per-seed data could exceed the online charge. | [Lemma 14.3](main_proof.tex#L248) evaluates each lift once and updates powered prefixes by digits. A full comparison scan uses only the scalar summaries. The floor ladder runs after its arguments are fetched. |
+| T6 | 10, 14.8–14.9, E.5–E.6 | major | Composition | The visible partition changes the pricing trajectory. | [Lemma 14.2](main_proof.tex#L248) inducts on virtual reads. [Section 14.9](main_proof.tex#L434) applies mass domination at the outer exit and fixes demands on the resulting transcript before rank integration. |
 | T7 | 9, 14.8 | major | Domain | The weighted alignment lemma requires positive weights but protection walls can have zero observation weight. | Keep these walls for radius and activity tests. Omit them in weighted alignment. With no positive observations the zero shift suffices. |
 | T8 | 14.5, 14.9 | major | Rollback | A reverse write log alone supplies no tape head movement bound. | Preserve committed streams, map only the closed prefix and release uncommitted streams at rejection. New proxies survive rejection. |
 | T9 | E.2, E.6 | major | Range | The cutoff at 12.264 can make the archive larger inside a stage than at its endpoint. | The new range test in [check_tapes.py](check_tapes.py) checks the upper envelope on both sides. The surviving side costs at most exponent 11.132 and occurs only through the thirteenth row. |
