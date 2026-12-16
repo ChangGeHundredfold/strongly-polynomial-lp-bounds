@@ -1,0 +1,30 @@
+\subsection{Deferring the registration of tentative prices}
+Consider the four-draw stage. Assume each attempt fixes its bins
+before the ascent and the pre-ascent list has $\soft(N^5)$ entries.
+Each entry specifies four signed coordinates, a pivot, a bounded
+mark type and a comparison bin for each ordered pair including
+ground. For each pivot separately, pull the thresholds back using
+its historical price and compute the exact mass of each resulting
+piece. Only after this operation drop the pivot from the grouping
+key. The original entry remains available for the final update.
+
+Write $K(e)$ for the remaining key and $w_e$ for the mass. For a
+binned ascent oracle whose score $F_{K(e)}(y,v)$ is determined by
+that key and the query, form $W_K=\sum_{e:K(e)=K}w_e$. The equality
+\[
+ \sum_e w_e F_{K(e)}(y,v)=\sum_K W_K F_K(y,v)
+\]
+holds simultaneously for all queries and for each component of any
+key-dependent selected slope. The ambiguity test uses membership
+of the query in a stored bin. It needs no integer part of the query.
+The number of keys is $\soft(N^4)$ since the number of pairs is
+constant and the menu per pair is polylogarithmic. Sorting once
+costs $\soft(N^5)$. At most $O(N)$ adaptive steps on this table
+cost $\soft(N^5)$, including sparse slope aggregation by coordinate.
+The tentative iterates need no registration. After selecting a
+witness, register its coordinates once and scan the original list
+to compute the actual comparisons and penalties. This gives
+$\soft(N^5)$ per round and hence the same bound for logarithmically
+many rounds. It would fail if a query changed the bins before the
+ascent finished or if an exact historical comparison were required
+at every tentative iterate.

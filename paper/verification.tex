@@ -90,16 +90,15 @@ check that their reference survives a change of encoding with the
 loss used in Section~\ref{sec:majority}.
 
 \paragraph{Implementation.}
-The indexed quantile bound in Section~\ref{sec:index} assumes
-only a polylogarithmic number of price vectors are registered per
-probe. If all $O(N)$ tentative iterates require registration, the
-bound would increase by a factor $N$. A full implementation proof
-must show how to choose the witness without registering those
-iterates, bound the number of updates to the correlated learner
-and account for every newly generated record. It must also show
-polynomial height across changes of encoding. The final stage has
-price exponent five, so charging exponent six there would invalidate
-the stated schedule.
+Section~\ref{sec:index} shows how to defer registration in a
+fixed-bin ascent. It remains to prove that the actual sparse
+auxiliary pricing oracle achieves the required weighted mean in
+the allotted time for every correlated input table. The cost must
+include preprocessing, all reassignment steps and any failed
+attempts. The height of the learner weights and the number of
+regenerated records must also remain polynomial across changes
+of encoding. A sixth power at the final stage would exceed the
+current budget by nearly a full exponent.
 
 These are the remaining hypotheses of the application. The finite
 threshold in Proposition 2 and the correctness question for shorter

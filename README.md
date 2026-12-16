@@ -14,6 +14,8 @@ $$\widetilde O\left(nM^{1.373}+M^{28.70257390}\right).$$
 
 The exponent counts exact scalar operations with short-address access. Sections 6-8 prove the reduction to signature searches, the local mass update and a deterministic majority criterion. Applying the criterion to the complete search still requires the pricing, history and implementation bounds specified in Sections 5 and 12. The numerical checks alone cannot establish a strongly polynomial LP theorem.
 
+[Proof status and remaining obligations](paper/audit.md)
+
 ## Which exponent applies?
 
 After the wide-input reduction, $N=O(M)$. The table excludes the common input cost. Each trial schedule uses a per-trial exponent of $24.70257390$.

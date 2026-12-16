@@ -1,0 +1,75 @@
+\subsection{A marked six-draw comparison}
+Fix a transition of Section~\ref{sec:transition}. Let $m$ denote
+the actual mass multiplier for one draw and $m_0$ the baseline
+multiplier, equal to $b$ on a high draw and $l$ otherwise. A mark
+denotes a high draw. The update ensures equal mean one and
+\[
+ ub/\theta\le m\le b\quad\text{on high draws},\qquad
+ l\le m\le H_0l\quad\text{on low draws}.
+\]
+Use six conditionally independent draws. Let $T_j$ be the positive
+nondecreasing mark multipliers and put
+\[
+ c_j=1+(1-T_j/T_{j+1})(H_0-1)\quad(0\le j\le4),\quad
+ c_5=H_0,\quad c_6=1 .
+\]
+The tests in \texttt{audit.py} and \texttt{reserve.py} give
+$c_0\le\cdots\le c_5$ and $(T_j/T_{j+1})ub/\theta\ge H_0$
+for $0\le j\le4$. For total mark count $K$ and any $t\ge0$,
+\[
+ \mathbb E\left(\frac{\prod m}{T_K}-t\right)_+
+ \le\mathbb E\left(c_K^{6-K}\frac{\prod m_0}{T_K}-t\right)_+ .
+\]
+\begin{proof}
+Replace one factor at a time, accumulating $c_K$ for each replaced
+low draw. Condition on the other five draws with $j$ marks and
+$s$ already replaced low draws. For $j=5$ the comparison follows
+pointwise from the multiplier bounds. Otherwise divide by the
+common positive prefactor for a low draw. A high draw now carries
+the additional coefficient
+$A=(T_j/T_{j+1})(c_{j+1}/c_j)^s$. The comparison replaces the
+low value $m$ by $c_j l$ and the high value $Am$ by $Ab$.
+All the high values are at least $H_0\ge H_0l$.
+
+For a threshold up to $c_j l$ the difference between the old and
+new expected positive parts is nondecreasing, since all new
+values exceed the threshold up to that endpoint. At $c_j l$ the
+low excess satisfies
+\[
+ (m-c_j l)_+\le \frac{H_0-c_j}{H_0-1}(m-l)
+               =\frac{T_j}{T_{j+1}}(m-l)
+\]
+by the chord on $[l,H_0l]$. Its expectation on low draws is at
+most the expected high saving $A(b-m)$ on high draws by equality
+of the means. From $c_j l$ to $Ab$ the old positive part is convex
+in the threshold and the new one affine. At $Ab$ both vanish,
+so the inequality holds throughout and beyond. Iterating proves
+the claim. The comparison changes the positive-part estimate only.
+The actual mark weights used by the algorithm stay unchanged.
+\end{proof}
+
+\subsection{Changing from nominal to executed returns}
+For one descriptor on a finite refined space, write $N_u$ for its
+nominal measure at node $u$. Let $T_{up}$ be a positive transport
+for physical probe $p$, including the rank integration, and assume
+$T_{up}N_{\rm child}\le N_u$ for every allowed probe. Set
+$V_u^{(0)}=N_u$ and recursively
+\[
+ V_u^{(j+1)}=\bigvee_p T_{up} V_{\rm child}^{(j)},
+\]
+where the maximum is pointwise on common atoms and boundary values
+are held fixed. By positivity $V^{(1)}\le V^{(0)}$, and induction
+gives $V^{(j+1)}\le V^{(j)}$. Thus for any fixed truncation depth
+$j$ one has $T_{up}V_{\rm child}^{(j)}\le V_u^{(j)}$. A different
+depth on each node is allowed when the child depth is at least
+the parent depth minus one. The maximum must be taken before
+projecting to a coarser space. Positive projection preserves each
+of the resulting dominations.
+
+If a child log return $f$ pulled back to the common space is bounded
+below by $-L$, domination applies to $f+L$. Consequently
+\[
+ \int f\,dV_u\ge\int f\,d(T_{up}V_{\rm child})-L\|V_u\| .
+\]
+The same argument after capping requires transport of the cap
+itself. It does not follow from a comparison of total masses.
